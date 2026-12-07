@@ -64,9 +64,9 @@ function fileSize(bytes: number): string {
   const unit = bytes < 1024 * 1024 ? "KiB" : "MiB";
   return `${(bytes / (unit === "KiB" ? 1024 : 1024 * 1024)).toLocaleString("en", { maximumFractionDigits: 1 })} ${unit}`;
 }
-export function buildPackageDirectory(files: PackageFile[], directories: string[], title: string, t: Translator = translatorFor("en"), validate = true): string {
-  if (validate) validatePackageEntries(files, directories);
-  const homepage = packageHomepage({ files });
+export function buildPackageDirectory(files: PackageFile[], directories: string[], title: string, t: Translator = translatorFor("en"), options: { validate?: boolean } = {}): string {
+  if (options.validate !== false) validatePackageEntries(files, directories);
+  const homepage = packageHomepage({ files, directories });
   type Node = { children: Map<string, Node>; file?: PackageFile };
   const root: Node = { children: new Map() };
   for (const item of [...directories.map(path => ({ path })), ...files]) {
@@ -82,7 +82,7 @@ export function buildPackageDirectory(files: PackageFile[], directories: string[
     return `<li data-path="${escape(file.path)}">${/\.html?$/i.test(file.path) ? `<a class="file-row" href="${escape(href)}">${row}</a>` : `<div class="file-row">${row}</div>`}</li>`;
   }).join("");
   const hasFolders = directories.length > 0 || files.some(file => file.path.includes("/"));
-  const homepageLink = homepage ? `<a class="homepage-link" href="${encodeURIComponent(homepage)}">${escape(t("View home page"))}</a>` : "";
+  const homepageLink = homepage ? `<a class="homepage-link" href="${escape(homepage.split("/").map(encodeURIComponent).join("/"))}">${escape(t("View home page"))}</a>` : "";
   const actions = `<div class="actions">${homepageLink}${hasFolders ? `<button type="button" data-expand="true" aria-controls="file-tree">${escape(t("Expand all"))}</button><button type="button" data-expand="false" aria-controls="file-tree">${escape(t("Collapse all"))}</button>` : ""}</div>`;
   const controls = `<script>document.querySelectorAll('[data-expand]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('#file-tree details').forEach(function(folder){folder.open=button.dataset.expand==='true';});});});</script>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>${packageDirectoryStyle}</style></head><body><main><header class="toolbar"><div><h1>${escape(title)}</h1><p>${escape(t("File directory"))} · ${files.length}</p></div>${actions}</header><div class="tree" id="file-tree"><ul>${render(root)}</ul></div></main>${controls}</body></html>`;

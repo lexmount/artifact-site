@@ -16,8 +16,13 @@ it("prefers a root HTML index deterministically without changing stored paths", 
   expect(packageHomepage(meta("Index.HTML", "INDEX.HTML"))).toBe(packageHomepage(meta("INDEX.HTML", "Index.HTML")));
 });
 
-it("leaves nested sites, ordinary files and legacy websites alone", () => {
-  for (const paths of [["dist/index.html"], ["one/index.html", "two/index.html"], ["report.html"], ["notes.txt"], []]) {
+it("opens one wrapper directory without guessing among sites or descending recursively", () => {
+  expect(packageHomepage(meta("site/index.html", "site/assets/app.js"))).toBe("site/index.html");
+  expect(packageHomepage(meta("site/INDEX.HTM", "site/index.html"))).toBe("site/index.html");
+  expect(packageHomepage({ ...meta("site/index.html"), directories: ["site", "site/assets"] })).toBe("site/index.html");
+  expect(packageHomepage({ ...meta("site/index.html"), directories: ["site", "empty"] })).toBeNull();
+  expect(packageHomepage(meta("index.html", "site/index.html"))).toBe("index.html");
+  for (const paths of [["site/dist/index.html"], ["one/index.html", "two/index.html"], ["site/index.html", "README.txt"], ["report.html"], ["notes.txt"], []]) {
     expect(packageHomepage(meta(...paths))).toBeNull();
   }
   expect(packageHomepage(undefined)).toBeNull();
@@ -42,7 +47,8 @@ it("marks only the selected homepage and provides a directory-to-home link", () 
   const directory = buildPackageDirectory(meta("INDEX.HTML", "index.htm", "nested/index.html").files, [], "Files");
   expect(directory).toContain('class="homepage-link" href="INDEX.HTML"');
   expect(directory.match(/class="homepage-label"/g)).toHaveLength(1);
-  expect(buildPackageDirectory(meta("nested/index.html").files, [], "Files")).not.toContain('class="homepage-link"');
+  expect(buildPackageDirectory(meta("nested/index.html").files, [], "Files")).toContain('class="homepage-link" href="nested/index.html"');
+  expect(buildPackageDirectory(meta("nested/index.html").files, ["empty"], "Files")).not.toContain('class="homepage-link"');
 });
 
 it("retains mount, grant, snapshot and resource query separation in initial previews", () => {

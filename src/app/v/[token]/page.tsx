@@ -183,7 +183,7 @@ export default async function SharedViewPage({
   const returnTo = `/v/${token}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`;
   if (presentation === "1") return <PresentationViewer key={`${target.version.id}:${selectedFile}`} title={target.site.title}
     src={packagePreviewPath(directoryUrl, selectedFile)} returnTo={target.version.packageMeta ? withPackageFile(returnTo, selectedFile) : returnTo}
-    packageNavigation={target.version.packageMeta ? { directoryUrl, versionId: target.version.id, initialFile: selectedFile ?? undefined } : undefined}/>;
+    packageNavigation={target.version.packageMeta ? { directoryUrl, versionId: target.version.id, files: target.version.packageMeta.files.map(file => file.path), initialFile: selectedFile ?? undefined } : undefined}/>;
   const authorName = await siteAuthorName(target.site);
   return <>
     <RecentTracker authorName={authorName} slug={target.site.slug} title={target.site.title} kind={target.site.kind}
@@ -316,7 +316,7 @@ function reader(t: Translator, site: Site, assistant = false, token = "", versio
         </header>
     }>
       <div className="fs-stage-wrap">
-        {version.packageMeta && <PackageNavigation directoryUrl={`/api/preview/${site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(version.id)}`} versionId={version.id} initialFile={selectedFile ?? undefined} syncLocation />}
+        {version.packageMeta && <PackageNavigation directoryUrl={`/api/preview/${site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(version.id)}`} versionId={version.id} files={version.packageMeta.files.map(file => file.path)} initialFile={selectedFile ?? undefined} syncLocation />}
         <div className="fs-stage">
           {/* Never allow-same-origin: the artifact is untrusted code, and the served HTML carries
               its own sandbox CSP. Identical to the viewer's iframe on purpose — a reader must not

@@ -8,7 +8,11 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Open a folder or archive's root `index.html` automatically, including existing uploads,
   shared links and presentation mode. Recognize `index.htm` and case variants; keep a
   persistent “View files” escape and preserve the selected file or directory through
-  refresh, history and passcode entry. Nested-only packages still open their directory.
+  refresh, history and passcode entry. A single enclosing folder is also recognized;
+  packages with multiple roots or deeper sites still open their directory.
+- Regenerate package directory pages from the version manifest using the current site title
+  and viewer language, including old uploads. The stored platform directory HTML is no
+  longer displayed; uploaded files and their original downloads remain unchanged.
 
 - Prepare CLI 0.6.2 against the public server API: remove unsupported data, record-collection
   and offline-snapshot commands and publication flags; reject ignored download-file and

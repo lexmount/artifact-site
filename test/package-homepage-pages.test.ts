@@ -107,3 +107,14 @@ it("retains share context through passcode errors, success and rate limiting wit
   const form = elements(await SharedViewPage({ params: Promise.resolve({ token }), searchParams: Promise.resolve(Object.fromEntries(query)) })).find(el => el.type === "form")!;
   expect(form.props.action).toBe(`/api/shares/${token}/unlock?${query}`);
 });
+
+it("keeps large share passcode forms on the viewer instead of returning a JSON error", async () => {
+  const result = await folder();
+  const token = await share(result.siteId, "ABC234");
+  const response = await unlockShare(new Request(`https://x/api/shares/${token}/unlock?view=files&presentation=1`, {
+    method: "POST", body: new URLSearchParams({ passcode: "x".repeat(5000) }),
+  }), { params: Promise.resolve({ token }) });
+  expect(response.status).toBe(303);
+  const destination = new URL(response.headers.get("location")!);
+  expect(Object.fromEntries(destination.searchParams)).toEqual({ view: "files", presentation: "1", e: "wrong" });
+});

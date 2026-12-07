@@ -1,5 +1,4 @@
 import { packageViewQuery } from "@/lib/package-links";
-import { readBodyWithinUploadLimit } from "@/lib/api-http";
 import { requestBase } from "@/lib/public-base";
 // POST /api/shares/<token>/unlock — hand in a passcode, get the entry cookie.
 //
@@ -24,13 +23,12 @@ function viewerUrl(request: Request, token: string, error?: string): string {
 
 /** Accepts both wire formats: a browser form post, and a JSON fetch. */
 async function readPasscode(request: Request): Promise<string> {
-  const input = await readBodyWithinUploadLimit(request, 4096);
   const contentType = request.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {
-    const body = (await input.json().catch(() => ({}))) as { passcode?: unknown };
+    const body = (await request.json().catch(() => ({}))) as { passcode?: unknown };
     return typeof body.passcode === "string" ? body.passcode : "";
   }
-  const form = await input.formData().catch(() => null);
+  const form = await request.formData().catch(() => null);
   const value = form?.get("passcode");
   return typeof value === "string" ? value : "";
 }

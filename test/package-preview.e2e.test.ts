@@ -198,6 +198,8 @@ describe.skipIf(!base || !token)("package preview in final image", () => {
     let url = `${base}/s/${result.slug}`;
     if (shared) url = (await (await api(`/api/sites/${result.slug}/shares`, { method: "POST", headers: { "content-type": "application/json", "x-management-reason": "History acceptance" }, body: JSON.stringify({ policy: "public", mode: "view" }) })).json()).url;
     const page = await browser.newPage();
+    const probes: string[] = [];
+    page.on("request", request => { if (request.method() === "HEAD" && request.url().includes("/api/preview/")) probes.push(request.url()); });
     try {
       await page.goto(url, { waitUntil: "networkidle2" });
       const frame = (await (await page.waitForSelector("iframe.fs-frame"))!.contentFrame())!;
@@ -221,6 +223,68 @@ describe.skipIf(!base || !token)("package preview in final image", () => {
       const presenting = (await (await page.waitForSelector('.viewer-presentation iframe'))!.contentFrame())!;
       await presenting.waitForSelector('.homepage-link');
       expect(new URL(await page.$eval('.presentation-exit', el => (el as HTMLAnchorElement).href)).searchParams.get('view')).toBe('files');
+      expect(probes).toEqual([]);
+    } finally { await page.close(); }
+  });
+  it.each([false, true])("opens a single wrapper homepage with relative assets (shared: %s)", async shared => {
+    const result = await publish("wrapped.zip", zipSync({
+      "my-site/index.html": Buffer.from('<link rel="stylesheet" href="assets/style.css"><h1 id="wrapped">Wrapped home</h1><script src="assets/app.js"></script>'),
+      "my-site/assets/style.css": Buffer.from('#wrapped{color:rgb(12,34,56)}'),
+      "my-site/assets/app.js": Buffer.from('document.querySelector("#wrapped").dataset.ready="yes";'),
+    }));
+    let url = `${base}/s/${result.slug}`;
+    if (shared) url = (await (await api(`/api/sites/${result.slug}/shares`, { method: "POST", headers: { "content-type": "application/json", "x-management-reason": "Wrapped homepage acceptance" }, body: JSON.stringify({ policy: "public", mode: "view" }) })).json()).url;
+    const page = await browser.newPage();
+    try {
+      await page.goto(url, { waitUntil: "networkidle2" });
+      const frame = (await (await page.waitForSelector("iframe.fs-frame"))!.contentFrame())!;
+      await frame.waitForSelector('#wrapped[data-ready="yes"]', { timeout: 5000 });
+      expect(await frame.$eval('#wrapped', el => getComputedStyle(el).color)).toBe("rgb(12, 34, 56)");
+      await page.click('.package-navigation button');
+      await frame.waitForSelector('.homepage-link[href="my-site/index.html"]');
+      for (const width of [1280, 390]) {
+        await page.setViewport({ width, height: 844 });
+        const heights = await frame.$$eval('.actions > *', nodes => nodes.map(node => node.getBoundingClientRect().height));
+        expect(new Set(heights).size).toBe(1);
+        if (!shared) await page.screenshot({ path: `test-results/package-wrapped-directory-${width}.png`, fullPage: true });
+      }
+    } finally { await page.close(); }
+  });
+  it.each([false, true])("loads a missing file fallback only once (shared: %s)", async shared => {
+    const result = await publish("missing.zip", zipSync({ "index.html": Buffer.from('<h1>Home</h1>') }));
+    let url = `${base}/s/${result.slug}`;
+    if (shared) url = (await (await api(`/api/sites/${result.slug}/shares`, { method: "POST", headers: { "content-type": "application/json", "x-management-reason": "Missing file acceptance" }, body: JSON.stringify({ policy: "public", mode: "view" }) })).json()).url;
+    const page = await browser.newPage();
+    try {
+      const requests: string[] = [];
+      page.on("request", request => { if (request.url().includes(`/api/preview/${result.slug}`) && request.method() === "HEAD") requests.push(`HEAD ${request.url()}`); });
+      page.on("response", response => {
+        if (response.url().includes(`/api/preview/${result.slug}`) && response.request().isNavigationRequest() && response.ok()) requests.push(`GET ${new URL(response.url()).pathname}`);
+      });
+      await page.goto(`${url}?file=missing.html`, { waitUntil: "networkidle2" });
+      const frame = (await (await page.waitForSelector("iframe.fs-frame"))!.contentFrame())!;
+      await frame.waitForSelector('.homepage-link');
+      await page.waitForSelector('.package-navigation [role="status"]');
+      expect(new URL(page.url()).searchParams.get("view")).toBe("files");
+      expect(requests).toEqual([expect.stringMatching(/^GET /)]);
+      await frame.click('.homepage-link');
+      await page.waitForFunction(() => new URL(location.href).searchParams.get("file") === "index.html");
+      expect(await page.$('.package-navigation [role="status"]')).toBeNull();
+    } finally { await page.close(); }
+  });
+  it("keeps latest presentation links floating and explicit versions pinned", async () => {
+    const result = await publish("versions.zip", zipSync({ "index.html": Buffer.from('<h1>Home</h1>') }));
+    const page = await browser.newPage();
+    try {
+      await page.setExtraHTTPHeaders({ "accept-language": "en" });
+      for (const version of [null, result.versionId]) {
+        await page.goto(`${base}/s/${result.slug}${version ? `?version=${version}` : ""}`, { waitUntil: "networkidle2" });
+        await page.evaluate(() => document.querySelector<HTMLButtonElement>('button[aria-label="Show action bar"]')?.click());
+        await page.locator('.fs-bar button[aria-label="More"]').click();
+        const href = await page.$eval('a[role="menuitem"][href*="presentation=1"]', el => (el as HTMLAnchorElement).href);
+        expect(new URL(href).searchParams.get("version")).toBe(version);
+        expect(new URL(href).searchParams.get("file")).toBe("index.html");
+      }
     } finally { await page.close(); }
   });
   it("can escape a homepage whose HTML fails before any bootstrap message", async () => {
@@ -318,7 +382,8 @@ describe.skipIf(!base || !token)("package preview in final image", () => {
       await page.waitForSelector("iframe.fs-frame");
       const frame = (await (await page.$("iframe.fs-frame"))!.contentFrame())!;
       await frame.waitForSelector('#folder-report');
-      expect(await frame.$eval("#folder-report", e => getComputedStyle(e).color)).toBe("rgb(12, 34, 56)");
+      // The heading can appear before the rewritten stylesheet finishes loading.
+      await expect.poll(() => frame.$eval("#folder-report", e => getComputedStyle(e).color)).toBe("rgb(12, 34, 56)");
       await page.waitForFunction(() => new URL(location.href).searchParams.get("file") === "index.html");
       await page.screenshot({ path: "test-results/package-home-desktop.png", fullPage: true });
       await page.click(".package-navigation button");

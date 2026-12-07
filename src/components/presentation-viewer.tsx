@@ -9,7 +9,7 @@ import { withPackageFile } from "@/lib/package-links";
 import PreviewNavigation from "@/components/preview-navigation";
 
 /** A host shell keeps untrusted content inside the same sandbox as the normal viewer. */
-export default function PresentationViewer({ src, title, returnTo, packageNavigation }: { src: string; title: string; returnTo: string; packageNavigation?: Pick<PackageNavigationProps, "directoryUrl" | "versionId" | "initialFile"> }) {
+export default function PresentationViewer({ src, title, returnTo, packageNavigation }: { src: string; title: string; returnTo: string; packageNavigation?: Pick<PackageNavigationProps, "directoryUrl" | "versionId" | "initialFile" | "files"> }) {
   const t = useT();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [file, setFile] = useState<string | null | undefined>(undefined);

@@ -165,7 +165,7 @@ export default async function ViewerPage({
   const returnTo = `/s/${slug}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`;
   if (presentation === "1") return <PresentationViewer key={`${view.version.id}:${selectedFile}`} title={view.site.title}
     src={packagePreviewPath(directoryUrl, selectedFile)} returnTo={view.version.packageMeta ? withPackageFile(returnTo, selectedFile) : returnTo}
-    packageNavigation={view.version.packageMeta ? { directoryUrl, versionId: view.version.id, initialFile: selectedFile ?? undefined } : undefined}/>;
+    packageNavigation={view.version.packageMeta ? { directoryUrl, versionId: view.version.id, files: view.version.packageMeta.files.map(file => file.path), initialFile: selectedFile ?? undefined } : undefined}/>;
 
   return (
     <>
@@ -194,6 +194,7 @@ export default async function ViewerPage({
         versionId={view.version.id}
         filePath={view.version.entry}
         packageMode={Boolean(view.version.packageMeta)}
+        packageFiles={view.version.packageMeta?.files.map(file => file.path)}
         initialPackageFile={selectedFile ?? undefined}
         slug={slug}
         title={view.site.title}

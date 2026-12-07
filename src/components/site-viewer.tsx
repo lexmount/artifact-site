@@ -102,7 +102,7 @@ export function drawerHoldEffect(before: number, after: number): "reveal" | "hid
 export default function SiteViewer(props: {
   collectionToken?: string;
   mainAudience?: import("@/lib/sharing-policy").SharingPolicy["audience"];
-  siteId: string; versionId: string; filePath: string; packageMode?: boolean; initialPackageFile?: string;
+  siteId: string; versionId: string; filePath: string; packageMode?: boolean; packageFiles?: string[]; initialPackageFile?: string;
   viewedVersionId?: string; latestVersionId?: string; pinnedVersionId?: string; officialVersionId?: string | null;
   visibility: Visibility;
   permissions: SitePermissions;
@@ -147,6 +147,8 @@ export default function SiteViewer(props: {
   const viewedVersion = commentVersion || props.versionId;
   const [packageFile, setPackageFile] = useState<string | null | undefined>(undefined);
   const selectedPackageFile = packageFile === undefined ? props.initialPackageFile ?? null : packageFile;
+  const presentationVersion = commentVersion || props.pinnedVersionId;
+  const presentationUrl = `/s/${slug}?presentation=1${presentationVersion ? `&version=${encodeURIComponent(presentationVersion)}` : ""}`;
   const [latestVersion, setLatestVersion] = useState(props.latestVersionId ?? props.viewedVersionId);
   const officialStatus = useCallback((official: string | null, latest: string | null) => { setOfficialVersion(official); if (latest) setLatestVersion(latest); }, []);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -417,6 +419,7 @@ export default function SiteViewer(props: {
           </div>
         )}
         {props.packageMode && <PackageNavigation key={`${viewedVersion}:${frameKey}`} directoryUrl={`/api/preview/${slug}/?v=${encodeURIComponent(viewedVersion)}`} versionId={viewedVersion}
+          files={viewedVersion === props.versionId ? props.packageFiles : undefined}
           initialFile={viewedVersion === props.versionId ? props.initialPackageFile : undefined} frameRef={frameRef} syncLocation={viewedVersion === props.versionId} onLocation={setPackageFile} />}
         <div className="fs-stage">
           <SnapshotFrame
@@ -549,7 +552,7 @@ export default function SiteViewer(props: {
               <a
                 role="menuitem"
                 className="menu-item"
-                href={appPath(props.packageMode ? withPackageFile(`/s/${slug}?presentation=1&version=${encodeURIComponent(viewedVersion)}`, selectedPackageFile) : `/s/${slug}?presentation=1${(commentVersion || props.pinnedVersionId) ? `&version=${encodeURIComponent(commentVersion || props.pinnedVersionId!)}` : ""}`)}
+                href={appPath(props.packageMode ? withPackageFile(presentationUrl, selectedPackageFile) : presentationUrl)}
                 target="_blank"
                 rel="noreferrer"
                 title={t("Open presentation mode. Access stays unchanged.")}

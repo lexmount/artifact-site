@@ -428,7 +428,7 @@ export async function servePreviewFile(
     const isHtml = extension === ".html" || (Boolean(version.packageMeta) && extension === ".htm");
     let html = isHtml ? Buffer.from(raw).toString("utf8") : "";
     // Refresh platform-owned directory chrome without modifying the immutable upload.
-    if (isHtml && version.packageMeta && target === PACKAGE_ENTRY) html = buildPackageDirectory(version.packageMeta.files, version.packageMeta.directories, site.title, t, false);
+    if (isHtml && version.packageMeta && target === PACKAGE_ENTRY) html = buildPackageDirectory(version.packageMeta.files, version.packageMeta.directories, site.title, t, { validate: false });
     // Document viewer wrappers are regenerated with the CURRENT template on every serve: the
     // wrapper is platform chrome frozen into an immutable version, and without this a document
     // uploaded before a viewer improvement would never receive it. See refreshDocumentWrapper.
