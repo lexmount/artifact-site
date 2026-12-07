@@ -1,3 +1,4 @@
+import { packageHomepage } from "@/lib/package-homepage";
 import { packageDirectoryStyle } from "@/lib/package-directory-style";
 import { limits } from "@/lib/config";
 import { safeRelativePath, getStorage } from "@/lib/storage";
@@ -63,8 +64,9 @@ function fileSize(bytes: number): string {
   const unit = bytes < 1024 * 1024 ? "KiB" : "MiB";
   return `${(bytes / (unit === "KiB" ? 1024 : 1024 * 1024)).toLocaleString("en", { maximumFractionDigits: 1 })} ${unit}`;
 }
-export function buildPackageDirectory(files: PackageFile[], directories: string[], title: string, t: Translator = translatorFor("en")): string {
-  validatePackageEntries(files, directories);
+export function buildPackageDirectory(files: PackageFile[], directories: string[], title: string, t: Translator = translatorFor("en"), validate = true): string {
+  if (validate) validatePackageEntries(files, directories);
+  const homepage = packageHomepage({ files });
   type Node = { children: Map<string, Node>; file?: PackageFile };
   const root: Node = { children: new Map() };
   for (const item of [...directories.map(path => ({ path })), ...files]) {
@@ -76,11 +78,12 @@ export function buildPackageDirectory(files: PackageFile[], directories: string[
   const render = (node: Node): string => [...node.children].sort(([a, an], [b, bn]) => Number(!!an.file) - Number(!!bn.file) || a.localeCompare(b, "en")).map(([name, child]) => {
     if (!child.file) return `<li><details><summary>${chevron}${icon("folder")}<span class="name">${escape(name)}</span></summary><ul>${render(child) || `<li class="empty">${escape(t("Empty folder"))}</li>`}</ul></details></li>`;
     const file = child.file, label = escape(name), href = file.path.split("/").map(encodeURIComponent).join("/");
-    const row = `${icon(fileType(file.path))}<span class="name">${label}</span><small>${fileSize(file.size)}</small>`;
+    const row = `${icon(fileType(file.path))}<span class="name">${label}${file.path === homepage ? `<span class="homepage-label">${escape(t("Home page"))}</span>` : ""}</span><small>${fileSize(file.size)}</small>`;
     return `<li data-path="${escape(file.path)}">${/\.html?$/i.test(file.path) ? `<a class="file-row" href="${escape(href)}">${row}</a>` : `<div class="file-row">${row}</div>`}</li>`;
   }).join("");
   const hasFolders = directories.length > 0 || files.some(file => file.path.includes("/"));
-  const actions = hasFolders ? `<div class="actions"><button type="button" data-expand="true" aria-controls="file-tree">${escape(t("Expand all"))}</button><button type="button" data-expand="false" aria-controls="file-tree">${escape(t("Collapse all"))}</button></div>` : "";
+  const homepageLink = homepage ? `<a class="homepage-link" href="${encodeURIComponent(homepage)}">${escape(t("View home page"))}</a>` : "";
+  const actions = `<div class="actions">${homepageLink}${hasFolders ? `<button type="button" data-expand="true" aria-controls="file-tree">${escape(t("Expand all"))}</button><button type="button" data-expand="false" aria-controls="file-tree">${escape(t("Collapse all"))}</button>` : ""}</div>`;
   const controls = `<script>document.querySelectorAll('[data-expand]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('#file-tree details').forEach(function(folder){folder.open=button.dataset.expand==='true';});});});</script>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>${packageDirectoryStyle}</style></head><body><main><header class="toolbar"><div><h1>${escape(title)}</h1><p>${escape(t("File directory"))} · ${files.length}</p></div>${actions}</header><div class="tree" id="file-tree"><ul>${render(root)}</ul></div></main>${controls}</body></html>`;
 }

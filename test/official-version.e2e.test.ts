@@ -503,6 +503,8 @@ describe.skipIf(!base)("official version browser acceptance", () => {
     await page.reload({ waitUntil: "networkidle2" });
     await page.waitForSelector('.comment-rail[data-collapsed="true"]');
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    // Changing mobile emulation reloads the page; wait for the client toolbar to remount.
+    await page.waitForSelector('.comment-rail[data-collapsed="true"]');
     await checkEdge(26);
     await shot("rail-collapsed-mobile");
     await page.click(toggle);

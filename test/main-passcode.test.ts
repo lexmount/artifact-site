@@ -113,3 +113,29 @@ it("only offers organization access when both the acting user and artifact have 
   await rbacQuery("UPDATE users SET tenant_id='design-team' WHERE id=$1", [f.owner.id]);
   expect((await (await GET(f.request(), f.ctx)).json()).organization).toEqual({ name: "Design team", canSelect: true });
 });
+
+it("keeps file-directory and presentation context through every passcode outcome", async () => {
+  const { __resetRateLimitForTests } = await import("@/lib/ratelimit");
+  __resetRateLimitForTests();
+  const f = await fixture();
+  const { passcode } = await (await f.save("passcode")).json();
+  vi.stubEnv("ARTIFACT_RATE_LIMIT", "on");
+  vi.stubEnv("ARTIFACT_RATE_LIMIT_BURST", "3");
+  vi.stubEnv("ARTIFACT_RATE_LIMIT_PER_MIN", "1");
+  const query = new URLSearchParams({ view: "files", version: f.site.currentVersionId, presentation: "1" });
+  const request = (code: string) => new Request(`${origin}/api/sites/${f.site.slug}/main-sharing/unlock?${query}`, { method: "POST", body: new URLSearchParams({ passcode: code }) });
+  try {
+    for (const [code, error] of [["", "empty"], ["WRONG1", "wrong"], [passcode, null]]) {
+      const res = await POST(request(code), f.ctx);
+      const location = new URL(res.headers.get("location")!);
+      expect(location.searchParams.get("e")).toBe(error);
+      for (const [key, value] of query) expect(location.searchParams.get(key)).toBe(value);
+      expect(location.searchParams.has("passcode")).toBe(false);
+    }
+    const rejected = request(passcode), body = vi.spyOn(rejected, "body", "get");
+    const slow = await POST(rejected, f.ctx);
+    expect(new URL(slow.headers.get("location")!).searchParams.get("e")).toBe("slow");
+    expect(slow.headers.get("location")).toContain("view=files");
+    expect(body).not.toHaveBeenCalled();
+  } finally { __resetRateLimitForTests(); }
+});
