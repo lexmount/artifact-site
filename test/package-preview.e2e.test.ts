@@ -226,6 +226,32 @@ describe.skipIf(!base || !token)("package preview in final image", () => {
       expect(probes).toEqual([]);
     } finally { await page.close(); }
   });
+  it.each([false, true])("accepts later HTML navigation after restoring a non-HTML file (shared: %s)", async shared => {
+    const result = await publish("non-html.zip", zipSync({
+      "index.html": Buffer.from('<h1 id="home">Home</h1>'),
+      "style.css": Buffer.from('body{color:rgb(12,34,56)}'),
+    }));
+    let url = `${base}/s/${result.slug}`;
+    if (shared) url = (await (await api(`/api/sites/${result.slug}/shares`, { method: "POST", headers: { "content-type": "application/json", "x-management-reason": "Non-HTML navigation acceptance" }, body: JSON.stringify({ policy: "public", mode: "view" }) })).json()).url;
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${url}?file=style.css`, { waitUntil: "networkidle2" });
+      const frame = (await (await page.waitForSelector("iframe.fs-frame"))!.contentFrame())!;
+      await page.click('.package-navigation button');
+      await frame.waitForSelector('.homepage-link');
+      const home = await frame.$eval('.homepage-link', el => (el as HTMLAnchorElement).href);
+      await Promise.all([frame.waitForNavigation({ waitUntil: "load" }), page.evaluate(() => history.back())]);
+      expect(new URL(frame.url()).pathname).toMatch(/\/style\.css$/);
+      expect(new URL(page.url()).searchParams.get("file")).toBe("style.css");
+      // A subsequent iframe navigation (for example from the comment controller)
+      // must not be ignored because the CSS document never sends a bootstrap report.
+      await frame.goto(home, { waitUntil: "load" });
+      await frame.waitForSelector('#home');
+      await page.waitForFunction(() => new URL(location.href).searchParams.get("file") === "index.html", { timeout: 3000 });
+      await page.click('.package-navigation button');
+      await frame.waitForSelector('.homepage-link');
+    } finally { await page.close(); }
+  });
   it.each([false, true])("opens a single wrapper homepage with relative assets (shared: %s)", async shared => {
     const result = await publish("wrapped.zip", zipSync({
       "my-site/index.html": Buffer.from('<link rel="stylesheet" href="assets/style.css"><h1 id="wrapped">Wrapped home</h1><script src="assets/app.js"></script>'),

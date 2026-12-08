@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { packageFilePreviewUrl } from "@/lib/package-preview-url";
 import { navigatePreviewFrame } from "@/lib/preview-frame-location";
 import { FolderOpen } from "lucide-react";
@@ -43,9 +43,11 @@ export default function PackageNavigation(props: PackageNavigationProps) {
 function PackageNavigationState({ directoryUrl, versionId, initialFile, files = noFiles, frameRef, syncLocation = false, onLocation }: PackageNavigationProps) {
   const t = useT();
   const nav = useRef<HTMLElement>(null);
+  const filePaths = useMemo(() => new Set(files), [files]);
   // initial -> idle (first attachment) or awaiting-load (reused frame).
-  // Host navigation -> awaiting-report; only its matching report returns to idle.
-  // A load releases only the reused-frame guard, allowing legitimate page redirects.
+  // Host navigation -> awaiting-report for HTML/directory pages, awaiting-load otherwise.
+  // Non-HTML resources have no bootstrap; their load must release the selection guard.
+  // HTML keeps its matching-report guard against late messages from the previous document.
   // This ref survives effect restarts, so callbacks cannot clear a pending selection.
   const navigation = useRef<NavigationState>({ phase: "initial" });
   const [notice, setNotice] = useState(false);
@@ -67,12 +69,12 @@ function PackageNavigationState({ directoryUrl, versionId, initialFile, files = 
       const search = new URL(location.href).searchParams;
       if (!search.has("file")) return { path: search.get("view") === "files" ? null : initialFile ?? null, missing: false };
       const path = search.getAll("file").length === 1 ? packageLinkFile(search.get("file")) : null;
-      const exists = path !== null && files.includes(path);
+      const exists = path !== null && filePaths.has(path);
       return { path: exists ? path : null, missing: !exists };
     };
     const restore = () => {
       const { path, missing } = requestedFile();
-      navigation.current = { phase: "awaiting-report", path };
+      navigation.current = { phase: path && !/\.html?$/i.test(path) ? "awaiting-load" : "awaiting-report", path };
       setNotice(missing); setInsideFile(Boolean(path));
       onLocation?.(path);
       if (missing) updateUrl(null);
@@ -123,7 +125,7 @@ function PackageNavigationState({ directoryUrl, versionId, initialFile, files = 
     element?.addEventListener("load", loaded);
     probe();
     return () => { window.removeEventListener("popstate", restore); window.removeEventListener("message", receive); element?.removeEventListener("load", loaded); };
-  }, [versionId, directoryUrl, frameRef, syncLocation, onLocation, initialFile, files]);
+  }, [versionId, directoryUrl, frameRef, syncLocation, onLocation, initialFile, filePaths]);
   return <nav ref={nav} className="package-navigation" aria-label={t("File directory")} hidden={!insideFile && !notice}>
     {notice && <span role="status">{t("This file is unavailable. Showing the directory.")}</span>}
     <button className="btn sm ghost" title={t("View files")} aria-label={t("View files")} onClick={() => {
