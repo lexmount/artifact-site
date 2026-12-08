@@ -1,3 +1,5 @@
+import { localeFromRequest } from "@/lib/i18n-server";
+import { translatorFor } from "@/lib/i18n";
 import { staticThumbnail } from "@/lib/thumbnail-preview";
 import { requestBase } from "@/lib/public-base";
 // Serve read path — GET /api/preview/:slug/:path*. The whole body is lib/preview.servePreviewFile:
@@ -88,7 +90,7 @@ async function serve(request: Request, context: { params: Promise<{ slug: string
     (entryRequest && url.searchParams.get("thumb") === "1");
   const result = await servePreviewFile(slug, path, versionId, baseHref, request.headers.get("range"), imageViewer,
     ["document", "iframe", "frame", "object", "embed"].includes(request.headers.get("sec-fetch-dest") ?? ""),
-    url.searchParams.get("__artifact_download") === "1", new URL(requestBase(request)).origin, thumbnail);
+    url.searchParams.get("__artifact_download") === "1", new URL(requestBase(request)).origin, thumbnail, translatorFor(localeFromRequest(request)));
   const body = thumbnail && result.status === 200 && typeof result.body === "string" &&
     result.headers["content-type"]?.startsWith("text/html") ? staticThumbnail(result.body) : result.body;
   return new NextResponse(body as BodyInit, { status: result.status, headers: { ...result.headers, vary: "Sec-Fetch-Dest", "cache-control": access.key ? "private, no-store" : result.headers["cache-control"] ?? "no-store" } });

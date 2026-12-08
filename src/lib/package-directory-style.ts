@@ -13,6 +13,9 @@ header p{margin:8px 0 0;color:var(--muted);font-size:13px}
 button{font:500 13px/1.4 var(--font-ui);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:36px;padding:8px 12px;cursor:pointer}
 button:hover{background:var(--hover)}
 button:active{background:var(--green)}
+.homepage-link{display:inline-flex;align-items:center;min-height:36px;line-height:1.4;padding:8px 12px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:13px;font-weight:500;text-decoration:none}
+.homepage-link:hover{background:var(--hover)}
+.homepage-label{display:inline-block;margin-inline-start:8px;color:var(--muted);font-size:12px;font-weight:400}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 ::selection{background:var(--green)}
 .tree{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
@@ -36,7 +39,7 @@ small{margin-left:auto;padding-left:12px;flex:none;color:var(--muted);font-size:
 @media(max-width:600px){main{padding:24px 16px 40px}
 .toolbar{align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:20px}
 h1{font-size:21px}
-button{min-height:40px}
+button,.homepage-link{min-height:44px}
 .file-row,summary{min-height:44px}
 ul ul{padding-left:14px}
 small{font-size:11px;padding-left:4px}

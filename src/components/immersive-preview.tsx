@@ -1,5 +1,6 @@
 "use client";
 
+import { withPackageFile } from "@/lib/package-links";
 import { appPath } from "@/lib/app-path";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
@@ -7,8 +8,9 @@ import { Maximize2 } from "lucide-react";
 import { useT } from "@/components/locale-provider";
 
 /** The host presentation shell preserves the sandbox, access gate and selected version. */
-export default function ImmersivePreview({ slug, versionId }: { slug: string; versionId: string }) {
+export default function ImmersivePreview({ slug, versionId, file }: { slug: string; versionId: string; file?: string | null }) {
   const t = useT();
+  const destination = `/s/${encodeURIComponent(slug)}?version=${encodeURIComponent(versionId)}&presentation=1`;
   const id = useId();
   const [tip, setTip] = useState<{ left: number; top: number } | null>(null);
   const hint = t("Open a pure preview in a new tab, without the toolbar");
@@ -32,7 +34,7 @@ export default function ImmersivePreview({ slug, versionId }: { slug: string; ve
     };
   }, [tip]);
   return <>
-    <a className="btn icon-only header-immersive" href={appPath(`/s/${encodeURIComponent(slug)}?version=${encodeURIComponent(versionId)}&presentation=1`)}
+    <a className="btn icon-only header-immersive" href={appPath(file === undefined ? destination : withPackageFile(destination, file))}
       target="_blank" rel="noopener noreferrer" aria-label={t("Immersive preview (opens in a new tab)")}
       aria-describedby={tip ? id : undefined}
       onPointerEnter={event => { if (event.pointerType === "mouse") show(event.currentTarget); }}

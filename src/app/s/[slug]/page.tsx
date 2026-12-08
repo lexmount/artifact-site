@@ -1,3 +1,6 @@
+import { initialPackageFile } from "@/lib/package-homepage";
+import { packagePreviewPath } from "@/lib/package-preview-url";
+import { withPackageFile } from "@/lib/package-links";
 import MainPasscodeEntry from "@/components/main-passcode-entry";
 import { activeMainPasscode } from "@/lib/main-passcode";
 import { siteAuthorName } from "@/lib/site-author";
@@ -127,10 +130,10 @@ export default async function ViewerPage({
   params, searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ published?: string; version?: string; presentation?: string; collection?: string; e?: string }>;
+  searchParams: Promise<{ published?: string; version?: string; presentation?: string; collection?: string; e?: string; file?: string | string[]; view?: string }>;
 }) {
   const { slug } = await params;
-  const { published, version: requestedVersion, presentation, collection, e } = await searchParams;
+  const { published, version: requestedVersion, presentation, collection, e, file, view: packageView } = await searchParams;
   // One rebuilt Request and one session resolution for the whole request — generateMetadata, the
   // gate, the permission flags and the view log all see the same reader (see pageContext). The
   // viewer Request variant carries the address / agent / prefetch headers logSiteOpen reads; the
@@ -138,7 +141,7 @@ export default async function ViewerPage({
   const { request, view, session, state, needsPasscode } = await pageContext(slug, requestedVersion);
   if (state === "missing") notFound();
   if (state === "removed") return removedNotice(await getT());
-  if (state === "denied" && needsPasscode) return <MainPasscodeEntry slug={slug} version={requestedVersion} error={e} session={session}/>;
+  if (state === "denied" && needsPasscode) return <MainPasscodeEntry slug={slug} version={requestedVersion} file={file} directory={packageView === "files"} presentation={presentation === "1"} error={e} session={session}/>;
   if (state === "denied") return SiteAccessDenied({ session });
   if (state === "version-missing" || !view) return SiteVersionMissing({ slug });
   // Independent lookups, one round-trip's worth of waiting. `session` is threaded into
@@ -157,7 +160,12 @@ export default async function ViewerPage({
   // Postgres deployment they were two network round-trips the reader waited on for nothing.
   afterResponse(() => logSiteOpen(request, view.site, session, anonIdFromRequest(request)));
 
-  if (presentation === "1") return <PresentationViewer title={view.site.title} src={`/api/preview/${slug}/?v=${encodeURIComponent(view.version.id)}`} returnTo={`/s/${slug}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`}/>;
+  const selectedFile = initialPackageFile(view.version.packageMeta, file, packageView);
+  const directoryUrl = `/api/preview/${slug}/?v=${encodeURIComponent(view.version.id)}`;
+  const returnTo = `/s/${slug}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`;
+  if (presentation === "1") return <PresentationViewer key={`${view.version.id}:${selectedFile}`} title={view.site.title}
+    src={packagePreviewPath(directoryUrl, selectedFile)} returnTo={view.version.packageMeta ? withPackageFile(returnTo, selectedFile) : returnTo}
+    packageNavigation={view.version.packageMeta ? { directoryUrl, versionId: view.version.id, files: view.version.packageMeta.files.map(file => file.path), initialFile: selectedFile ?? undefined } : undefined}/>;
 
   return (
     <>
@@ -175,7 +183,7 @@ export default async function ViewerPage({
         updatedAt={view.site.updatedAt}
       />
       <SiteViewer
-        key={view.version.id}
+        key={`${view.version.id}:${selectedFile}`}
         collectionToken={collection && /^[A-Za-z0-9_-]{32}$/.test(collection) ? collection : undefined}
         mainAudience={(await (await import("@/lib/sharing-defaults")).getSiteSharing(view.site)).policy.audience}
         viewedVersionId={view.version.id}
@@ -186,6 +194,8 @@ export default async function ViewerPage({
         versionId={view.version.id}
         filePath={view.version.entry}
         packageMode={Boolean(view.version.packageMeta)}
+        packageFiles={view.version.packageMeta?.files.map(file => file.path)}
+        initialPackageFile={selectedFile ?? undefined}
         slug={slug}
         title={view.site.title}
         kind={view.site.kind}

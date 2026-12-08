@@ -17,23 +17,8 @@ import { S3Storage } from "@/lib/storage-s3";
 
 // --- structural path safety, with website-only name exclusions ----------------
 
-export type StoragePathMode = "website" | "package";
-
-export function safeRelativePath(input: string, mode: StoragePathMode = "website"): string {
-  const normalized = input.normalize("NFC").replaceAll("\\", "/").replace(/^\.\//, "");
-  if (!normalized || (mode === "package" && /^[a-z]:/i.test(normalized)) || normalized.startsWith("/") || /[\u0000-\u001f\u007f]/.test(normalized)) {
-    throw new BadRequestError(`invalid relative path: ${input}`);
-  }
-  if (Buffer.byteLength(normalized, "utf8") > 1024) throw new BadRequestError(`relative path is too long: ${input}`);
-  const parts = normalized.split("/");
-  if (parts.some((part) => {
-    const lower = part.toLowerCase();
-    return !part || part === "." || part === ".." || (mode === "website" && (lower === ".git" || lower === "node_modules")) || Buffer.byteLength(part, "utf8") > 255;
-  })) {
-    throw new BadRequestError(`unsafe relative path: ${input}`);
-  }
-  return parts.join("/");
-}
+import { safeRelativePath, type StoragePathMode } from "./storage-path";
+export { safeRelativePath, type StoragePathMode } from "./storage-path";
 
 export function resolveInside(root: string, relative: string, mode: StoragePathMode = "website"): string {
   const safe = safeRelativePath(relative, mode);

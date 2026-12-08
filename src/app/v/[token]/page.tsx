@@ -1,3 +1,7 @@
+import { initialPackageFile } from "@/lib/package-homepage";
+import { packagePreviewPath } from "@/lib/package-preview-url";
+import { packageViewQuery, withPackageFile } from "@/lib/package-links";
+import PackageViewLink from "@/components/package-view-link";
 import PackageNavigation from "@/components/package-navigation";
 import { siteAuthorName } from "@/lib/site-author";
 import { publicationPolicy } from "@/lib/publication-policy";
@@ -143,10 +147,11 @@ export default async function SharedViewPage({
   params, searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ e?: string; presentation?: string; version?: string }>;
+  searchParams: Promise<{ e?: string; presentation?: string; version?: string; file?: string | string[]; view?: string }>;
 }) {
   const { token } = await params;
-  const { e, version: requestedVersion, presentation } = await searchParams;
+  const { e, version: requestedVersion, presentation, file, view } = await searchParams;
+  const navigation = packageViewQuery({ version: requestedVersion, presentation, file, view });
 
   // Server components get no Request, so rebuild the one the gate AND the view log need — the
   // credentials (session + anonymous id + the passcode grant + scheme), plus the reader's address
@@ -155,7 +160,7 @@ export default async function SharedViewPage({
   const [session, t] = await Promise.all([resolveSession(request), getT()]);
   const access = await resolveShareAccess(request, token, { session });
 
-  if (!access.ok) return denied(t, access.reason, token, e);
+  if (!access.ok) return denied(t, access.reason, token, e, navigation);
 
   request.headers.set("x-artifact-share", token);
   const target = await resolveTarget(access.share.siteId, requestedVersion ?? access.share.versionId);
@@ -173,13 +178,18 @@ export default async function SharedViewPage({
 
   // Q&A mode: the assistant appears for THIS link's readers only when its owner switched it on —
   // and it carries no edit coordinates (see buildAssistantContext's null-site arm).
-  if (presentation === "1") return <PresentationViewer title={target.site.title} src={`/api/preview/${target.site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(target.version.id)}`} returnTo={`/v/${token}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`}/>;
+  const selectedFile = initialPackageFile(target.version.packageMeta, file, view);
+  const directoryUrl = `/api/preview/${target.site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(target.version.id)}`;
+  const returnTo = `/v/${token}${requestedVersion ? `?version=${encodeURIComponent(requestedVersion)}` : ""}`;
+  if (presentation === "1") return <PresentationViewer key={`${target.version.id}:${selectedFile}`} title={target.site.title}
+    src={packagePreviewPath(directoryUrl, selectedFile)} returnTo={target.version.packageMeta ? withPackageFile(returnTo, selectedFile) : returnTo}
+    packageNavigation={target.version.packageMeta ? { directoryUrl, versionId: target.version.id, files: target.version.packageMeta.files.map(file => file.path), initialFile: selectedFile ?? undefined } : undefined}/>;
   const authorName = await siteAuthorName(target.site);
   return <>
     <RecentTracker authorName={authorName} slug={target.site.slug} title={target.site.title} kind={target.site.kind}
       entry={target.version.entry} versionCount={1} createdAt={target.site.createdAt} updatedAt={target.site.updatedAt}
       shareToken={token} versionId={requestedVersion ?? access.share.versionId ?? undefined} />
-    {reader(t, target.site, Boolean(config.assistantUrl && access.share.allowAi), token, target.version, access.share.mode, access.share.id)}
+    {reader(t, target.site, Boolean(config.assistantUrl && access.share.allowAi), token, target.version, access.share.mode, access.share.id, selectedFile)}
   </>;
 }
 
@@ -217,13 +227,13 @@ function dead(t: Translator) {
   ));
 }
 
-function denied(t: Translator, reason: ShareDenial, token: string, error?: string) {
+function denied(t: Translator, reason: ShareDenial, token: string, error?: string, navigation = new URLSearchParams()) {
   switch (reason) {
     case "notFound":
       return dead(t);
 
     case "needsLogin": {
-      const returnTo = encodeURIComponent(`/v/${token}`);
+      const returnTo = encodeURIComponent(`/v/${token}${navigation.size ? `?${navigation}` : ""}`);
       return notice(t("Sign in to view"), (
         <>
           <p>{t("The person who shared this link made it visible after signing in. Sign in with your account to open it.")}</p>
@@ -247,12 +257,12 @@ function denied(t: Translator, reason: ShareDenial, token: string, error?: strin
 
     case "needsPasscode":
     case "wrongPasscode":
-      return passcodeForm(t, token, reason === "wrongPasscode" ? "wrong" : error);
+      return passcodeForm(t, token, reason === "wrongPasscode" ? "wrong" : error, navigation);
   }
 }
 
 /** Entry page for a `passcode` share. A real form, posted to a real endpoint — no JS involved. */
-function passcodeForm(t: Translator, token: string, error?: string) {
+function passcodeForm(t: Translator, token: string, error?: string, navigation = new URLSearchParams()) {
   const message = error === "wrong" ? t("Incorrect passcode. Please try again.")
     : error === "slow" ? t("Too many attempts. Please try again later.")
     : error === "empty" ? t("Please enter the passcode.")
@@ -261,7 +271,7 @@ function passcodeForm(t: Translator, token: string, error?: string) {
     <>
       <p>{t("The person who shared this link protected it with a passcode. Enter it to view; you will not be asked again for 12 hours.")}</p>
       {message && <p className="drawer-error" role="alert">{message}</p>}
-      <form className="share-add" method="post" action={appPath(`/api/shares/${encodeURIComponent(token)}/unlock`)}>
+      <form className="share-add" method="post" action={appPath(`/api/shares/${encodeURIComponent(token)}/unlock${navigation.size ? `?${navigation}` : ""}`)}>
         {/* Not type="password": this is a code someone was told out loud or pasted from a chat, not
             a secret they are trying to hide from the person next to them, and masking it only makes
             it harder to check. autoComplete off for the same reason — nothing here belongs in a
@@ -277,10 +287,10 @@ function passcodeForm(t: Translator, token: string, error?: string) {
 }
 
 /** The artifact itself, full-bleed under a bar that offers reading and nothing else. */
-function reader(t: Translator, site: Site, assistant = false, token = "", version: Version, mode = "view", shareId: string) {
+function reader(t: Translator, site: Site, assistant = false, token = "", version: Version, mode = "view", shareId: string, selectedFile: string | null) {
   const versionId = version.id;
   return (
-    <SharedCommentShell comments={{ slug: site.slug, scope: { siteId: site.id, versionId, entry: { kind: "share", shareId } }, filePath: version.entry, packagePaths: Boolean(version.packageMeta), shareToken: token }} header={
+    <SharedCommentShell key={`${version.id}:${selectedFile}`} comments={{ slug: site.slug, scope: { siteId: site.id, versionId, entry: { kind: "share", shareId } }, filePath: version.entry, packagePaths: Boolean(version.packageMeta), shareToken: token }} header={
         <header className="app-header fs-bar" aria-label={t("Shared output")}>
           <div className="fs-bar-glass" aria-hidden="true" />
           <Link className="brand" href="/" aria-label={t("artifact-site home")}>
@@ -298,22 +308,23 @@ function reader(t: Translator, site: Site, assistant = false, token = "", versio
           <div className="controls">
             {mode === "edit" && !version.packageMeta && <Link className="btn" title={t("Edit")} href={`/s/${site.slug}/edit?share=${encodeURIComponent(token)}`}><Pencil size={14} aria-hidden="true" />{t("Edit")}</Link>}
             {/* Pin this rendered preview to the same immutable version as its discussion. A reload follows the link again. */}
-            <a className="btn sm ghost" title={t("Open in a new tab")} href={appPath(`/v/${encodeURIComponent(token)}?presentation=1${versionId ? `&version=${encodeURIComponent(versionId)}` : ""}`)} target="_blank" rel="noreferrer">
+            <PackageViewLink enabled={Boolean(version.packageMeta)} className="btn sm ghost" title={t("Open in a new tab")} href={appPath(`/v/${encodeURIComponent(token)}?presentation=1${versionId ? `&version=${encodeURIComponent(versionId)}` : ""}`)} target="_blank" rel="noreferrer">
               <ExternalLink size={14} aria-hidden="true" />
               {t("Open in a new tab")}
-            </a>
+            </PackageViewLink>
           </div>
         </header>
     }>
       <div className="fs-stage-wrap">
-        {version.packageMeta && <PackageNavigation directoryUrl={`/api/preview/${site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(version.id)}`} />}
+        {version.packageMeta && <PackageNavigation directoryUrl={`/api/preview/${site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(version.id)}`} versionId={version.id} files={version.packageMeta.files.map(file => file.path)} initialFile={selectedFile ?? undefined} syncLocation />}
         <div className="fs-stage">
           {/* Never allow-same-origin: the artifact is untrusted code, and the served HTML carries
               its own sandbox CSP. Identical to the viewer's iframe on purpose — a reader must not
               get a laxer sandbox than the owner does. */}
           <iframe
             className="fs-frame"
-            src={appPath(`/api/preview/${site.slug}?share=${encodeURIComponent(token)}${versionId ? `&v=${encodeURIComponent(versionId)}` : ""}`)}
+            key={`${version.id}:${selectedFile}`}
+            src={appPath(packagePreviewPath(`/api/preview/${site.slug}?share=${encodeURIComponent(token)}&v=${encodeURIComponent(versionId)}`, selectedFile))}
             title={site.title}
             sandbox={version.packageMeta ? "allow-forms allow-modals allow-scripts allow-popups" : "allow-forms allow-modals allow-scripts allow-popups allow-downloads"}
             allow="fullscreen"

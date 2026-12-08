@@ -1,3 +1,5 @@
+import { buildPackageDirectory } from "@/lib/package-directory";
+import { translatorFor, type Translator } from "@/lib/i18n";
 import { packageLocationBootstrap } from "@/lib/package-navigation";
 import { packageHtml, packageCss } from "@/lib/package-preview";
 import { PACKAGE_ENTRY } from "@/lib/package-contract";
@@ -317,6 +319,7 @@ export async function servePreviewFile(
   download = false,
   targetOrigin = config.publicUrl ? new URL(config.publicUrl).origin : "*",
   thumbnail = false,
+  t: Translator = translatorFor("en"),
 ): Promise<PreviewResponse> {
   const site = await getSiteBySlug(slug);
   if (!site || site.deletedAt) return jsonResponse(404, { error: "site not found" });
@@ -360,7 +363,7 @@ export async function servePreviewFile(
     if (imageViewer && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(extension)) {
       const imagePath = target.split("/").map(encodeURIComponent).join("/");
       const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5f1}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${escapeAttribute(imagePath)}" alt=""></body></html>`;
-      return { status: 200, body: injectPreviewBootstrap(version.packageMeta ? injectAfterHead(html, packageLocationBootstrap(false, targetOrigin)) : html, baseHref, target, false, targetOrigin, baseHref, Boolean(version.packageMeta)), headers: {
+      return { status: 200, body: injectPreviewBootstrap(version.packageMeta ? injectAfterHead(html, packageLocationBootstrap(false, targetOrigin, target, version.id)) : html, baseHref, target, false, targetOrigin, baseHref, Boolean(version.packageMeta)), headers: {
         "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
         "content-security-policy": htmlCsp, "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", ...PREVIEW_CORS_HEADER,
       } };
@@ -424,8 +427,8 @@ export async function servePreviewFile(
     const raw = await storage.read(site.id, version.id, target);
     const isHtml = extension === ".html" || (Boolean(version.packageMeta) && extension === ".htm");
     let html = isHtml ? Buffer.from(raw).toString("utf8") : "";
-    // Apply the current default to platform-generated directories from older immutable uploads.
-    if (isHtml && version.packageMeta && target === PACKAGE_ENTRY) html = html.replace(/<details open>/g, "<details>");
+    // Refresh platform-owned directory chrome without modifying the immutable upload.
+    if (isHtml && version.packageMeta && target === PACKAGE_ENTRY) html = buildPackageDirectory(version.packageMeta.files, version.packageMeta.directories, site.title, t, { validate: false });
     // Document viewer wrappers are regenerated with the CURRENT template on every serve: the
     // wrapper is platform chrome frozen into an immutable version, and without this a document
     // uploaded before a viewer improvement would never receive it. See refreshDocumentWrapper.
@@ -438,7 +441,7 @@ export async function servePreviewFile(
       // injectPreviewBootstrap applies appPath itself.
       contentBase = prepared.base;
     }
-    if (isHtml && version.packageMeta) html = injectAfterHead(html, packageLocationBootstrap(target === PACKAGE_ENTRY, targetOrigin));
+    if (isHtml && version.packageMeta) html = injectAfterHead(html, packageLocationBootstrap(target === PACKAGE_ENTRY, targetOrigin, target, version.id));
     const body = isHtml ? injectPreviewBootstrap(html, contentBase, target, site.kind === "document" && target === version.entry, targetOrigin, baseHref, Boolean(version.packageMeta)) : version.packageMeta && extension === ".css" ? packageCss(Buffer.from(raw).toString("utf8"), appPath(contentBase), appPath(baseHref)) : raw;
     const headers: Record<string, string> = {
       "content-type": contentTypes[extension] || "application/octet-stream",

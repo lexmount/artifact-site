@@ -1,3 +1,4 @@
+import { packageViewQuery } from "@/lib/package-links";
 import { requestBase } from "@/lib/public-base";
 // POST /api/shares/<token>/unlock — hand in a passcode, get the entry cookie.
 //
@@ -15,6 +16,7 @@ import { errorResponse, json } from "../../../_util";
 function viewerUrl(request: Request, token: string, error?: string): string {
   const base = requestBase(request);
   const url = new URL(`${base}/v/${encodeURIComponent(token)}`);
+  url.search = packageViewQuery(Object.fromEntries(new URL(request.url).searchParams)).toString();
   if (error) url.searchParams.set("e", error);
   return url.toString();
 }

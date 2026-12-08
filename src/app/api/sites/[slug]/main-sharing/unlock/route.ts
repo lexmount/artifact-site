@@ -1,3 +1,4 @@
+import { packageViewQuery } from "@/lib/package-links";
 import { NextResponse } from "next/server";
 import { getSiteBySlug } from "@/lib/db";
 import { activeMainPasscode, mainPasscodeCookie } from "@/lib/main-passcode";
@@ -13,6 +14,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   const { slug } = await context.params;
   const wantsJson = request.headers.get("content-type")?.includes("application/json");
   const url = new URL(`${requestBase(request)}/s/${encodeURIComponent(slug)}`);
+  url.search = packageViewQuery(Object.fromEntries(new URL(request.url).searchParams)).toString();
   const denied = (message: string, status: number, reason: string) => {
     if (wantsJson) return json({ error: message }, status);
     url.searchParams.set("e", reason);
@@ -32,7 +34,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const input = await readBodyWithinUploadLimit(request, 4096);
     const body = wantsJson ? await input.json() : Object.fromEntries(await input.formData());
     if (!body || typeof body !== "object" || Array.isArray(body)) return denied("Please enter the passcode", 400, "empty");
-    if (typeof body.version === "string" && body.version.length < 200) url.searchParams.set("version", body.version);
+    for (const [key, value] of packageViewQuery(body)) url.searchParams.set(key, value);
     const passcode = typeof body.passcode === "string" ? body.passcode.trim() : "";
     if (!passcode) return denied("Please enter the passcode", 400, "empty");
     const external = await publicationPolicy.externalSite(site);
