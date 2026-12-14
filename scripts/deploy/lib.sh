@@ -102,6 +102,10 @@ pg_tool() {
   if bundled_postgres; then
     compose exec -T postgres "$tool" -U artifact_hub -d artifact_hub "$@"
   else
+    if [ "${ARTIFACT_DATABASE_AUTH:-password}" = "rds-iam" ]; then
+      fail "ARTIFACT_DATABASE_AUTH=rds-iam: $tool cannot authenticate with the app's per-connection IAM token from here. Back up with RDS snapshots, or sign a token yourself (aws rds generate-db-auth-token) and run $tool with PGPASSWORD set."
+      return 1
+    fi
     docker run --rm -i --network host "$(pg_image)" "$tool" "$@" -d "$ARTIFACT_DATABASE_URL"
   fi
 }

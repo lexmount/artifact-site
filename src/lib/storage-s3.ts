@@ -20,6 +20,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { config, limits } from "@/lib/config";
+import { describeS3Settings } from "@/lib/s3-config";
 import { BadRequestError } from "@/lib/errors";
 import { assertWithinLimits, safeRelativePath, StorageError, storageKey, type PathKind, type RangeSlice, type Storage, type StoredVersion, type StoragePathMode } from "@/lib/storage";
 import type { UploadFile } from "@/lib/types";
@@ -111,16 +112,18 @@ export class S3Storage implements Storage {
 
   constructor(private readonly pathMode: StoragePathMode = "website") {
     const c = config.s3;
-    if (!c.endpoint || !c.bucket || !c.accessKeyId || !c.secretAccessKey) {
-      throw new Error("s3 driver needs ARTIFACT_S3_ENDPOINT / _BUCKET / _ACCESS_KEY_ID / _SECRET_ACCESS_KEY");
-    }
+    const { errors } = describeS3Settings(c);
+    if (errors.length) throw new Error(`s3 driver: ${errors.join(" ")}`);
     this.bucket = c.bucket;
     this.client = new S3Client({
       ...(pathMode === "package" ? { requestHandler: { connectionTimeout: 10_000, requestTimeout: 60_000, throwOnRequestTimeout: true } } : {}),
-      endpoint: c.endpoint,
+      // No endpoint: AWS S3, whose regional endpoint the SDK derives from the region.
+      ...(c.endpoint ? { endpoint: c.endpoint } : {}),
       region: c.region,
       forcePathStyle: c.forcePathStyle,
-      credentials: { accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey },
+      // No key pair: omit `credentials` so the SDK's default chain applies (Pod Identity, IRSA,
+      // task or instance role, AWS_* variables) and renews its own temporary credentials.
+      ...(c.accessKeyId && c.secretAccessKey ? { credentials: { accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey } } : {}),
       // Newer AWS SDK adds a default crc32 request checksum that S3-compatible providers
       // (COS/MinIO/R2) reject ("Missing Content-MD5"). Only checksum when strictly required.
       requestChecksumCalculation: "WHEN_REQUIRED",

@@ -115,6 +115,35 @@ else
   fi
 fi
 
+# Amazon RDS IAM authentication: the password is a short-lived token signed per connection, so the URL
+# must carry none, must name the user, and must keep TLS on. The same rules the app enforces at boot
+# (src/lib/db-iam.ts); repeated here so a mistake shows up before the container restarts.
+case "${ARTIFACT_DATABASE_AUTH:-password}" in
+  password) ;;
+  rds-iam)
+    if bundled_postgres; then
+      err "ARTIFACT_DATABASE_AUTH=rds-iam needs an external Amazon RDS database: set ARTIFACT_DATABASE_URL."
+    else
+      iam_url="${ARTIFACT_DATABASE_URL}"
+      iam_host="${iam_url#*@}"; iam_host="${iam_host%%[/:?]*}"
+      iam_region=""
+      if [[ "$iam_host" =~ \.([a-z]{2}(-[a-z]+){1,2}-[0-9]{1,2})\.rds\.amazonaws\.com(\.cn)?$ ]] || [[ "$iam_host" =~ \.rds\.([a-z]{2}(-[a-z]+){1,2}-[0-9]{1,2})\.amazonaws\.com\.cn$ ]]; then
+        iam_region="${BASH_REMATCH[1]}"
+      else
+        iam_region="${AWS_REGION:-${AWS_DEFAULT_REGION:-}}"
+      fi
+      iam_bad=0
+      iam_fail() { err "$1"; iam_bad=1; }
+      if [[ "$iam_url" =~ ^postgres(ql)?://[^/@:]+:[^/@]*@ ]]; then iam_fail "ARTIFACT_DATABASE_URL must not contain a password with ARTIFACT_DATABASE_AUTH=rds-iam; the password is an IAM token."
+      elif ! [[ "$iam_url" =~ ^postgres(ql)?://[^/@:]+@ ]]; then iam_fail "ARTIFACT_DATABASE_URL must name the database user (postgres://user@host/db) with ARTIFACT_DATABASE_AUTH=rds-iam."; fi
+      if [[ "$iam_url" =~ [?\&](host|port|user|password)= ]]; then iam_fail "ARTIFACT_DATABASE_URL must not set host, port, user or password as a query parameter with ARTIFACT_DATABASE_AUTH=rds-iam."; fi
+      if ! [[ "$iam_url" =~ [?\&]sslmode=(require|verify-ca|verify-full)(\&|$) ]]; then iam_fail "ARTIFACT_DATABASE_URL must set sslmode=verify-full (or require / verify-ca) with ARTIFACT_DATABASE_AUTH=rds-iam; IAM tokens are never sent without TLS."; fi
+      if [ -z "$iam_region" ]; then iam_fail "The database host does not name an AWS region, so set AWS_REGION (or AWS_DEFAULT_REGION) to the region of the RDS instance."; fi
+      if [ "$iam_bad" = 0 ]; then ok "metadata: RDS IAM authentication, region ${iam_region} (the token is signed per connection; make backup / make psql cannot use it, take RDS snapshots instead)"; fi
+    fi ;;
+  *) err "ARTIFACT_DATABASE_AUTH=${ARTIFACT_DATABASE_AUTH} is not recognised; valid values are password / rds-iam (or leave it empty)." ;;
+esac
+
 # A pre-release SQLite deployment of this repo (the old docker-compose.yml named the container
 # `aigc-artifact-platform`; named volume `<project>_artifact-data` holding sites.sqlite). This
 # version has no sqlite→postgres migration and `make up --remove-orphans` will remove that
@@ -141,11 +170,24 @@ if local_files; then
     case "$fstype" in nfs*|cifs|smb*) wrn "$dp is on $fstype. root_squash stops the container from fixing ownership, so startup will FATAL." ;; esac
   fi
 else
-  missing=""
-  for k in ARTIFACT_S3_ENDPOINT ARTIFACT_S3_BUCKET ARTIFACT_S3_ACCESS_KEY_ID ARTIFACT_S3_SECRET_ACCESS_KEY; do
-    [ -n "${!k:-}" ] || missing="$missing $k"
-  done
-  if [ -n "$missing" ]; then err "File storage is set to S3, but these are missing:$missing"; else ok "files: S3 bucket ${ARTIFACT_S3_BUCKET} @ ${ARTIFACT_S3_ENDPOINT}"; fi
+  # The key pair is optional but never half set; without it the AWS SDK's default credential chain
+  # applies (EKS Pod Identity, IRSA, an ECS task role, an instance profile). The endpoint is optional
+  # for AWS S3 itself, in which case the region is required. Same rules as src/lib/s3-config.ts.
+  s3_problems=""
+  [ -n "${ARTIFACT_S3_BUCKET:-}" ] || s3_problems="$s3_problems ARTIFACT_S3_BUCKET is missing."
+  if [ -n "${ARTIFACT_S3_ACCESS_KEY_ID:-}" ] && [ -z "${ARTIFACT_S3_SECRET_ACCESS_KEY:-}" ] || [ -z "${ARTIFACT_S3_ACCESS_KEY_ID:-}" ] && [ -n "${ARTIFACT_S3_SECRET_ACCESS_KEY:-}" ]; then
+    s3_problems="$s3_problems ARTIFACT_S3_ACCESS_KEY_ID and ARTIFACT_S3_SECRET_ACCESS_KEY must be set together, or both left empty to use the AWS default credential chain."
+  fi
+  if [ -z "${ARTIFACT_S3_ENDPOINT:-}" ] && [ -z "${ARTIFACT_S3_REGION:-}" ]; then
+    s3_problems="$s3_problems ARTIFACT_S3_REGION is required when ARTIFACT_S3_ENDPOINT is empty (AWS S3)."
+  fi
+  if [ -n "$s3_problems" ]; then
+    err "File storage is set to S3, but:$s3_problems"
+  elif [ -n "${ARTIFACT_S3_ACCESS_KEY_ID:-}" ]; then
+    ok "files: S3 bucket ${ARTIFACT_S3_BUCKET} @ ${ARTIFACT_S3_ENDPOINT:-AWS S3} (access key pair)"
+  else
+    ok "files: S3 bucket ${ARTIFACT_S3_BUCKET} @ ${ARTIFACT_S3_ENDPOINT:-AWS S3} (AWS default credential chain: Pod Identity, IRSA, instance or task role; this check cannot verify it, the first upload does)"
+  fi
 fi
 
 if [[ "${ARTIFACT_PACKAGE_UPLOAD_CONCURRENCY:-4}" =~ ^[0-9]+$ ]] && (( ${ARTIFACT_PACKAGE_UPLOAD_CONCURRENCY:-4} < 1 || ${ARTIFACT_PACKAGE_UPLOAD_CONCURRENCY:-4} > 16 )); then

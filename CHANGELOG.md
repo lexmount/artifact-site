@@ -5,6 +5,14 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Support AWS identities instead of stored secrets. `ARTIFACT_S3_ACCESS_KEY_ID` and
+  `ARTIFACT_S3_SECRET_ACCESS_KEY` are now optional: leave both empty and the S3 client uses the AWS
+  default credential chain, so EKS Pod Identity, IRSA, ECS task roles and instance profiles work. A
+  half-set pair is refused, and `ARTIFACT_S3_ENDPOINT` may be empty for AWS S3 when
+  `ARTIFACT_S3_REGION` is set. Setting `ARTIFACT_DATABASE_AUTH=rds-iam` signs an Amazon RDS IAM
+  authentication token for every new Postgres connection, so the URL carries no password; the
+  region comes from the RDS host name or `AWS_REGION`. See [Run on AWS with IAM
+  identities](SELFHOST.md#run-on-aws-with-iam-identities).
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.

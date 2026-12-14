@@ -11,6 +11,8 @@ import { appBasePath } from "@/lib/app-path";
 // request. Without this, a mistyped variable name meant the app started clean and only failed —
 // or, worse, silently used the wrong backend — the first time somebody uploaded.
 import { config } from "@/lib/config";
+import { resolveDatabaseAuth } from "@/lib/db-iam";
+import { describeS3Settings } from "@/lib/s3-config";
 import { bootPolicy as effective } from "@/lib/settings";
 
 export interface RuntimeReport {
@@ -43,8 +45,11 @@ export function describeRuntime(): RuntimeReport {
   // --- metadata ---------------------------------------------------------------
   const db = config.dbDriver;
   if (db === "postgres") {
-    if (config.databaseUrl) lines.push(`metadata: postgres ${redactDatabaseUrl(config.databaseUrl)}`);
-    else errors.push("Metadata needs Postgres, but ARTIFACT_DATABASE_URL is empty.");
+    if (config.databaseUrl) {
+      const auth = resolveDatabaseAuth();
+      if (!auth.ok) errors.push(auth.error);
+      lines.push(`metadata: postgres ${redactDatabaseUrl(config.databaseUrl)}${auth.ok && auth.auth.kind === "rds-iam" ? ` (RDS IAM authentication, region ${auth.auth.region})` : ""}`);
+    } else errors.push("Metadata needs Postgres, but ARTIFACT_DATABASE_URL is empty.");
   } else if (db === "sqlite") {
     if (config.sqliteAllowed) lines.push(`metadata: sqlite (test runner only) under ${config.dataDir}`);
     else errors.push("ARTIFACT_DB_DRIVER=sqlite is for the test runner only; production deployments must use Postgres: remove this variable and set ARTIFACT_DATABASE_URL.");
@@ -56,14 +61,9 @@ export function describeRuntime(): RuntimeReport {
   const storage = config.storageDriver;
   if (storage === "s3") {
     const s3 = config.s3;
-    const missing = [
-      ["ARTIFACT_S3_ENDPOINT", s3.endpoint],
-      ["ARTIFACT_S3_BUCKET", s3.bucket],
-      ["ARTIFACT_S3_ACCESS_KEY_ID", s3.accessKeyId],
-      ["ARTIFACT_S3_SECRET_ACCESS_KEY", s3.secretAccessKey],
-    ].filter(([, v]) => !v).map(([k]) => k);
-    if (missing.length) errors.push(`File storage is set to S3, but ${missing.join(" / ")} is missing.`);
-    else lines.push(`files: s3 bucket ${s3.bucket} at ${s3.endpoint} (region ${s3.region})`);
+    const report = describeS3Settings(s3);
+    if (report.errors.length) errors.push(`File storage is set to S3, but ${report.errors.join(" ")}`);
+    else lines.push(`files: s3 bucket ${s3.bucket} at ${s3.endpoint || "the AWS S3 endpoint"} (region ${s3.region}), credentials from ${report.credentials === "static" ? "ARTIFACT_S3_ACCESS_KEY_ID / _SECRET_ACCESS_KEY" : "the AWS default credential chain"}`);
   } else if (storage === "local") {
     lines.push(`files: local disk under ${config.dataDir}`);
     if ((process.env.ARTIFACT_S3_BUCKET || "").trim() && !process.env.VITEST) {
