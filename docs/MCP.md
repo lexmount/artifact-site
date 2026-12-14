@@ -183,9 +183,37 @@ retain the challenge's scope, clear their cached tokens, and start authorization
 on a fresh transport. The suite verifies this fallback separately; it does not claim automatic
 recovery in SDK 1.x or certify any particular ChatGPT/Claude deployment.
 
+## Inline previews
+
+After the operator [enables previews](../SELFHOST.md#optional-mcp-apps-previews), reconnect
+a remote HTTP client that supports MCP Apps. Sign in with OAuth or use a personal token.
+Try “Open my latest report in this conversation.” The client can find the artifact and
+call `artifact_site_open` with its slug. View permission and `artifacts:read` suffice.
+Other clients and operator-token connections keep their existing text and links.
+
+Publishing, editing and updating content also offer a preview. For an asynchronous upload,
+check `artifact_site_upload_status` until it completes. The initial preview shows the
+resulting version. **Refresh preview** requests the latest accessible version.
+**Open in Artifact Site** leads to the full artifact page. If the host cannot open
+links, copy the displayed address.
+
+- HTML sites run in a separate scripts-only sandbox. The app can call only the read-only
+  `artifact_site_preview` tool. Sharing and editing stay outside the preview.
+- A folder or archive opens its usual homepage, including one enclosing directory,
+  or the file list. **Files** returns to the pinned directory. Only HTML/HTM entries
+  open from the list. Other files keep their normal roles as assets or listed files.
+- A standalone PDF opens in the reader. Word and PowerPoint use the PDF saved at
+  upload time. A document without a saved preview offers its full page instead.
+
+To verify, publish a small HTML page and edit it. Check the two previews and refresh
+the first one. If the tools are missing, check the host's Apps support and the
+`Mcp-Session-Id` header in both directions. A preview URL expires after five minutes.
+Refresh to load more resources. Never paste a preview URL into chat.
+
 ## Operations
 
-The server exposes **29 tools**. Descriptions state when to use each tool, its inputs and results,
+The default server exposes **30 tools**. Apps connections add `artifact_site_open`
+and the app-only `artifact_site_preview`. Descriptions state when to use each tool, its inputs and results,
 and permission or mutation boundaries. The connection also supplies server instructions for agents.
 
 | CLI | Remote tool |
@@ -282,7 +310,7 @@ and limits to `connection`, versions/shares to `get_site` includes, rename to ti
 and file download to `export`. Replace the old six-step upload protocol with the flow above.
 CLI `list`, `search` and `rename` remain callable compatibility commands, hidden from top-level help.
 
-Reload the client and confirm exactly 29 tools. In a new conversation, try these requests without
+Reload the client and check that the default tools are available. In a new conversation, try these requests without
 mentioning MCP or a tool name: “What artifacts have I published?”, “Find last week's report”,
 “Read that report”, “Publish this page without sharing it”, and “Rename this artifact”.
 For Chinese hosts, also try “我有哪些作品”, “找一下之前的报告”, and “把这份报告发布成链接”.

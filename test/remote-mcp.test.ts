@@ -1,3 +1,4 @@
+import { appBasePath } from "@/lib/app-path";
 import { runNextPackageJob } from "@/lib/package-jobs";
 import { putUserSiteRole } from "@/lib/role-bindings";
 import { mcpTools } from "@/lib/mcp-tools";
@@ -21,7 +22,7 @@ beforeEach(() => {
   process.env.ARTIFACT_OIDC_ISSUER = "https://identity.test"; process.env.ARTIFACT_OIDC_CLIENT_ID = "test"; process.env.ARTIFACT_OIDC_CLIENT_SECRET = "test";
   process.env.ARTIFACT_ENFORCE_OWNERSHIP = "on"; process.env.ARTIFACT_CREATE_POLICY = "open"; process.env.ARTIFACT_DEFAULT_VISIBILITY = "private";
 });
-afterEach(async () => { for (const c of clients.splice(0)) await c.close(); await closeDbForTests(); rmSync(dir, { recursive: true, force: true }); for (const k of ["ARTIFACT_OIDC_ISSUER", "ARTIFACT_OIDC_CLIENT_ID", "ARTIFACT_OIDC_CLIENT_SECRET", "ARTIFACT_ENFORCE_OWNERSHIP", "ARTIFACT_CREATE_POLICY", "PUBLISH_API_TOKEN", "ARTIFACT_DEFAULT_VISIBILITY", "ARTIFACT_PUBLIC_URL"]) delete process.env[k]; });
+afterEach(async () => { vi.unstubAllEnvs(); for (const c of clients.splice(0)) await c.close(); await closeDbForTests(); rmSync(dir, { recursive: true, force: true }); for (const k of ["ARTIFACT_OIDC_ISSUER", "ARTIFACT_OIDC_CLIENT_ID", "ARTIFACT_OIDC_CLIENT_SECRET", "ARTIFACT_ENFORCE_OWNERSHIP", "ARTIFACT_CREATE_POLICY", "PUBLISH_API_TOKEN", "ARTIFACT_DEFAULT_VISIBILITY", "ARTIFACT_PUBLIC_URL"]) delete process.env[k]; });
 async function identity(subject: string) {
   const user = await upsertUser({ authProvider: "test", providerSubject: subject, email: `${subject}@example.test`, emailVerified: true });
   const { cookie } = await mintSession(new Request(origin), user.id);
@@ -30,9 +31,11 @@ async function identity(subject: string) {
   expect(response.status).toBe(201); expect(response.headers.get("cache-control")).toBe("no-store");
   return { ...await response.json(), headers };
 }
-async function connect(token: string) {
-  const c = new Client({ name: "acceptance", version: "1" }); clients.push(c);
-  await c.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } }, fetch: async (input, init) => {
+async function connect(token: string, apps = false) {
+  const c = new Client({ name: "acceptance", version: "1" }, apps ? {
+    capabilities: { extensions: { "io.modelcontextprotocol/ui": { mimeTypes: ["text/html;profile=mcp-app"] } } },
+  } : {}); clients.push(c);
+  await c.connect(new StreamableHTTPClientTransport(new URL(origin + appBasePath() + "/mcp"), { requestInit: { headers: { authorization: `Bearer ${token}` } }, fetch: async (input, init) => {
     const request = new Request(input, init); return request.method === "POST" ? mcp(request) : mcpGet();
   } }));
   return c;
@@ -1069,4 +1072,147 @@ it("revalidates an edit share for queued package updates", async () => {
   await runNextPackageJob();
   expect((await rbacQuery("SELECT state,retryable FROM package_jobs WHERE version_id=$1", [next.data.versionId]))[0]).toMatchObject({ state: "failed", retryable: 0 });
   expect((await getSiteBySlug(slug))!.currentVersionId).toBe(finished.data.result.versionId);
+});
+
+it("previews only a completed private package, including mounted assets, until the personal token is revoked", async () => {
+  vi.stubEnv("NEXT_PUBLIC_ARTIFACT_BASE_PATH", "/works");
+  vi.stubEnv("ARTIFACT_PUBLIC_URL", origin + "/works");
+  vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+  const owner = await identity("preview-package");
+  const c = await connect(owner.token, true);
+  const files = [
+    { path: "index.html", content: '<link rel="stylesheet" href="static/style.css"><h1>Package report</h1>' },
+    { path: "static/style.css", content: "body{color:blue}" },
+  ];
+  const publish = await c.callTool({ name: "artifact_site_publish", arguments: { files } });
+  const queued = JSON.parse((publish.content as { text: string }[])[0].text);
+  expect(queued.status).toBe("queued");
+  expect(publish._meta?.artifactPreview).toBeUndefined();
+  expect(await runNextPackageJob()).toBe(true);
+  const completed = await c.callTool({ name: "artifact_site_upload_status", arguments: { upload_id: queued.versionId } });
+  const { slug, versionId } = JSON.parse((completed.content as { text: string }[])[0].text).result;
+  expect(completed._meta?.artifactPreview).toEqual({ slug, versionId });
+  expect((await call(c, "open", { slug })).data.url).toBe(origin + "/works/s/" + slug);
+  const preview = await c.callTool({ name: "artifact_site_preview", arguments: { slug, version_id: versionId } });
+  expect(JSON.stringify(preview)).not.toContain(owner.token);
+  const url = (preview._meta as { previewUrl: string }).previewUrl;
+  expect(url).toContain(origin + "/works/api/preview/" + slug + "~");
+  expect(url).toMatch(/\/index\.html$/);
+  expect(preview._meta?.showFiles).toBe(true);
+  const { GET } = await import("@/app/api/preview/[slug]/[[...path]]/route");
+  async function read(file: string) {
+    const target = new URL(file, url);
+    const [segment, ...path] = target.pathname.split("/api/preview/")[1].split("/");
+    return GET(new Request(target), { params: Promise.resolve({ slug: segment, path }) });
+  }
+  expect(await (await read("index.html")).text()).toContain("Package report");
+  expect(await (await read("static/style.css")).text()).toContain("color:blue");
+  expect((await revoke(new Request(origin + "/api/me/tokens/" + owner.id, { method: "DELETE", headers: owner.headers }), { params: Promise.resolve({ id: owner.id }) })).status).toBe(200);
+  expect((await read("static/style.css")).status).toBe(404);
+  expect((await read("index.html")).status).toBe(404);
+});
+
+async function previewFiles(files: { path: string; content: string; encoding?: string }[]) {
+  vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+  vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+  const c = await connect((await identity("preview-files")).token, true);
+  const published = await call(c, "publish", { files });
+  expect(published.error, JSON.stringify(published.data)).toBe(false);
+  let work = published.data;
+  if (work.status === "queued") {
+    expect(await runNextPackageJob()).toBe(true);
+    work = (await call(c, "upload_status", { upload_id: work.versionId })).data.result;
+  }
+  const result = await c.callTool({ name: "artifact_site_preview", arguments: { slug: work.slug, version_id: work.versionId } });
+  expect(result.isError).not.toBe(true);
+  return result._meta as { previewUrl?: string; linkOnly?: boolean };
+}
+
+async function previewResponse(url: string, file = "", dest = "iframe", range?: string) {
+  const { GET } = await import("@/app/api/preview/[slug]/[[...path]]/route");
+  const target = new URL(url + (file ? "/" + file : ""));
+  const [slug, ...path] = target.pathname.split("/api/preview/")[1].split("/").map(decodeURIComponent);
+  const headers = { "sec-fetch-dest": dest, ...(range ? { range } : {}) };
+  return GET(new Request(target, { headers }), { params: Promise.resolve({ slug, path }) });
+}
+
+async function readAppFrame(url: string, file = "") {
+  const result = await previewResponse(url, file);
+  expect(result.status).toBe(200);
+  expect(result.headers.get("cache-control")).toContain("no-store");
+  expect(result.headers.get("content-security-policy")).toMatch(/^sandbox /);
+  expect(result.headers.get("content-security-policy")).not.toMatch(/allow-(downloads|same-origin)/);
+  const html = await result.text();
+  expect(html).toContain("artifact:preview-ready");
+  expect(html).not.toMatch(/artifact:package-location|artifact:platform-navigation|id="dl"|Download original/);
+  return html;
+}
+
+it("loads only the viewer PDF, never the download action, in the MCP document frame", async () => {
+  const { previewUrl } = await previewFiles([{ path: "report.pdf", content: "%PDF-1.4" }]);
+  expect(previewUrl).toBeDefined();
+  expect(await readAppFrame(previewUrl!)).toContain('id="doc-config"');
+  expect((await previewResponse(previewUrl!, "original/report.pdf")).status).not.toBe(200);
+  const pdf = await previewResponse(previewUrl!, "original/report.pdf", "empty", "bytes=0-4");
+  expect(pdf.status).toBe(206);
+  expect(await pdf.text()).toBe("%PDF-");
+  expect((await previewResponse(previewUrl!, "original/report.pdf?__artifact_download=1", "empty")).status).toBe(403);
+});
+
+it.each(["doc", "ppt"])("limits MCP %s previews to converted PDF bytes and falls back without conversion", async ext => {
+  vi.stubEnv("GOTENBERG_URL", "");
+  const path = "report." + ext;
+  const file = { path, content: "{\\rtf1 Text}" };
+  expect(await previewFiles([file])).toEqual({ linkOnly: true });
+  vi.stubEnv("GOTENBERG_URL", "http://converter.test");
+  const { GotenbergConverter } = await import("@/lib/convert");
+  const convert = vi.spyOn(GotenbergConverter.prototype, "toPdf").mockResolvedValue(Buffer.from("%PDF-preview"));
+  try {
+    const { previewUrl } = await previewFiles([file]);
+    expect(previewUrl).toBeDefined();
+    expect(await readAppFrame(previewUrl!)).toContain('"file":"preview.pdf"');
+    expect(await (await previewResponse(previewUrl!, "preview.pdf", "empty")).text()).toBe("%PDF-preview");
+    expect((await previewResponse(previewUrl!, "original/" + path, "empty")).status).not.toBe(200);
+  } finally { convert.mockRestore(); }
+});
+
+it("uses the enclosing folder's homepage and keeps non-HTML package entries inert", async () => {
+  const { previewUrl } = await previewFiles([
+    { path: "交付 1/INDEX.HTM", content: '<a href="next.html">Go</a>' },
+    { path: "交付 1/next.html", content: "Next page" },
+    { path: "交付 1/report.pdf", content: "%PDF-1.4" },
+  ]);
+  expect(previewUrl).toMatch(/%E4%BA%A4%E4%BB%98%201\/INDEX\.HTM$/);
+  const root = new URL("../", previewUrl!).href.slice(0, -1);
+  expect(await readAppFrame(previewUrl!)).toContain(root.slice(origin.length) + "/%E4%BA%A4%E4%BB%98%201/next.html");
+  const directory = await readAppFrame(root);
+  expect(directory).toContain('href="%E4%BA%A4%E4%BB%98%201/INDEX.HTM"');
+  expect(directory).toContain("report.pdf");
+  expect(directory).not.toContain('href="%E4%BA%A4%E4%BB%98%201/report.pdf"');
+  expect((await previewResponse(root, "交付 1/report.pdf")).status).toBe(415);
+});
+
+it("opens packages without a homepage as a directory, including packages of non-previewable files", async () => {
+  const { previewUrl } = await previewFiles([{ path: "report.xlsx", content: "opaque data" }]);
+  const directory = await readAppFrame(previewUrl!);
+  expect(directory).toContain("report.xlsx");
+  expect(directory).not.toContain("opaque data");
+  expect((await previewResponse(previewUrl!, "report.xlsx", "empty")).status).toBe(415);
+});
+
+it("allows the PDF path saved by a streamed upload, including a nested directory", async () => {
+  vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+  vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+  const c = await connect((await identity("preview-chunks")).token, true);
+  const upload_id = (await call(c, "upload_start")).data.versionId;
+  const path = "reports/issue 44.pdf";
+  expect((await call(c, "upload_write", {
+    upload_id, path, final: true, index: 0, base64: Buffer.from("%PDF-1.4").toString("base64"),
+  })).error).toBe(false);
+  const { slug } = (await call(c, "publish", { upload_id })).data;
+  const result = await c.callTool({ name: "artifact_site_preview", arguments: { slug } });
+  const url = (result._meta as { previewUrl: string }).previewUrl;
+  expect(await readAppFrame(url)).toContain('"file":"reports/issue%2044.pdf"');
+  expect(await (await previewResponse(url, path, "empty", "bytes=0-4")).text()).toBe("%PDF-");
+  expect((await previewResponse(url, path)).status).toBe(404);
 });

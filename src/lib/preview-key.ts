@@ -48,7 +48,7 @@ export const PREVIEW_KEY_SEP = "~";
 /**
  * Split the first path segment the route received into slug and credential.
  *
- * Only the **first** separator counts: the credential is `v3.<base64url>` and contains no `~`,
+ * Only the **first** separator counts: the credential is `v3.<base64url>` or `m1.<base64url>` and contains no `~`,
  * and neither does the slug, so the first one is the only one. When there is nothing to split, the
  * whole segment is the slug (the vast majority of requests today).
  */
@@ -77,6 +77,7 @@ export function previewBaseHref(slug: string, key: string | null): string {
 
 /** Version-scoped resource credential. Never accepted by write or comment APIs. */
 export interface PreviewGrant {
+  mcp?: true;
   versionId: string;
   shareId: string | null;
   userId: string | null;
@@ -96,14 +97,16 @@ export async function mintScopedPreviewKey(
   grant: PreviewGrant,
   now = Date.now(),
 ): Promise<string> {
+  const tag = grant.mcp ? "m1" : "v3";
+  const lifetime = grant.mcp ? 5 * 60_000 : PREVIEW_KEY_TTL_MS;
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", await encryptionKey(), nonce);
-  cipher.setAAD(Buffer.from(`preview-v3|${site.id}|${site.tenantId}`));
+  cipher.setAAD(Buffer.from(`preview-${tag}|${site.id}|${site.tenantId}`));
   const payload = Buffer.concat([
-    cipher.update(JSON.stringify({ ...grant, expiresAt: now + PREVIEW_KEY_TTL_MS })),
+    cipher.update(JSON.stringify({ ...grant, expiresAt: now + lifetime })),
     cipher.final(),
   ]);
-  return `v3.${Buffer.concat([nonce, cipher.getAuthTag(), payload]).toString("base64url")}`;
+  return `${tag}.${Buffer.concat([nonce, cipher.getAuthTag(), payload]).toString("base64url")}`;
 }
 async function encryptionKey(): Promise<Buffer> {
   return Buffer.from(hkdfSync("sha256", (await previewSecret()).secret, "artifact-hub", "preview-v3", 32));
@@ -115,15 +118,16 @@ export async function readScopedPreviewKey(
 ): Promise<PreviewGrant | null> {
   if (!key) return null;
   const [tag, payload, ...extra] = key.split(".");
-  if (tag !== "v3" || !payload || extra.length) return null;
+  if ((tag !== "v3" && tag !== "m1") || !payload || extra.length) return null;
   try {
     const bytes = Buffer.from(payload, "base64url");
     if (bytes.length < 29) return null;
     const decipher = createDecipheriv("aes-256-gcm", await encryptionKey(), bytes.subarray(0, 12));
-    decipher.setAAD(Buffer.from(`preview-v3|${site.id}|${site.tenantId}`));
+    decipher.setAAD(Buffer.from(`preview-${tag}|${site.id}|${site.tenantId}`));
     decipher.setAuthTag(bytes.subarray(12, 28));
     const data = JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString());
     if (
+      (tag === "m1") !== (data.mcp === true) ||
       typeof data.expiresAt !== "number" ||
       data.expiresAt <= now ||
       typeof data.versionId !== "string" ||

@@ -1,6 +1,15 @@
 import type { Messages } from "@/lib/i18n";
 
 export const agentGuide: Messages = {
+  "Artifact preview": "作品预览",
+  "Refresh preview": "刷新预览",
+  "Open in Artifact Site": "在 Artifact Site 中打开",
+  "Waiting for the artifact…": "正在等待作品…",
+  "Loading preview…": "正在加载预览…",
+  "Processing the upload. Check its status to preview the finished artifact.": "作品正在处理中，查询上传进度后可预览已完成的作品。",
+  "Open the full page to view this artifact.": "请打开作品原页查看。",
+  "Preview unavailable. Check access or refresh to try again.": "预览不可用，请检查访问权限或刷新重试。",
+  "Preview access expired. Refresh to load more resources.": "预览权限已过期，请刷新以加载更多资源。",
   "Read {url} and help me host and share artifacts with artifact-site. First use this conversation to identify what I want to host; if it is not clear, ask me what I have or would like to create. If authorization is needed, show me the authorization link and continue the requested task after I approve.": "请阅读 {url} 并帮助我通过 artifact-site 托管和分享产物。先结合当前对话确认要处理的内容；如果尚未明确，请友好询问我已有的产物或想创作的内容。需要登录授权时，请提供授权链接，并在我授权后继续完成当前任务。",
 
   "Revoke an independent share": "撤销独立分享",

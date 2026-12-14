@@ -147,14 +147,14 @@ ${body}
 }
 
 /** The PDF.js viewer wrapper: renders `fileRelpath` (the pdf) with a download link to the original. */
-function viewerPage(meta: DocumentMeta, fileRelpath: string, downloadQuery = "", thumbnail = false): string {
+function viewerPage(meta: DocumentMeta, fileRelpath: string, downloadQuery = "", thumbnail = false, allowDownload = true): string {
   if (thumbnail) {
     return pageShell(meta.originalName, "<style>.bar{display:none}</style>",
       `<div class="bar" hidden></div><div id="stage"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:16px;text-align:center"><div style="font-size:56px" aria-hidden="true">📄</div><div style="font-size:20px;font-weight:600;line-height:1.5;word-break:break-all;max-width:90%">${escapeHtml(meta.originalName)}</div></div></div>`);
   }
   const config = jsonForScriptTag({
     file: encodeRelpath(fileRelpath),
-    original: encodeRelpath(meta.originalRelpath) + downloadQuery,
+    ...(allowDownload ? { original: encodeRelpath(meta.originalRelpath) + downloadQuery } : {}),
     name: meta.originalName,
   });
   const head = `<style>
@@ -190,10 +190,10 @@ function viewerPage(meta: DocumentMeta, fileRelpath: string, downloadQuery = "",
   <button type="button" id="play" title="Play full screen page by page: →/←/Space to turn pages, Esc to exit">Play</button>
   <button type="button" id="zo" aria-label="Zoom out">−</button>
   <button type="button" id="zi" aria-label="Zoom in">＋</button>
-  <a class="dl" id="dl" href="${escapeHtml(encodeRelpath(meta.originalRelpath) + downloadQuery)}">Download original</a>
+  ${allowDownload ? `<a class="dl" id="dl" href="${escapeHtml(encodeRelpath(meta.originalRelpath) + downloadQuery)}">Download original</a>` : ""}
 </div>
 <div id="stage"></div>
-<div id="err"><div class="t" id="errtitle">Preview failed to load</div><div class="d" id="errmsg"></div><a href="${escapeHtml(encodeRelpath(meta.originalRelpath) + downloadQuery)}">Download the original to view it</a></div>
+<div id="err"><div class="t" id="errtitle">Preview failed to load</div><div class="d" id="errmsg"></div>${allowDownload ? `<a href="${escapeHtml(encodeRelpath(meta.originalRelpath) + downloadQuery)}">Download the original to view it</a>` : ""}</div>
 <div id="show" hidden aria-label="Presentation mode" role="dialog">
   <canvas id="slide"></canvas>
   <div id="shbar"><span id="shpg"></span><button type="button" id="shx">Exit</button></div>
@@ -252,8 +252,8 @@ setTimeout(() => {
   document.getElementById("err").style.display = "block";
   document.getElementById("errtitle").textContent = "Still loading";
   document.getElementById("errmsg").textContent = progressText
-    ? "Large file: " + progressText + " downloaded so far. You can download the original instead of waiting."
-    : "Large file, still loading. You can download the original instead of waiting.";
+    ? "Large file: " + progressText + " downloaded so far.${allowDownload ? " You can download the original instead of waiting." : ""}"
+    : "Large file, still loading.${allowDownload ? " You can download the original instead of waiting." : ""}";
 }, 20_000);
 // PDF.js schedules every render chunk through requestAnimationFrame, which browsers freeze on
 // hidden pages — a document opened in a background tab would sit unpainted until foregrounded.
@@ -328,7 +328,7 @@ const boot = async () => {
     const box = document.getElementById("errmsg");
     // Update only once the watchdog has shown the notice, so it does not flash and vanish on fast loads.
     if (document.getElementById("err").style.display === "block" && paintedCount === 0) {
-      box.textContent = "Large file: " + progressText + " downloaded so far. You can download the original instead of waiting.";
+      box.textContent = "Large file: " + progressText + " downloaded so far.${allowDownload ? " You can download the original instead of waiting." : ""}";
     }
   };
   const doc = await task.promise;
@@ -625,7 +625,13 @@ function encode(text: string): Uint8Array {
  * serving a document site's entry; anything unrecognizable (the download card has no island, a
  * corrupt island fails parsing) falls back to the stored bytes untouched.
  */
-export function refreshDocumentWrapper(html: string, thumbnail = false): string | null {
+export function refreshDocumentWrapper(html: string, thumbnail = false, allowDownload = true): string | null {
+  const config = documentViewerConfig(html);
+  return config ? viewerPage(config.meta, config.file, "", thumbnail, allowDownload) : null;
+}
+
+/** Read the platform's stored viewer information. Download cards have no viewer. */
+export function documentViewerConfig(html: string): { meta: DocumentMeta; file: string } | null {
   // Attribute-order-insensitive on purpose: a future template that swaps type/id would otherwise
   // make every refresh silently fall back to the frozen wrapper — the exact failure this exists
   // to prevent. A round-trip unit test pins template ↔ matcher coherence.
@@ -637,6 +643,7 @@ export function refreshDocumentWrapper(html: string, thumbnail = false): string 
   } catch {
     return null;
   }
+  if (!config || typeof config !== "object") return null;
   const { file, original, name } = config as { file?: unknown; original?: unknown; name?: unknown };
   if (typeof file !== "string" || typeof original !== "string" || typeof name !== "string") return null;
   // The island stores segment-encoded relpaths (see encodeRelpath); viewerPage re-encodes.
@@ -647,7 +654,7 @@ export function refreshDocumentWrapper(html: string, thumbnail = false): string 
     originalName: name,
     originalRelpath: decodePath(original),
   };
-  return viewerPage(meta, decodePath(file), "", thumbnail);
+  return { meta, file: decodePath(file) };
 }
 
 /**
@@ -697,6 +704,6 @@ export function buildDocumentFiles(
 }
 
 /** Navigation to a PDF bundled with HTML uses the same sandbox-compatible reader. */
-export function bundledPdfViewer(relpath: string, thumbnail = false): string {
-  return viewerPage({ format: "pdf", originalName: relpath.split("/").pop()!, originalRelpath: relpath }, relpath, "?__artifact_download=1", thumbnail);
+export function bundledPdfViewer(relpath: string, thumbnail = false, allowDownload = true): string {
+  return viewerPage({ format: "pdf", originalName: relpath.split("/").pop()!, originalRelpath: relpath }, relpath, "?__artifact_download=1", thumbnail, allowDownload);
 }

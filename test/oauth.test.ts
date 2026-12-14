@@ -20,6 +20,8 @@ import { GET as userInfo } from "@/app/oauth/userinfo/route";
 import { POST as registerEndpoint } from "@/app/oauth/register/route";
 import { POST as revokeEndpoint } from "@/app/oauth/revoke/route";
 import { POST as decisionEndpoint } from "@/app/oauth/decision/route";
+import { GET as previewFile } from "@/app/api/preview/[slug]/[[...path]]/route";
+import { putUserSiteRole } from "@/lib/role-bindings";
 import { POST as mcp, GET as mcpGet } from "@/app/mcp/route";
 import { GET as listConnections } from "@/app/api/me/connections/route";
 import { DELETE as disconnect } from "@/app/api/me/connections/[id]/route";
@@ -28,7 +30,7 @@ import { GET as whoami } from "@/app/api/auth/me/route";
 import { POST as mintToken } from "@/app/api/me/tokens/route";
 import { disableUser } from "@/lib/admin";
 import { sha256hex } from "@/lib/crypto";
-import { closeDbForTests, consumeOauthRefreshToken, getOauthClient, listSitesByOwner, pruneOauth, redeemOauthCode, upsertUser } from "@/lib/db";
+import { getSiteBySlug, rbacQuery, closeDbForTests, consumeOauthRefreshToken, getOauthClient, listSitesByOwner, pruneOauth, redeemOauthCode, upsertUser } from "@/lib/db";
 import { prepareAuthorization } from "@/lib/oauth";
 import { __setClientDocumentTransportForTests } from "@/lib/oauth-clients";
 import { issuerFor, issuerFromHeaders, pkceChallenge, SCOPE_READ, SCOPE_WRITE } from "@/lib/oauth-shared";
@@ -69,6 +71,7 @@ afterEach(async () => {
   origin = "http://test.local";
   delete process.env.NEXT_PUBLIC_ARTIFACT_BASE_PATH;
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   for (const c of clients.splice(0)) await c.close().catch(() => {});
   await closeDbForTests();
   rmSync(dir, { recursive: true, force: true });
@@ -840,5 +843,134 @@ describe("root to subpath migration", () => {
     entry(A);
     const stillValid = await exchange({grant_type:"refresh_token",refresh_token:valid.tokens.refresh_token!,client_id:CHATGPT_CLIENT});
     expect(stillValid.status).toBe(200);
+  });
+});
+
+describe("remote MCP Apps", () => {
+  const uri = "ui://artifact-site/preview", mimeType = "text/html;profile=mcp-app";
+  async function host(bearer: string, mime = mimeType) {
+    const client = new Client({ name: "preview-host", version: "1" }, {
+      capabilities: { extensions: { "io.modelcontextprotocol/ui": { mimeTypes: [mime] } } },
+    });
+    clients.push(client);
+    await client.connect(new StreamableHTTPClientTransport(new URL(origin + "/mcp"), {
+      requestInit: { headers: { authorization: "Bearer " + bearer } }, fetch: dispatch,
+    }));
+    return client;
+  }
+  async function read(url: string) {
+    const [slug, ...path] = new URL(url).pathname.split("/api/preview/")[1].split("/").map(decodeURIComponent);
+    return previewFile(new Request(url, { headers: { "sec-fetch-dest": "iframe" } }), { params: Promise.resolve({ slug, path }) });
+  }
+  async function frame(c: Client, slug: string, version_id?: string) {
+    const result = await c.callTool({ name: "artifact_site_preview", arguments: { slug, version_id } });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    expect(JSON.stringify(result.content)).not.toContain("~");
+    expect(result.structuredContent).toBeUndefined();
+    const url = (result._meta as { previewUrl?: string }).previewUrl;
+    expect(url).toContain(origin + "/api/preview/" + slug + "~");
+    return url!;
+  }
+  it("limits discovery to enabled, explicitly supported personal connections", async () => {
+    const { client, tokens } = await connectThroughOauth(await person("host"), new HostProvider(CHATGPT_REDIRECT, CHATGPT_CLIENT));
+    const legacy = async (c: Client) => {
+      expect((await c.listTools()).tools.every(t => !t._meta?.ui && t.name !== "artifact_site_preview" && t.name !== "artifact_site_open")).toBe(true);
+      expect((await c.listResources()).resources.some(r => r.uri === uri)).toBe(false);
+    };
+    vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+    vi.stubEnv("ARTIFACT_MCP_APPS", "off");
+    await legacy(await host(tokens.access_token));
+    vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+    vi.stubEnv("ARTIFACT_PUBLIC_URL", "");
+    await legacy(await host(tokens.access_token));
+    vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+    await legacy(client);
+    await legacy(await host(tokens.access_token, "text/html"));
+    vi.stubEnv("PUBLISH_API_TOKEN", "operator-test-only");
+    await legacy(await host("operator-test-only"));
+    const app = await host(tokens.access_token);
+    const tools = (await app.listTools()).tools;
+    for (const name of ["publish", "edit", "update", "upload_status", "open"]) {
+      expect(tools.find(t => t.name === "artifact_site_" + name)?._meta?.ui).toEqual({ resourceUri: uri, visibility: ["model"] });
+    }
+    expect(tools.filter(t => (t._meta?.ui as { visibility: string[] }).visibility.includes("app")).map(t => t.name)).toEqual(["artifact_site_preview"]);
+    expect(tools.find(t => t.name === "artifact_site_find")?._meta?.ui).not.toHaveProperty("resourceUri");
+    expect((await app.listResources()).resources.find(r => r.uri === uri)).toMatchObject({ mimeType });
+    const [resource] = (await app.readResource({ uri })).contents;
+    expect(resource).toMatchObject({ mimeType, _meta: { ui: { csp: { frameDomains: [origin], connectDomains: [], resourceDomains: [] } } } });
+    if (!("text" in resource)) throw new Error("Expected HTML resource");
+    expect(resource.text).not.toContain(tokens.access_token);
+    expect(resource.text).not.toContain(tokens.refresh_token!);
+  });
+
+  it("pins publication versions, refreshes to the latest, and rechecks OAuth on every asset", async () => {
+    vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+    vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+    const { tokens } = await connectThroughOauth(await person("publisher"), new HostProvider(CHATGPT_REDIRECT, CHATGPT_CLIENT));
+    const c = await host(tokens.access_token);
+    const saved = await c.callTool({ name: "artifact_site_publish", arguments: { html: "<h1>Original work</h1>", share: false } });
+    const { slug, versionId } = JSON.parse((saved.content as { text: string }[])[0].text);
+    expect(saved._meta?.artifactPreview).toEqual({ slug, versionId });
+    expect(JSON.stringify(saved)).not.toContain("~");
+    const edited = await c.callTool({ name: "artifact_site_edit", arguments: { slug, expected_version: versionId, path: "index.html", content: "<h1>Second revision</h1>" } });
+    expect(edited._meta?.artifactPreview).toMatchObject({ slug, versionId: expect.any(String) });
+    const second = (edited._meta?.artifactPreview as {versionId:string}).versionId;
+    expect(second).not.toEqual(versionId);
+    const updated = await c.callTool({ name: "artifact_site_update", arguments: { slug, expected_version: second, html: "<h1>Last revision</h1>" } });
+    expect(updated._meta?.artifactPreview).toMatchObject({ slug, versionId: expect.any(String) });
+    expect((await call(c, "open", { slug })).data.url).toBe(origin + "/s/" + slug);
+    const first = await frame(c, slug, versionId);
+    // Even a public work needs a revocable, scripts-only grant in the app.
+    expect((await call(c, "set_visibility", { slug, visibility: "public" })).error).toBe(false);
+    const latest = await frame(c, slug);
+    expect(await (await read(first + "?__artifact_version=" + second)).text()).toContain("Original work");
+    expect(await (await read(first)).text()).toContain("Original work");
+    const res = await read(latest);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("content-security-policy")).toContain("sandbox");
+    expect(await res.text()).toContain("Last revision");
+    expect((await read(latest + "?__artifact_download=1")).status).toBe(403);
+    const other = (await call(c, "publish", { html: "<h1>Other work</h1>", share: false })).data;
+    expect((await read(latest.replace(slug + "~", other.slug + "~"))).status).toBe(404);
+    expect((await read(latest.replace("~m1.", "~v3."))).status).toBe(404);
+    const site = (await getSiteBySlug(slug))!;
+    await rbacQuery("UPDATE sites SET taken_down_at=1 WHERE id=$1", [site.id]);
+    expect((await read(latest)).status).toBe(410);
+    expect((await call(c, "open", { slug })).error).toBe(true);
+    await rbacQuery("UPDATE sites SET taken_down_at=NULL WHERE id=$1", [site.id]);
+    vi.stubEnv("ARTIFACT_MCP_APPS", "off");
+    expect((await read(latest)).status).toBe(404);
+    vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+    await revokeEndpoint(new Request(origin + "/oauth/revoke", { method: "POST", body: new URLSearchParams({ token: tokens.refresh_token!, client_id: CHATGPT_CLIENT }) }));
+    expect((await read(latest)).status).toBe(404);
+  });
+
+  it("allows a read-only viewer without source access, fences versions and expires grants after five minutes", async () => {
+    vi.stubEnv("ARTIFACT_PUBLIC_URL", origin);
+    vi.stubEnv("ARTIFACT_MCP_APPS", "on");
+    const owner = await person("owner"), reader = await person("viewer");
+    const { client } = await connectThroughOauth(owner, new HostProvider(CHATGPT_REDIRECT, CHATGPT_CLIENT));
+    const { slug, versionId } = (await call(client, "publish", { html: "<h1>Private work</h1>", share: false })).data;
+    const site = (await getSiteBySlug(slug))!;
+    const v = verifier();
+    const issued = await exchange({ grant_type: "authorization_code", code: await codeFor(reader, v, { scope: SCOPE_READ }), code_verifier: v, redirect_uri: CHATGPT_REDIRECT, client_id: CHATGPT_CLIENT });
+    const c = await host(String(issued.body.access_token));
+    expect((await call(c, "open", { slug })).error).toBe(true);
+    expect((await call(c, "preview", { slug })).error).toBe(true);
+    await putUserSiteRole(rbacQuery, site.id, reader.userId, "viewer", owner.userId);
+    expect((await call(c, "open", { slug })).data).toMatchObject({ slug, versionId });
+    expect((await call(c, "get_site", { slug })).error).toBe(true);
+    expect((await call(c, "preview", { slug, url: "https://untrusted.test" })).error).toBe(true);
+    expect((await call(c, "preview", { slug, version_id: "foreign" })).error).toBe(true);
+    const link = await frame(c, slug);
+    expect((await read(link)).status).toBe(200);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 301_000);
+    expect((await read(link)).status).toBe(404);
+    vi.useRealTimers();
+    expect((await read(link)).status).toBe(200);
+    await putUserSiteRole(rbacQuery, site.id, reader.userId, null, owner.userId);
+    expect((await read(link)).status).toBe(404);
+    expect((await call(c, "preview", { slug })).error).toBe(true);
   });
 });

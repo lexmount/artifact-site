@@ -3,7 +3,9 @@ import { createRemoteMcpServer } from "@/lib/mcp/server";
 import { InsufficientScopeError, isAdmin } from "@/lib/auth";
 import { isSameOrigin, resolveSession } from "@/lib/session";
 import { sha256hex } from "@/lib/crypto";
-import { rateLimit } from "@/lib/config";
+import { randomBytes } from "node:crypto";
+import { previewMime } from "@/lib/mcp/preview";
+import { config, rateLimit } from "@/lib/config";
 import { clientKey, withRateLimitChecked, checkRateLimit } from "@/lib/ratelimit";
 import { artifactConsentScope, bearerChallenge, issuerFor, requiredScopeForTool } from "@/lib/oauth-shared";
 import { errorResponse } from "@/app/api/_util";
@@ -63,11 +65,19 @@ export async function POST(request: Request): Promise<Response> {
     const transfer = parsedBody?.method === "tools/call" && (parsedBody?.params?.name === "artifact_site_upload_write" || (parsedBody?.params?.name === "artifact_site_export" && typeof parsedBody?.params?.arguments?.path === "string"));
     const scale = transfer ? 12 : 1;
     checkRateLimit(request, Date.now(), `mcp-${transfer ? "transfer" : "operation"}:${sha256hex(authorization ?? "")}`, rateLimit.burst * scale, rateLimit.perMin * scale);
-    const server = createRemoteMcpServer(request);
+    // Echo a presentation preference across stateless requests and replicas.
+    // This header conveys no authority. The bearer is checked on every call.
+    const initialize = parsedBody?.method === "initialize";
+    const mimeTypes = parsedBody?.params?.capabilities?.extensions?.["io.modelcontextprotocol/ui"]?.mimeTypes;
+    const apps = config.mcpApps && Boolean(session) && (initialize
+      ? Array.isArray(mimeTypes) && mimeTypes.includes(previewMime)
+      : /^apps-[a-f0-9]{48}$/.test(request.headers.get("mcp-session-id") ?? ""));
+    const server = createRemoteMcpServer(request, apps);
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     try {
       const response = await withRateLimitChecked(() => transport.handleRequest(request, { parsedBody }));
+      if (apps && initialize && response.ok) response.headers.set("mcp-session-id", "apps-" + randomBytes(24).toString("hex"));
       response.headers.set("cache-control", "no-store");
       return response;
     } finally { await server.close(); }
