@@ -22,18 +22,8 @@ export function platformDestination(value: unknown): string | null {
   return path + (search ? `?${search}` : "") + hash;
 }
 
-/** Runs inside the opaque frame; the host still treats every message as untrusted. */
-function navigationRuntime(mount: string, destination: typeof platformDestination) {
-  const embedded = parent !== window;
-  const platformOrigin = new URL(document.baseURI).origin;
-  let enabled = false;
-  if (embedded) {
-    window.addEventListener("message", event => {
-      if (event.source === parent && event.origin === platformOrigin && event.data?.type === "artifact:platform-navigation-enabled") enabled = true;
-    });
-    parent.postMessage({ type: "artifact:platform-navigation-ready" }, platformOrigin);
-  }
-
+/** Resolve same-document anchors against the current URL even with an injected base. */
+function fragmentRuntime() {
   function linkIn(event: MouseEvent): Element | null {
     const path = typeof event.composedPath === "function" ? event.composedPath() : [];
     for (const node of path) {
@@ -96,6 +86,21 @@ function navigationRuntime(mount: string, destination: typeof platformDestinatio
     }
   }, true);
 
+  return linkIn;
+}
+
+/** Runs inside the opaque frame; the host still treats every message as untrusted. */
+function navigationRuntime(mount: string, destination: typeof platformDestination, linkIn: ReturnType<typeof fragmentRuntime>) {
+  const embedded = parent !== window;
+  const platformOrigin = new URL(document.baseURI).origin;
+  let enabled = false;
+  if (embedded) {
+    window.addEventListener("message", event => {
+      if (event.source === parent && event.origin === platformOrigin && event.data?.type === "artifact:platform-navigation-enabled") enabled = true;
+    });
+    parent.postMessage({ type: "artifact:platform-navigation-ready" }, platformOrigin);
+  }
+
   const platformClick = (event: MouseEvent) => {
     if (event.defaultPrevented || event.altKey || (event.type === "auxclick" ? event.button !== 1 : event.button !== 0)) return;
     const target = linkIn(event);
@@ -144,5 +149,10 @@ function navigationRuntime(mount: string, destination: typeof platformDestinatio
 }
 
 export function previewNavigationBootstrap(mount = appBasePath()): string {
-  return `<script data-artifact-bootstrap>(${navigationRuntime.toString()})(${JSON.stringify(mount).replace(/</g, "\\u003c")},${platformDestination.toString()});</script>`;
+  return `<script data-artifact-bootstrap>(${navigationRuntime.toString()})(${JSON.stringify(mount).replace(/</g, "\\u003c")},${platformDestination.toString()},(${fragmentRuntime.toString()})());</script>`;
+}
+
+/** MCP frames have no platform navigation bridge. */
+export function fragmentBootstrap(): string {
+  return `<script data-artifact-bootstrap>(${fragmentRuntime.toString()})();</script>`;
 }

@@ -237,6 +237,28 @@ responses. GET and DELETE return 405 because there is no persistent server-side 
 Requests are capped at 2 MiB; large files use 256 KiB decoded chunks through MCP tools.
 Upload drafts use the configured storage and database and expire after six hours.
 
+### Optional MCP Apps previews
+
+Set `ARTIFACT_MCP_APPS=on` on every replica and set `ARTIFACT_PUBLIC_URL` to the exact
+client-facing base URL, including any mount. Use HTTPS outside local testing. Forward
+`Mcp-Session-Id` on both responses and requests, then reconnect the client. This header
+carries only the negotiated display preference. Each MCP call still needs its own bearer.
+Keep the application's preview CSP and allow the host to frame `/api/preview/`.
+
+Use trusted clients that advertise `text/html;profile=mcp-app` under
+`io.modelcontextprotocol/ui`, enforce tool visibility and keep private tool metadata
+out of the model context and transcripts. The host needs to support server tool calls
+from the app and nested frames to the public origin. See [Inline previews](docs/MCP.md#inline-previews)
+for the supported formats and a quick check.
+
+The app receives a five-minute, read-only preview URL. Anyone holding it can read that
+version until expiry or revocation. Exclude preview URLs and private tool metadata from
+logs. Each resource request checks access again. Setting `ARTIFACT_MCP_APPS=off` (the
+default) and restarting all replicas blocks further reads, including from existing URLs.
+Previously loaded content stays visible.
+
+### Authentication
+
 Every MCP request requires a valid Bearer token, including discovery: an OAuth access token the
 client obtained by signing in (ChatGPT, Claude and every client that implements MCP
 authorization — the app is its own authorization server, see [MCP.md](docs/MCP.md)), a

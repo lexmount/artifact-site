@@ -64,6 +64,7 @@ async function serve(request: Request, context: { params: Promise<{ slug: string
   const view = await getSiteView(slug);
   const access = view ? await authorizePreview(authRequest,view.site,key) : null;
   if (!access) return new NextResponse("not found", {status:view?.site.takenDownAt ? 410 : 404});
+  if (access.mcp && url.searchParams.get("__artifact_download") === "1") return new NextResponse(null, { status: 403 });
   const baseHref=previewBaseHref(slug,access.key);
   // A hosted document can read its own location. Exchange the share credential for a
   // read-only resource key before serving any untrusted bytes.
@@ -90,7 +91,7 @@ async function serve(request: Request, context: { params: Promise<{ slug: string
     (entryRequest && url.searchParams.get("thumb") === "1");
   const result = await servePreviewFile(slug, path, versionId, baseHref, request.headers.get("range"), imageViewer,
     ["document", "iframe", "frame", "object", "embed"].includes(request.headers.get("sec-fetch-dest") ?? ""),
-    url.searchParams.get("__artifact_download") === "1", new URL(requestBase(request)).origin, thumbnail, translatorFor(localeFromRequest(request)));
+    url.searchParams.get("__artifact_download") === "1", new URL(requestBase(request)).origin, thumbnail, translatorFor(localeFromRequest(request)), access.mcp);
   const body = thumbnail && result.status === 200 && typeof result.body === "string" &&
     result.headers["content-type"]?.startsWith("text/html") ? staticThumbnail(result.body) : result.body;
   return new NextResponse(body as BodyInit, { status: result.status, headers: { ...result.headers, vary: "Sec-Fetch-Dest", "cache-control": access.key ? "private, no-store" : result.headers["cache-control"] ?? "no-store" } });

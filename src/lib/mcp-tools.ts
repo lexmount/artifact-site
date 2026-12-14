@@ -36,5 +36,6 @@ export const mcpTools = [
  *  server publishes, and the OAuth scope gate (lib/oauth-shared) — a read-only grant may call
  *  exactly these. Keeping them apart is how the two would drift. */
 export const readOnlyMcpTools: ReadonlySet<string> = new Set(["artifact_site_comment_image", "artifact_site_comments_list", "artifact_site_comment_read", "artifact_site_comment_context",
+  "artifact_site_open", "artifact_site_preview",
   "artifact_site_get_visibility", "artifact_site_folders", "artifact_site_operation_status", "artifact_site_upload_status", "artifact_site_connection", "artifact_site_find", "artifact_site_get_site", "artifact_site_read", "artifact_site_export",
 ]);

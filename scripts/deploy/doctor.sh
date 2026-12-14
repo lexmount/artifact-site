@@ -58,6 +58,12 @@ else
   ok "public url $url"
 fi
 
+case "${ARTIFACT_MCP_APPS:-off}" in
+  on) if [ -z "$url" ]; then err "ARTIFACT_MCP_APPS=on requires ARTIFACT_PUBLIC_URL for preview frames."; fi ;;
+  off) ;;
+  *) err "ARTIFACT_MCP_APPS must be on or off." ;;
+esac
+
 # Next embeds the mount at build time; changing only the runtime URL cannot move it.
 mount="${ARTIFACT_BASE_PATH:-}"
 if ! [[ "$mount" =~ ^(/[a-zA-Z0-9_-]+)*$ ]]; then err "ARTIFACT_BASE_PATH must be empty or a path such as /artifact-site, with no trailing slash."; fi

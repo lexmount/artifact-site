@@ -26,6 +26,7 @@ import { resolveAuthority, resolveViewer } from "@/lib/authz";
 import { config } from "@/lib/config";
 import { isAdmin } from "@/lib/auth";
 import { isAdminUser, resolveAdmin } from "@/lib/admin";
+import { isTokenSession } from "@/lib/publish-token";
 import { resolveSession } from "@/lib/session";
 import { anonIdFromRequest } from "@/lib/anon";
 import {
@@ -56,11 +57,14 @@ export async function authorizePreview(
   request: Request,
   site: Site,
   key: string | null,
-): Promise<{ versionId: string; key: string | null } | null> {
+  purpose: "web" | "mcp" = "web",
+): Promise<{ mcp?: true; versionId: string; key: string | null } | null> {
   if (site.deletedAt || !(await tenantActive(site.tenantId))) return null;
   if (key) {
     const grant = await readScopedPreviewKey(key, site);
     if (!grant) return null;
+    if (grant.mcp && (!config.mcpApps || site.takenDownAt || !grant.userId || !grant.sessionId ||
+        !isTokenSession({ id: grant.sessionId }) || !await publicationPolicy.allowsVersion(site, grant.versionId))) return null;
     // The preview route strips artifact-owned queries from keyed requests before calling us.
     // Retain this guard for direct callers: a platform version override cannot widen a grant.
     const override = new URL(request.url).searchParams.get("v");
@@ -127,10 +131,12 @@ export async function authorizePreview(
       )
         return null;
     }
-    return { versionId: grant.versionId, key };
+    return { versionId: grant.versionId, key, mcp: grant.mcp };
   }
   site = await publicationPolicy.readerSite(request, site);
   const session = await resolveSession(request);
+  const mcp = purpose === "mcp";
+  if (mcp && (!config.mcpApps || site.takenDownAt || !session || !isTokenSession(session))) return null;
   const share = await requestShareAccess(request, site, session);
   const versionId =
     new URL(request.url).searchParams.get("v") ||
@@ -141,7 +147,7 @@ export async function authorizePreview(
   const independentlyReadable=(await readableVersionFilter(request,site,session))(versionId);
   const receipt=!independentlyReadable && !shareTokenFromRequest(request) ? await sessionReceiptShare(site,versionId,session):null;
   if(!independentlyReadable && !receipt)return null;
-  if (!version.packageMeta && site.visibility !== "private" && await mainSharingActive(site) && !site.takenDownAt && versionId === site.currentVersionId && !share && await publicationPolicy.allowsVersion(site,versionId))
+  if (!mcp && !version.packageMeta && site.visibility !== "private" && await mainSharingActive(site) && !site.takenDownAt && versionId === site.currentVersionId && !share && await publicationPolicy.allowsVersion(site,versionId))
     return { versionId, key: null };
   // Version filtering is side-effect free; this entry point owns the administrative read audit.
   const access = await readAccess(request, site, session);
@@ -160,6 +166,7 @@ export async function authorizePreview(
   const previewShare = share && readerVersionAllowed(site,versionId,share.versionId) ? share : receipt;
   const mainPasscode = authority.source === "main" ? await admittedMainPasscode(request, site) : null;
   const grant: PreviewGrant = {
+    ...(mcp ? { mcp: true } : {}),
     ...(mainPasscode ? { mainPasscodeId: mainPasscode.id } : {}),
     versionId,
     ...(receipt ? {receiptShareId:receipt.id} : {}),

@@ -9,7 +9,7 @@ import { appPath } from "@/lib/app-path";
 // block, symlink lstat reject, realpath containment. HTML gets <base> + a storage shim + the
 // sandbox CSP; assets get the bare sandbox CSP. Serves the site's CURRENT version dir.
 import path from "node:path";
-import { previewNavigationBootstrap } from "@/lib/preview-navigation";
+import { fragmentBootstrap, previewNavigationBootstrap } from "@/lib/preview-navigation";
 import { previewInteractionBootstrap } from "@/lib/preview-interaction";
 import { commentPreviewBootstrap } from "@/lib/comments/preview-bootstrap";
 import { config } from "@/lib/config";
@@ -107,6 +107,14 @@ function injectAfterHead(html: string, fragment: string): string {
   const at = headInsertionIndex(html);
   if (at >= 0) return `${html.slice(0, at)}${fragment}${html.slice(at)}`;
   return `${fragment}${html}`;
+}
+
+// App frames keep relative assets, local anchors and in-memory storage.
+// No platform navigation, comment, selection or editor messaging bridges.
+export function injectMcpPreview(html: string, baseHref: string): string {
+  const base = `<base href="${escapeAttribute(appPath(baseHref))}">`;
+  const ready = '<script>window.addEventListener("DOMContentLoaded",()=>parent.postMessage("artifact:preview-ready","*"),{once:true})</script>';
+  return injectAfterHead(html, base + storageShim + fragmentBootstrap() + ready);
 }
 
 export function injectPreviewBootstrap(html: string, baseHref: string, filePath = "index.html", documentMode = false, targetOrigin = config.publicUrl ? new URL(config.publicUrl).origin : "*", previewRoot = baseHref, packagePaths = false): string {
@@ -320,6 +328,7 @@ export async function servePreviewFile(
   targetOrigin = config.publicUrl ? new URL(config.publicUrl).origin : "*",
   thumbnail = false,
   t: Translator = translatorFor("en"),
+  mcp = false,
 ): Promise<PreviewResponse> {
   const site = await getSiteBySlug(slug);
   if (!site || site.deletedAt) return jsonResponse(404, { error: "site not found" });
@@ -330,12 +339,16 @@ export async function servePreviewFile(
     version = pinned;
   }
   if (!version) return jsonResponse(404, { error: "site has no current version" });
-  const resourceCsp = version.packageMeta ? PREVIEW_SANDBOX_CSP.replace(" allow-downloads", "") : PREVIEW_SANDBOX_CSP;
-  const htmlCsp = version.packageMeta ? composePreviewCsp(config.cspConnectSrc).replace(" allow-downloads", "") : composePreviewCsp(config.cspConnectSrc);
+  const resourceCsp = mcp ? "sandbox allow-scripts" : version.packageMeta ? PREVIEW_SANDBOX_CSP.replace(" allow-downloads", "") : PREVIEW_SANDBOX_CSP;
+  const htmlCsp = composePreviewCsp(config.cspConnectSrc).replace(PREVIEW_SANDBOX_CSP, resourceCsp);
   const storage = getStorage(version.packageMeta ? "package" : "website");
   try {
     let relative = subpath?.length ? subpath.join("/") : version.entry;
     relative = safeRelativePath(relative, version.packageMeta ? "package" : "website");
+    // A streamed PDF may retain its uploaded path. A document version contains
+    // one backing PDF at most. No Office originals or direct PDF navigations.
+    if (mcp && site.kind === "document" && relative !== version.entry &&
+        (pdfNavigation || imageViewer || !/\.pdf$/i.test(relative))) return jsonResponse(404, { error: "file not found" });
     // Packages admit hidden resources only through the manifest and extension checks below.
     if (!version.packageMeta && relative.split("/").some((part) => part.startsWith("."))) throw new Error("dotfiles are not served");
     let target = relative;
@@ -354,19 +367,21 @@ export async function servePreviewFile(
       if (pdfNavigation && !/\.html?$/i.test(target) && !(imageViewer && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(target))) return jsonResponse(415, { error: "This file cannot be previewed" });
       if (target !== PACKAGE_ENTRY && !/\.(html?|css|m?js|json|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp[34]|mov|m4a|webm|ogg|wav|wasm)$/i.test(target)) return jsonResponse(415, { error: "This package file is not a preview resource" });
     }
+    const viewer = (html: string, document = false): PreviewResponse => ({
+      status: 200,
+      body: mcp ? injectMcpPreview(html, baseHref) : injectPreviewBootstrap(
+        version.packageMeta ? injectAfterHead(html, packageLocationBootstrap(false, targetOrigin, target, version.id)) : html,
+        baseHref, target, document, targetOrigin, baseHref, Boolean(version.packageMeta)),
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
+        "content-security-policy": htmlCsp, "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", ...PREVIEW_CORS_HEADER },
+    });
     if (pdfNavigation && extension === ".pdf" && !download && !(site.kind === "document" && target.startsWith("original/"))) {
-      return { status: 200, body: injectPreviewBootstrap(bundledPdfViewer(target, thumbnail), baseHref, target, true, targetOrigin), headers: {
-        "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
-        "content-security-policy": htmlCsp, "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", ...PREVIEW_CORS_HEADER,
-      } };
+      return viewer(bundledPdfViewer(target, thumbnail, !mcp), true);
     }
     if (imageViewer && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(extension)) {
       const imagePath = target.split("/").map(encodeURIComponent).join("/");
       const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5f1}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${escapeAttribute(imagePath)}" alt=""></body></html>`;
-      return { status: 200, body: injectPreviewBootstrap(version.packageMeta ? injectAfterHead(html, packageLocationBootstrap(false, targetOrigin, target, version.id)) : html, baseHref, target, false, targetOrigin, baseHref, Boolean(version.packageMeta)), headers: {
-        "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
-        "content-security-policy": htmlCsp, "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", ...PREVIEW_CORS_HEADER,
-      } };
+      return viewer(html);
     }
 
 
@@ -400,7 +415,7 @@ export async function servePreviewFile(
           "accept-ranges": "bytes",
           ...PREVIEW_CORS_HEADER,
         };
-        if (download || (site.kind === "document" && target.startsWith("original/"))) mediaHeaders["content-disposition"] = attachmentDisposition(target.split("/").pop() || target);
+        if (download || (!mcp && site.kind === "document" && target.startsWith("original/"))) mediaHeaders["content-disposition"] = attachmentDisposition(target.split("/").pop() || target);
         if (wanted) {
           const slice = await storage.readRange(site.id, version.id, target, wanted.start, wanted.end);
           return {
@@ -433,7 +448,9 @@ export async function servePreviewFile(
     // wrapper is platform chrome frozen into an immutable version, and without this a document
     // uploaded before a viewer improvement would never receive it. See refreshDocumentWrapper.
     if (isHtml && site.kind === "document" && target === version.entry) {
-      html = refreshDocumentWrapper(html, thumbnail) ?? html;
+      const refreshed = refreshDocumentWrapper(html, thumbnail, !mcp);
+      if (mcp && !refreshed) return jsonResponse(404, { error: "viewer not found" });
+      html = refreshed ?? html;
     }
     let contentBase = version.packageMeta && target !== PACKAGE_ENTRY ? baseHref + target.split("/").slice(0, -1).map(encodeURIComponent).join("/") + (target.includes("/") ? "/" : "") : baseHref;
     if (version.packageMeta && target !== PACKAGE_ENTRY && isHtml) {
@@ -441,8 +458,12 @@ export async function servePreviewFile(
       // injectPreviewBootstrap applies appPath itself.
       contentBase = prepared.base;
     }
-    if (isHtml && version.packageMeta) html = injectAfterHead(html, packageLocationBootstrap(target === PACKAGE_ENTRY, targetOrigin, target, version.id));
-    const body = isHtml ? injectPreviewBootstrap(html, contentBase, target, site.kind === "document" && target === version.entry, targetOrigin, baseHref, Boolean(version.packageMeta)) : version.packageMeta && extension === ".css" ? packageCss(Buffer.from(raw).toString("utf8"), appPath(contentBase), appPath(baseHref)) : raw;
+    if (isHtml && version.packageMeta && !mcp) html = injectAfterHead(html, packageLocationBootstrap(target === PACKAGE_ENTRY, targetOrigin, target, version.id));
+    if (isHtml) {
+      html = mcp ? injectMcpPreview(html, contentBase) : injectPreviewBootstrap(html, contentBase, target,
+        site.kind === "document" && target === version.entry, targetOrigin, baseHref, Boolean(version.packageMeta));
+    }
+    const body = isHtml ? html : version.packageMeta && extension === ".css" ? packageCss(Buffer.from(raw).toString("utf8"), appPath(contentBase), appPath(baseHref)) : raw;
     const headers: Record<string, string> = {
       "content-type": contentTypes[extension] || "application/octet-stream",
       "cache-control": isHtml ? "no-store" : "public, max-age=60",
@@ -455,7 +476,7 @@ export async function servePreviewFile(
     };
     // Only for DOCUMENT sites' original/ dir — an HTML site may legitimately ship its own
     // "original/" assets, and forcing downloads on those would change existing behaviour.
-    if (download || (site.kind === "document" && target.startsWith("original/"))) {
+    if (download || (!mcp && site.kind === "document" && target.startsWith("original/"))) {
       headers["content-disposition"] = attachmentDisposition(target.split("/").pop() || target);
     }
     return { status: 200, body, headers };

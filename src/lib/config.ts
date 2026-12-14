@@ -229,6 +229,10 @@ export const config = {
   get convertConcurrency(): number {
     return Math.max(1, intFromEnv("ARTIFACT_CONVERT_CONCURRENCY", 2));
   },
+  /** Only advertise an app frame when it has a trusted public origin. */
+  get mcpApps(): boolean {
+    return process.env.ARTIFACT_MCP_APPS === "on" && Boolean(this.publicUrl);
+  },
   /** Canonical public base URL, including the optional build-time path prefix. */
   get publicUrl(): string {
     return (process.env.ARTIFACT_PUBLIC_URL || "").trim().replace(/\/+$/, "");
