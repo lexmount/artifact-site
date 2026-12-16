@@ -5,12 +5,15 @@
 //
 // A local Postgres cannot verify an AWS signature, so a role's password stands in for the IAM token:
 // whatever the token source returns is what the pool must send for each new connection. The test
-// changes that password while the store runs and checks that new connections follow it.
+// changes that password while the store runs and checks that new connections follow it, for the
+// metadata pool and for the LISTEN / NOTIFY connections of the version-event bus.
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { PostgresStore } from "@/lib/db-postgres";
+import { setDatabaseAuthOptionsForTests } from "@/lib/db-iam";
+import { closeSiteEventsForTests, notifySiteVersion, subscribeSiteVersion, type SiteVersionEvent } from "@/lib/site-events";
 
 const live = Boolean(process.env.ARTIFACT_DATABASE_URL);
 const adminUrl = process.env.ARTIFACT_DATABASE_URL ?? "";
@@ -20,7 +23,7 @@ const suffix = randomBytes(6).toString("hex");
 const role = `iam_${suffix}`;
 const secret = () => randomBytes(24).toString("hex");
 
-const SAVED = ["ARTIFACT_DATABASE_URL", "ARTIFACT_DATABASE_AUTH", "AWS_REGION"] as const;
+const SAVED = ["ARTIFACT_DATABASE_URL", "ARTIFACT_DATABASE_AUTH", "ARTIFACT_DB_DRIVER", "AWS_REGION"] as const;
 const saved: Record<string, string | undefined> = {};
 
 describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postgres", () => {
@@ -35,15 +38,21 @@ describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postg
     return url.toString();
   }
 
+  /** Plain-text test Postgres, and a token source the test controls instead of the AWS signer. */
+  function signWith(token: () => Promise<string>): void {
+    setDatabaseAuthOptionsForTests({ rdsIamToken: token, requireTls: false });
+  }
+
   function store(token: () => Promise<string>): PostgresStore {
-    const s = new PostgresStore({ rdsIamToken: token, requireTls: false });
+    signWith(token);
+    const s = new PostgresStore();
     open.push(s);
     return s;
   }
 
   /** A pool replaces a dropped connection on its next use, so allow it a moment. */
-  async function eventually<T>(work: () => Promise<T>): Promise<T> {
-    const deadline = Date.now() + 15_000;
+  async function eventually<T>(work: () => Promise<T>, withinMs = 15_000): Promise<T> {
+    const deadline = Date.now() + withinMs;
     for (;;) {
       try { return await work(); } catch (error) {
         if (Date.now() > deadline) throw error;
@@ -63,11 +72,13 @@ describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postg
     await admin.query(`CREATE SCHEMA ${role} AUTHORIZATION ${role}`);
     await admin.query(`ALTER ROLE ${role} SET search_path = ${role}`);
     process.env.ARTIFACT_DATABASE_AUTH = "rds-iam";
+    process.env.ARTIFACT_DB_DRIVER = "postgres"; // the version-event bus picks its transport from this
     process.env.AWS_REGION = "us-east-1"; // the host is 127.0.0.1, which names no region
     process.env.ARTIFACT_DATABASE_URL = roleUrl();
   });
 
   afterEach(async () => {
+    await closeSiteEventsForTests();
     await Promise.all(open.splice(0).map((s) => s.close()));
   });
 
@@ -76,6 +87,7 @@ describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postg
     await admin.query(`DROP SCHEMA IF EXISTS ${role} CASCADE`).catch(() => {});
     await admin.query(`DROP ROLE IF EXISTS ${role}`).catch(() => {});
     await admin.end();
+    setDatabaseAuthOptionsForTests({});
     for (const k of SAVED) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
   });
 
@@ -100,6 +112,33 @@ describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postg
       const before = signed;
       expect(await eventually(() => s.getSite("does-not-exist"))).toBeNull();
       expect(signed).toBeGreaterThan(before);
+    }
+  });
+
+  it("version events cross the bus over LISTEN and NOTIFY connections that sign their own tokens", async () => {
+    let token = secret();
+    await admin.query(`ALTER ROLE ${role} PASSWORD '${token}'`);
+    signWith(async () => token);
+    const received: SiteVersionEvent[] = [];
+    const unsubscribe = subscribeSiteVersion("site_iam_events", (event) => received.push(event));
+    try {
+      // The listener starts lazily and LISTEN may not be registered yet, so publish until it hears.
+      const publishUntilHeard = (versionId: string, withinMs: number) => eventually(async () => {
+        notifySiteVersion("site_iam_events", versionId);
+        await delay(300);
+        expect(received).toContainEqual({ siteId: "site_iam_events", versionId });
+      }, withinMs);
+      await publishUntilHeard("ver_before_rotation", 15_000);
+
+      // Rotate the credential and drop the sessions, including the listener's. Both the short-lived
+      // NOTIFY connection and the listener's reconnect (after its 3 s delay) can only succeed with the
+      // new token, because the old one no longer matches the role's password.
+      token = secret();
+      await admin.query(`ALTER ROLE ${role} PASSWORD '${token}'`);
+      await dropSessions();
+      await publishUntilHeard("ver_after_rotation", 25_000);
+    } finally {
+      unsubscribe();
     }
   });
 

@@ -134,9 +134,15 @@ case "${ARTIFACT_DATABASE_AUTH:-password}" in
       fi
       iam_bad=0
       iam_fail() { err "$1"; iam_bad=1; }
-      if [[ "$iam_url" =~ ^postgres(ql)?://[^/@:]+:[^/@]*@ ]]; then iam_fail "ARTIFACT_DATABASE_URL must not contain a password with ARTIFACT_DATABASE_AUTH=rds-iam; the password is an IAM token."
-      elif ! [[ "$iam_url" =~ ^postgres(ql)?://[^/@:]+@ ]]; then iam_fail "ARTIFACT_DATABASE_URL must name the database user (postgres://user@host/db) with ARTIFACT_DATABASE_AUTH=rds-iam."; fi
+      # user[:password]@ — an empty password (postgres://user:@host) is none, as describeDatabaseAuth reads it.
+      iam_userinfo="${iam_url#*://}"
+      if [[ "$iam_userinfo" == *@* ]]; then iam_userinfo="${iam_userinfo%%@*}"; else iam_userinfo=""; fi
+      iam_user="${iam_userinfo%%:*}"
+      iam_password=""; if [[ "$iam_userinfo" == *:* ]]; then iam_password="${iam_userinfo#*:}"; fi
+      if [ -n "$iam_password" ]; then iam_fail "ARTIFACT_DATABASE_URL must not contain a password with ARTIFACT_DATABASE_AUTH=rds-iam; the password is an IAM token."
+      elif [ -z "$iam_user" ]; then iam_fail "ARTIFACT_DATABASE_URL must name the database user (postgres://user@host/db) with ARTIFACT_DATABASE_AUTH=rds-iam."; fi
       if [[ "$iam_url" =~ [?\&](host|port|user|password)= ]]; then iam_fail "ARTIFACT_DATABASE_URL must not set host, port, user or password as a query parameter with ARTIFACT_DATABASE_AUTH=rds-iam."; fi
+      if [[ "$iam_url" =~ [?\&]uselibpqcompat= ]]; then iam_fail "ARTIFACT_DATABASE_URL must not set uselibpqcompat with ARTIFACT_DATABASE_AUTH=rds-iam; it turns off verification of the server certificate."; fi
       if ! [[ "$iam_url" =~ [?\&]sslmode=(require|verify-ca|verify-full)(\&|$) ]]; then iam_fail "ARTIFACT_DATABASE_URL must set sslmode=verify-full (or require / verify-ca) with ARTIFACT_DATABASE_AUTH=rds-iam; IAM tokens are never sent without TLS."; fi
       if [ -z "$iam_region" ]; then iam_fail "The database host does not name an AWS region, so set AWS_REGION (or AWS_DEFAULT_REGION) to the region of the RDS instance."; fi
       if [ "$iam_bad" = 0 ]; then ok "metadata: RDS IAM authentication, region ${iam_region} (the token is signed per connection; make backup / make psql cannot use it, take RDS snapshots instead)"; fi
@@ -187,6 +193,11 @@ else
     ok "files: S3 bucket ${ARTIFACT_S3_BUCKET} @ ${ARTIFACT_S3_ENDPOINT:-AWS S3} (access key pair)"
   else
     ok "files: S3 bucket ${ARTIFACT_S3_BUCKET} @ ${ARTIFACT_S3_ENDPOINT:-AWS S3} (AWS default credential chain: Pod Identity, IRSA, instance or task role; this check cannot verify it, the first upload does)"
+    # Before the keys became optional, forgetting them stopped boot. Keep that safety net for the services
+    # that have no AWS identity: off AWS the chain finds nothing and the first request fails after IMDS timeouts.
+    if [ -n "${ARTIFACT_S3_ENDPOINT:-}" ]; then
+      wrn "ARTIFACT_S3_ENDPOINT is set but both ARTIFACT_S3_ACCESS_KEY_ID and ARTIFACT_S3_SECRET_ACCESS_KEY are empty, so the AWS default credential chain will be used. That is right on AWS with an IAM identity (for example a VPC endpoint URL). For MinIO, COS, OSS or any other S3-compatible service, set both keys: without them the first upload or read fails."
+    fi
   fi
 fi
 

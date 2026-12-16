@@ -95,6 +95,18 @@ describe("storage driver", () => {
     expect(describeRuntime().lines.join("\n")).toMatch(/files: s3 bucket b at https:\/\/cos.example.*ARTIFACT_S3_ACCESS_KEY_ID/);
   });
 
+  it("boot check: a custom endpoint with no keys warns, since that is right on AWS and wrong for MinIO/COS", () => {
+    const base = { ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b" };
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://minio.example" });
+    const bare = describeRuntime();
+    expect(bare.errors).toEqual([]);
+    expect(bare.warnings.join("\n")).toMatch(/ARTIFACT_S3_ENDPOINT is set but both ARTIFACT_S3_ACCESS_KEY_ID and ARTIFACT_S3_SECRET_ACCESS_KEY are empty/);
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://minio.example", ARTIFACT_S3_ACCESS_KEY_ID: "k", ARTIFACT_S3_SECRET_ACCESS_KEY: "s" });
+    expect(describeRuntime().warnings.join("\n")).not.toMatch(/ARTIFACT_S3_ENDPOINT is set but/);
+    production({ ...base, ARTIFACT_S3_REGION: "eu-west-1" }); // AWS S3 itself: no endpoint, no keys, nothing to warn about
+    expect(describeRuntime().warnings.join("\n")).not.toMatch(/ARTIFACT_S3_ENDPOINT is set but/);
+  });
+
   it("boot check: AWS S3 with an IAM identity needs a bucket and a region, and no keys", () => {
     production({ ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b", ARTIFACT_S3_REGION: "eu-west-1" });
     const report = describeRuntime();

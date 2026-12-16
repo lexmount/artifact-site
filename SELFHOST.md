@@ -273,7 +273,7 @@ For every new database connection the server signs a short-lived (15 minute) IAM
 with no network call, and sends it as the password. Open connections are not affected when a token expires, and a
 process with no usable AWS credentials fails at startup instead of serving. The server refuses, at boot and in
 `make doctor`, a URL that has a password, names no user, does not request TLS (`sslmode=require`, `verify-ca`
-or `verify-full`), or sets `host`, `port`, `user` or `password` as a query parameter.
+or `verify-full`), or sets `host`, `port`, `user`, `password` or `uselibpqcompat` as a query parameter.
 
 The AWS region comes from the RDS host name (`…us-east-1.rds.amazonaws.com`, including Aurora cluster, reader and
 RDS Proxy endpoints). Only a custom DNS name, such as a CNAME, needs `AWS_REGION` (or `AWS_DEFAULT_REGION`) set to the
@@ -290,7 +290,9 @@ Before you switch:
 4. Trust the RDS certificate authority. The image does not include it. Download the
    [Amazon RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem), mount it into the
    container, and point the URL at it with `&sslrootcert=/path/to/global-bundle.pem`, or set
-   `NODE_EXTRA_CA_CERTS=/path/to/global-bundle.pem`. Without it, `verify-full` fails the TLS handshake.
+   `NODE_EXTRA_CA_CERTS=/path/to/global-bundle.pem`. The Postgres driver verifies the server certificate for
+   `sslmode=require`, `verify-ca` and `verify-full` alike (it treats them all as `verify-full`), so all three fail the
+   TLS handshake without the bundle. `uselibpqcompat` is refused, because it makes `require` encrypt without verifying.
 
 `make backup`, `make restore` and `make psql` run `pg_dump`, `pg_restore` and `psql` from the host with the URL, so
 they cannot authenticate with a token the app signs; they stop with a message saying so. Back up RDS with its

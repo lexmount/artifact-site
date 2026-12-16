@@ -2,7 +2,7 @@
 // is signed for, and the token itself. The live proof against a real Postgres is
 // db-rds-iam.integration.test.ts; nothing here needs a service.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { describeDatabaseAuth, rdsIamPassword, regionFromRdsHostname } from "@/lib/db-iam";
+import { describeDatabaseAuth, pgConnectionConfig, rdsIamPassword, regionFromRdsHostname, setDatabaseAuthOptionsForTests } from "@/lib/db-iam";
 
 const RDS_URL = "postgres://artifact_app@mydb.abc123.us-east-1.rds.amazonaws.com:5432/artifact_hub?sslmode=verify-full";
 
@@ -43,6 +43,10 @@ describe("describeDatabaseAuth", () => {
     });
   });
 
+  it("reads an empty password (postgres://user:@host) as no password, which scripts/deploy/doctor.sh agrees with", () => {
+    expect(auth({ databaseUrl: "postgres://artifact_app:@mydb.abc123.us-east-1.rds.amazonaws.com/d?sslmode=verify-full" })).toMatchObject({ ok: true, auth: { username: "artifact_app" } });
+  });
+
   it("keeps a non-default port and decodes a percent-encoded user", () => {
     const result = auth({ databaseUrl: "postgres://app%40corp@mydb.abc123.eu-west-1.rds.amazonaws.com:6543/d?sslmode=require" });
     expect(result).toMatchObject({ ok: true, auth: { port: 6543, username: "app@corp", region: "eu-west-1" } });
@@ -74,6 +78,8 @@ describe("describeDatabaseAuth", () => {
     ["a user parameter", { databaseUrl: `${RDS_URL}&user=postgres` }, /user as a query parameter/],
     ["a port parameter", { databaseUrl: `${RDS_URL}&port=6543` }, /port as a query parameter/],
     ["a password parameter", { databaseUrl: `${RDS_URL}&password=hunter2` }, /password as a query parameter/],
+    ["uselibpqcompat, which turns certificate verification off", { databaseUrl: `${RDS_URL}&uselibpqcompat=true` }, /must not set uselibpqcompat/],
+    ["uselibpqcompat even with sslmode=require", { databaseUrl: "postgres://a@mydb.abc123.us-east-1.rds.amazonaws.com/d?sslmode=require&uselibpqcompat=true" }, /must not set uselibpqcompat/],
   ] as const)("refuses %s", (_name, overrides, message) => {
     const result = auth(overrides);
     expect(result.ok).toBe(false);
@@ -134,5 +140,35 @@ describe("rdsIamPassword", () => {
     const password = rdsIamPassword(target, async () => `token-${++calls}`);
     expect(await password()).toBe("token-1");
     expect(await password()).toBe("token-2");
+  });
+});
+
+describe("pgConnectionConfig", () => {
+  const KEYS = ["ARTIFACT_DATABASE_URL", "ARTIFACT_DATABASE_AUTH", "AWS_REGION", "AWS_DEFAULT_REGION"];
+  const saved: Record<string, string | undefined> = {};
+  beforeEach(() => { for (const k of KEYS) { saved[k] = process.env[k]; delete process.env[k]; } setDatabaseAuthOptionsForTests({}); });
+  afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } setDatabaseAuthOptionsForTests({}); });
+
+  it("passes a password URL through as a connection string, unchanged", () => {
+    process.env.ARTIFACT_DATABASE_URL = "postgres://u:p@db:5432/x?sslmode=disable";
+    expect(pgConnectionConfig()).toEqual({ connectionString: "postgres://u:p@db:5432/x?sslmode=disable" });
+  });
+
+  it("hands an rds-iam URL over as fields plus a password function, never as a connection string", async () => {
+    process.env.ARTIFACT_DATABASE_AUTH = "rds-iam";
+    process.env.ARTIFACT_DATABASE_URL = RDS_URL;
+    setDatabaseAuthOptionsForTests({ rdsIamToken: async () => "signed-token" });
+    const cfg = pgConnectionConfig();
+    // A connectionString here would let its empty password override the password function in pg.
+    expect(cfg).not.toHaveProperty("connectionString");
+    expect(cfg).toMatchObject({ host: "mydb.abc123.us-east-1.rds.amazonaws.com", port: 5432, user: "artifact_app", database: "artifact_hub", ssl: {} });
+    expect(typeof cfg.password).toBe("function");
+    expect(await (cfg.password as () => Promise<string>)()).toBe("signed-token");
+  });
+
+  it("throws the same message boot reports when the settings are invalid", () => {
+    process.env.ARTIFACT_DATABASE_AUTH = "rds-iam";
+    process.env.ARTIFACT_DATABASE_URL = "postgres://a:hunter2@mydb.abc123.us-east-1.rds.amazonaws.com/d?sslmode=verify-full";
+    expect(() => pgConnectionConfig()).toThrow(/must not contain a password/);
   });
 });

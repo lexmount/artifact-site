@@ -10,10 +10,9 @@ import { AsyncLocalStorage } from "node:async_hooks";
 // bundled into a client component. The import is a build-time tripwire (see next.js docs).
 import "server-only";
 import pg from "pg";
-import { parse as parseConnectionString } from "pg-connection-string";
 import { searchTenantUsers, initializeUserTenant, type RbacQuery } from "@/lib/rbac-store";
 import { config } from "@/lib/config";
-import { rdsIamPassword, resolveDatabaseAuth } from "@/lib/db-iam";
+import { pgConnectionConfig } from "@/lib/db-iam";
 import type {
   AuditEntry, InsertShareInput, Session, Share, ShareGrant, SharePolicy, ShareRow, ShareView,
   Site, SiteOpen, SiteSummary, SiteView, SiteViewStats, User, Version, Visibility,
@@ -484,19 +483,6 @@ function toShareGrantRow(row: Row): ShareGrant {
   };
 }
 
-/** The connection URL as pool fields (pg-connection-string's `null`s become absent values). */
-function iamPoolFields(databaseUrl: string): pg.PoolConfig {
-  const parsed = parseConnectionString(databaseUrl);
-  const { host, port, database, ssl, ...rest } = parsed;
-  return {
-    ...rest,
-    ...(host ? { host } : {}),
-    ...(port ? { port: Number(port) } : {}),
-    ...(database ? { database } : {}),
-    ...(ssl !== undefined ? { ssl: ssl as pg.PoolConfig["ssl"] } : {}),
-  };
-}
-
 export class PostgresStore implements MetadataStore {
   private rbacContext = new AsyncLocalStorage<RbacQuery>();
   private rbacQueue: Promise<void> = Promise.resolve();
@@ -510,9 +496,6 @@ export class PostgresStore implements MetadataStore {
   }
   private pool!: pg.Pool;
 
-  /** Test seams for RDS IAM authentication: `rdsIamToken` replaces the AWS signer, and `requireTls: false`
-   *  admits the plain-text Postgres a test container offers. Production passes neither. */
-  constructor(private readonly options: { rdsIamToken?: () => Promise<string>; requireTls?: boolean } = {}) {}
   rbacQuery: RbacQuery = async (sql, params = []) => {
     const transaction = this.rbacContext.getStore();
     if (transaction) return transaction(sql, params);
@@ -549,14 +532,7 @@ export class PostgresStore implements MetadataStore {
 
   async init(): Promise<void> {
     if (!config.databaseUrl) throw new Error("postgres driver needs ARTIFACT_DATABASE_URL");
-    const auth = resolveDatabaseAuth({ requireTls: this.options.requireTls });
-    if (!auth.ok) throw new Error(auth.error);
-    // With rds-iam the URL carries no password and pg asks this function for one on every new
-    // connection. The URL is parsed here and handed over as fields: pg lets a connection string's
-    // (empty) password override a password function, so passing both would send no password at all.
-    this.pool = new pg.Pool(auth.auth.kind === "rds-iam"
-      ? { ...iamPoolFields(config.databaseUrl), password: rdsIamPassword(auth.auth, this.options.rdsIamToken), max: 10 }
-      : { connectionString: config.databaseUrl, max: 10 });
+    this.pool = new pg.Pool({ ...pgConnectionConfig(), max: 10 });
 
     const client = await this.pool.connect();
     try {

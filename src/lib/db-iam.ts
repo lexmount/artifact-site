@@ -5,7 +5,13 @@
 // sends it as the password. This module holds the rules that decide whether a connection URL can
 // carry such a token, which AWS region it is signed for, and the token source itself. It imports
 // the AWS SDK lazily so deployments that use a password never load it.
+//
+// `pgConnectionConfig()` is the one place that turns this process's database settings into a `pg`
+// connection config. The metadata pool and both site-events clients (LISTEN and NOTIFY) use it, so
+// no connection can be opened from the raw URL, which carries no password under rds-iam.
 
+import type pg from "pg";
+import { parse as parseConnectionString } from "pg-connection-string";
 import { config } from "@/lib/config";
 
 /** What `describeDatabaseAuth` found: password in the URL (the default) or an RDS IAM token. */
@@ -73,6 +79,12 @@ export function describeDatabaseAuth(input: {
   if (overriding.length) {
     return { ok: false, error: `ARTIFACT_DATABASE_URL must not set ${overriding.join(", ")} as a query parameter with ARTIFACT_DATABASE_AUTH=rds-iam.` };
   }
+  // pg-connection-string treats sslmode=require / verify-ca as verify-full, so the server certificate is
+  // verified; `uselibpqcompat` switches to libpq's meaning, where `require` encrypts without verifying,
+  // and would send the token to anything that answers. Refuse it rather than document around it.
+  if (url.searchParams.has("uselibpqcompat")) {
+    return { ok: false, error: "ARTIFACT_DATABASE_URL must not set uselibpqcompat with ARTIFACT_DATABASE_AUTH=rds-iam; it turns off verification of the server certificate." };
+  }
   const sslmode = url.searchParams.get("sslmode");
   if (input.requireTls !== false && sslmode !== "require" && sslmode !== "verify-ca" && sslmode !== "verify-full") {
     return { ok: false, error: "ARTIFACT_DATABASE_URL must set sslmode=verify-full (or require or verify-ca) with ARTIFACT_DATABASE_AUTH=rds-iam; IAM tokens are never sent without TLS." };
@@ -93,10 +105,18 @@ export function describeDatabaseAuth(input: {
   return { ok: true, auth: { kind: "rds-iam", hostname: url.hostname, port: url.port ? Number(url.port) : 5432, username, region } };
 }
 
+/** Test seams for RDS IAM authentication, set only by the live tests (the convention of closeDbForTests):
+ *  `rdsIamToken` replaces the AWS signer, and `requireTls: false` admits the plain-text Postgres a test
+ *  container offers. Production never sets either. */
+let testOptions: { rdsIamToken?: () => Promise<string>; requireTls?: boolean } = {};
+export function setDatabaseAuthOptionsForTests(options: { rdsIamToken?: () => Promise<string>; requireTls?: boolean }): void {
+  testOptions = options;
+}
+
 /** `describeDatabaseAuth` applied to this process's settings. */
-export function resolveDatabaseAuth(options: { requireTls?: boolean } = {}): DatabaseAuthResult {
+export function resolveDatabaseAuth(): DatabaseAuthResult {
   return describeDatabaseAuth({
-    requireTls: options.requireTls,
+    requireTls: testOptions.requireTls,
     mode: config.databaseAuth,
     databaseUrl: config.databaseUrl,
     awsRegion: config.awsRegion.region,
@@ -123,4 +143,30 @@ export function rdsIamPassword(
     }));
     return (await signer).getAuthToken();
   };
+}
+
+/** The connection URL as `pg` config fields (pg-connection-string's `null`s become absent values). */
+function connectionFields(databaseUrl: string): pg.ClientConfig {
+  const { host, port, database, ssl, ...rest } = parseConnectionString(databaseUrl);
+  return {
+    ...rest,
+    ...(host ? { host } : {}),
+    ...(port ? { port: Number(port) } : {}),
+    ...(database ? { database } : {}),
+    ...(ssl !== undefined ? { ssl: ssl as pg.ClientConfig["ssl"] } : {}),
+  };
+}
+
+/**
+ * How to connect to Postgres, for a `pg.Pool` or a `pg.Client`. A password URL goes through unchanged.
+ * Under rds-iam the URL carries no password and `pg` asks the returned password function for one on
+ * every new connection. The URL is parsed here and handed over as fields, never as `connectionString`:
+ * pg lets a connection string's (empty) password override a password function, which would send no
+ * password at all. Throws when the settings are invalid; boot reports that as a fatal error.
+ */
+export function pgConnectionConfig(): pg.ClientConfig {
+  const auth = resolveDatabaseAuth();
+  if (!auth.ok) throw new Error(auth.error);
+  if (auth.auth.kind === "password") return { connectionString: config.databaseUrl };
+  return { ...connectionFields(config.databaseUrl), password: rdsIamPassword(auth.auth, testOptions.rdsIamToken) };
 }

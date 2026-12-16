@@ -63,7 +63,14 @@ export function describeRuntime(): RuntimeReport {
     const s3 = config.s3;
     const report = describeS3Settings(s3);
     if (report.errors.length) errors.push(`File storage is set to S3, but ${report.errors.join(" ")}`);
-    else lines.push(`files: s3 bucket ${s3.bucket} at ${s3.endpoint || "the AWS S3 endpoint"} (region ${s3.region}), credentials from ${report.credentials === "static" ? "ARTIFACT_S3_ACCESS_KEY_ID / _SECRET_ACCESS_KEY" : "the AWS default credential chain"}`);
+    else {
+      lines.push(`files: s3 bucket ${s3.bucket} at ${s3.endpoint || "the AWS S3 endpoint"} (region ${s3.region}), credentials from ${report.credentials === "static" ? "ARTIFACT_S3_ACCESS_KEY_ID / _SECRET_ACCESS_KEY" : "the AWS default credential chain"}`);
+      // Forgetting the keys used to stop boot. A custom endpoint with no key pair is right on AWS (a VPC endpoint URL)
+      // and wrong for MinIO/COS/OSS, where the first request would fail; say so instead of waiting for it.
+      if (s3.endpoint && report.credentials === "aws-chain") {
+        warnings.push("ARTIFACT_S3_ENDPOINT is set but both ARTIFACT_S3_ACCESS_KEY_ID and ARTIFACT_S3_SECRET_ACCESS_KEY are empty, so the AWS default credential chain is used. For MinIO, COS, OSS or another S3-compatible service set both keys, or the first upload or read fails.");
+      }
+    }
   } else if (storage === "local") {
     lines.push(`files: local disk under ${config.dataDir}`);
     if ((process.env.ARTIFACT_S3_BUCKET || "").trim() && !process.env.VITEST) {
