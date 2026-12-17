@@ -533,6 +533,10 @@ export class PostgresStore implements MetadataStore {
   async init(): Promise<void> {
     if (!config.databaseUrl) throw new Error("postgres driver needs ARTIFACT_DATABASE_URL");
     this.pool = new pg.Pool({ ...pgConnectionConfig(), max: 10 });
+    // pg emits "error" on the pool when the server ends an idle connection (a failover, a restart, an idle
+    // timeout). With no listener that is an uncaught exception and the process exits. The pool has already
+    // discarded the connection and opens a new one for the next query, so log it and carry on.
+    this.pool.on("error", (error) => console.error("[db] lost an idle Postgres connection; the pool will reconnect:", error.message));
 
     const client = await this.pool.connect();
     try {

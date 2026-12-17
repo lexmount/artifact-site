@@ -32,6 +32,11 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   data persistence and comment inheritance instructions. Clean compiled output before packaging
   so removed commands cannot survive in the npm distribution.
 
+- Stop a lost idle Postgres connection from crashing the server. When Postgres ended an idle
+  connection (a failover, a restart or an idle timeout), the connection pool's unhandled `error`
+  event ended the process. It is now logged as `[db] lost an idle Postgres connection` and the pool
+  opens a new connection for the next query.
+
 ## 0.6.1 — 2026-11-24
 
 - Remove the global site browser and its navigation from Administration. The System action-log viewer supports exact target IDs, requires and audits a reason for reading a known site's records, and refreshes the unfiltered log after maintenance without replaying prior site reads. Existing user-ID and known system-target filters need no management reason; unresolved targets and sites without a valid reason share a 404 response to prevent existence probing. Overview statistics remain available; site events in global audit views are limited to the signed-in administrator’s own actions.

@@ -97,8 +97,6 @@ describe.skipIf(!live)("PostgresStore with RDS IAM authentication — live Postg
     let signed = 0;
     const s = store(async () => { signed += 1; return token; });
     await s.init(); // creates the schema as the IAM role, over connections it signed for
-    // pg emits an error on the pool when the server drops one of its idle connections, as below.
-    (s as unknown as { pool: pg.Pool }).pool.on("error", () => {});
     expect(signed).toBeGreaterThan(0);
     expect(await s.getSite("does-not-exist")).toBeNull();
 
