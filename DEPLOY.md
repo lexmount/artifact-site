@@ -87,10 +87,10 @@ ARTIFACT_PUBLIC_URL=https://artifacts.example.net   # no trailing slash
 # Metadata → Postgres (the only option, required)
 ARTIFACT_DATABASE_URL=postgres://artifact_hub:<pw>@<host>:5432/artifact_hub?sslmode=require
 
-# Files → object storage (enabled automatically once BUCKET is set; all four are required)
-ARTIFACT_S3_ENDPOINT=https://s3.example.com     # any S3-compatible service, e.g. for COS https://cos.<region>.myqcloud.com
+# Files → object storage (enabled automatically once BUCKET is set)
+ARTIFACT_S3_ENDPOINT=https://s3.example.com     # any S3-compatible service, e.g. for COS https://cos.<region>.myqcloud.com; empty for AWS S3 (then REGION is required)
 ARTIFACT_S3_BUCKET=<bucket name>
-ARTIFACT_S3_ACCESS_KEY_ID=<SecretId>
+ARTIFACT_S3_ACCESS_KEY_ID=<SecretId>            # set both keys, or leave both empty to use an AWS identity (Pod Identity, IRSA, an instance or task role)
 ARTIFACT_S3_SECRET_ACCESS_KEY=<SecretKey>
 ARTIFACT_S3_REGION=<region>              # set explicitly to what the service expects
 ARTIFACT_S3_FORCE_PATH_STYLE=false       # false for COS; true for MinIO

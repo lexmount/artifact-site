@@ -338,14 +338,29 @@ export const config = {
   get databaseUrl(): string {
     return process.env.ARTIFACT_DATABASE_URL || "";
   },
-  /** S3/COS backend settings (used only when storageDriver === "s3"). */
+  /** How the app authenticates to Postgres: "password" (the URL carries it, the default) or
+   *  "rds-iam" (a short-lived Amazon RDS IAM token is signed for every new connection). */
+  get databaseAuth(): string {
+    return (process.env.ARTIFACT_DATABASE_AUTH || "password").trim().toLowerCase();
+  },
+  /** The caller's AWS region settings. Used only to sign an RDS IAM token for a database host
+   *  that does not name its region (an RDS endpoint host does, and wins). */
+  get awsRegion(): { region: string; defaultRegion: string } {
+    return { region: process.env.AWS_REGION || "", defaultRegion: process.env.AWS_DEFAULT_REGION || "" };
+  },
+  /** S3/COS backend settings (used only when storageDriver === "s3"). The access key pair is optional:
+   *  leave both empty to use the AWS default credential chain (EKS Pod Identity, IRSA, an ECS task
+   *  role, an instance profile). The endpoint is optional for AWS S3 itself; then the region is
+   *  required, because the SDK derives the regional endpoint from it. */
   get s3(): {
     endpoint: string; region: string; bucket: string;
     accessKeyId: string; secretAccessKey: string; forcePathStyle: boolean; cacheBytes: number;
   } {
+    const endpoint = process.env.ARTIFACT_S3_ENDPOINT || "";
     return {
-      endpoint: process.env.ARTIFACT_S3_ENDPOINT || "",
-      region: process.env.ARTIFACT_S3_REGION || "us-east-1",
+      endpoint,
+      // A custom endpoint keeps the historical us-east-1 default; AWS S3 must name its region.
+      region: process.env.ARTIFACT_S3_REGION || (endpoint ? "us-east-1" : ""),
       bucket: process.env.ARTIFACT_S3_BUCKET || "",
       accessKeyId: process.env.ARTIFACT_S3_ACCESS_KEY_ID || "",
       secretAccessKey: process.env.ARTIFACT_S3_SECRET_ACCESS_KEY || "",

@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1127.0",
+    "@aws-sdk/rds-signer": "3.1127.0",
     "@aws-sdk/s3-request-presigner": "3.1127.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "emoji-picker-react": "^4.22.2",
@@ -36,6 +37,7 @@
     "parse5": "^8.1.0",
     "pdfjs-dist": "6.3.289",
     "pg": "^8.23.0",
+    "pg-connection-string": "^2.14.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",

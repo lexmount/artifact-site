@@ -11,7 +11,7 @@ One Linux machine, one `.env`, one `make up`. Suited to intranet use and small-t
 | `ARTIFACT_DATABASE_URL` empty | A bundled Postgres 18 container, data under `POSTGRES_DATA_PATH` |
 | `ARTIFACT_DATABASE_URL` set | Your database is used, no container started |
 | `ARTIFACT_S3_BUCKET` empty | Uploaded files are written to the host directory `ARTIFACT_DATA_PATH` |
-| All four `ARTIFACT_S3_*` set | Files go to the bucket |
+| `ARTIFACT_S3_BUCKET` set, with the key pair or an AWS identity | Files go to the bucket ([AWS identities](#run-on-aws-with-iam-identities) need no stored keys) |
 | `ARTIFACT_WITH_GOTENBERG=on` | Additionally starts a Gotenberg so office documents can be previewed online |
 | `ARTIFACT_WITH_CADDY=on` + `ARTIFACT_DOMAIN` | Additionally starts a Caddy that issues certificates automatically and takes ports 80/443 |
 
@@ -217,6 +217,86 @@ If the server cannot build the image, upgrading is: `make image` on the dev mach
 When files are in an S3 bucket the bucket contents are **not** copied — use the bucket's own versioning or cross-region replication. Backing up only one side cannot be restored: database only gives you a pile of records pointing at files that do not exist; files only means no site can be listed.
 
 Recommended: a daily `make backup` from cron, with `backups/` synced somewhere else.
+
+## Run on AWS with IAM identities
+
+On AWS the server needs no stored secret for S3 or for Postgres: it can use the identity AWS gives the
+workload. The two halves are independent, and each is off until you set it.
+
+### S3 without access keys (EKS Pod Identity, IRSA, task and instance roles)
+
+Leave `ARTIFACT_S3_ACCESS_KEY_ID` and `ARTIFACT_S3_SECRET_ACCESS_KEY` **both empty** and the S3 client uses
+the AWS SDK's default credential chain, which renews its own temporary credentials. A half-set pair is refused
+at startup, so a typo cannot silently fall back to the chain. For AWS S3 itself leave `ARTIFACT_S3_ENDPOINT`
+empty and set the bucket and region:
+
+```bash
+ARTIFACT_S3_BUCKET=my-artifact-bucket
+ARTIFACT_S3_REGION=eu-west-1
+```
+
+The identity comes from the platform, not from this app:
+
+| Platform | What gives the container credentials |
+| --- | --- |
+| EKS Pod Identity | A Pod Identity association between the pod's service account and an IAM role. EKS injects `AWS_CONTAINER_CREDENTIALS_FULL_URI` and `AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE`. |
+| EKS IRSA | The service account annotation `eks.amazonaws.com/role-arn`. EKS injects `AWS_ROLE_ARN` and `AWS_WEB_IDENTITY_TOKEN_FILE`; the SDK exchanges the token at STS. |
+| ECS / EC2 | The task role, or the instance profile. |
+
+The pod must use the annotated or associated service account. The role needs `s3:ListBucket` on the bucket and
+`s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on `bucket/*`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::my-artifact-bucket" },
+    { "Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": "arn:aws:s3:::my-artifact-bucket/*" }
+  ]
+}
+```
+
+`make doctor` cannot test the identity, because it lives in the cluster; the first upload or read is what proves
+it, so check one after deploying. The five-minute download links are signed with the role's current temporary
+credentials. Changing `ARTIFACT_S3_*` still requires a restart.
+
+### Postgres without a password (Amazon RDS IAM authentication)
+
+Set `ARTIFACT_DATABASE_AUTH=rds-iam` and give the server a URL with **no password**:
+
+```bash
+ARTIFACT_DATABASE_AUTH=rds-iam
+ARTIFACT_DATABASE_URL=postgres://artifact_app@mydb.abc123.us-east-1.rds.amazonaws.com:5432/artifact_hub?sslmode=verify-full
+```
+
+For every new database connection the server signs a short-lived (15 minute) IAM authentication token locally,
+with no network call, and sends it as the password. Open connections are not affected when a token expires, and a
+process with no usable AWS credentials fails at startup instead of serving. The server refuses, at boot and in
+`make doctor`, a URL that has a password, names no user, does not request TLS (`sslmode=require`, `verify-ca`
+or `verify-full`), or sets `host`, `port`, `user`, `password` or `uselibpqcompat` as a query parameter.
+
+The AWS region comes from the RDS host name (`…us-east-1.rds.amazonaws.com`, including Aurora cluster, reader and
+RDS Proxy endpoints). Only a custom DNS name, such as a CNAME, needs `AWS_REGION` (or `AWS_DEFAULT_REGION`) set to the
+instance's region.
+
+Before you switch:
+
+1. Turn on IAM database authentication for the RDS instance.
+2. Create the database user and grant it the `rds_iam` role, then the rights the app needs, including creating tables:
+   `CREATE USER artifact_app WITH LOGIN; GRANT rds_iam TO artifact_app;`. A user with `rds_iam` can no longer
+   sign in with a password.
+3. Give the workload an identity (Pod Identity, IRSA, a task role or an instance profile) that allows
+   `rds-db:connect` on `arn:aws:rds-db:<region>:<account>:dbuser:<db-resource-id>/<database-user>`.
+4. Trust the RDS certificate authority. The image does not include it. Download the
+   [Amazon RDS CA bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem), mount it into the
+   container, and point the URL at it with `&sslrootcert=/path/to/global-bundle.pem`, or set
+   `NODE_EXTRA_CA_CERTS=/path/to/global-bundle.pem`. The Postgres driver verifies the server certificate for
+   `sslmode=require`, `verify-ca` and `verify-full` alike (it treats them all as `verify-full`), so all three fail the
+   TLS handshake without the bundle. `uselibpqcompat` is refused, because it makes `require` encrypt without verifying.
+
+`make backup`, `make restore` and `make psql` run `pg_dump`, `pg_restore` and `psql` from the host with the URL, so
+they cannot authenticate with a token the app signs; they stop with a message saying so. Back up RDS with its
+automated backups and snapshots.
 
 ## FAQ
 

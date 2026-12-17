@@ -16,6 +16,7 @@
 import { EventEmitter } from "node:events";
 import pg from "pg";
 import { config } from "@/lib/config";
+import { pgConnectionConfig } from "@/lib/db-iam";
 
 export interface SiteVersionEvent {
   siteId: string;
@@ -41,7 +42,15 @@ function usesPg(): boolean {
 function ensurePgListener(): void {
   if (listener || listenerStarting || closed) return;
   listenerStarting = true;
-  const client = new pg.Client({ connectionString: config.databaseUrl });
+  let client: pg.Client;
+  try {
+    client = new pg.Client(pgConnectionConfig());
+  } catch {
+    // Invalid database settings are boot's fatal error; here the bus just stays down and retries.
+    listenerStarting = false;
+    retryLater();
+    return;
+  }
   client
     .connect()
     .then(async () => {
@@ -69,6 +78,10 @@ function reconnect(dead: pg.Client): void {
   if (listener === dead) listener = null;
   listenerStarting = false;
   void dead.end().catch(() => {});
+  retryLater();
+}
+
+function retryLater(): void {
   if (closed) return;
   setTimeout(() => {
     if (emitter.eventNames().length > 0) ensurePgListener(); // only while somebody still listens
@@ -89,7 +102,12 @@ export function notifySiteVersion(siteId: string, versionId: string): void {
   // and one TCP+auth handshake is nothing next to holding a standing connection per replica.
   // The local emitter deliberately does NOT fire here — this replica's LISTEN hears the NOTIFY
   // like every other replica's, so one commit is one event everywhere, self included.
-  const client = new pg.Client({ connectionString: config.databaseUrl });
+  let client: pg.Client;
+  try {
+    client = new pg.Client(pgConnectionConfig());
+  } catch {
+    return; // invalid database settings: boot reports them; a missed beat is covered by polling
+  }
   void client
     .connect()
     .then(() => client.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify(event)]))

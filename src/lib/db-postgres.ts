@@ -12,6 +12,7 @@ import "server-only";
 import pg from "pg";
 import { searchTenantUsers, initializeUserTenant, type RbacQuery } from "@/lib/rbac-store";
 import { config } from "@/lib/config";
+import { pgConnectionConfig } from "@/lib/db-iam";
 import type {
   AuditEntry, InsertShareInput, Session, Share, ShareGrant, SharePolicy, ShareRow, ShareView,
   Site, SiteOpen, SiteSummary, SiteView, SiteViewStats, User, Version, Visibility,
@@ -494,6 +495,7 @@ export class PostgresStore implements MetadataStore {
     try { return await work(); } finally { release(); }
   }
   private pool!: pg.Pool;
+
   rbacQuery: RbacQuery = async (sql, params = []) => {
     const transaction = this.rbacContext.getStore();
     if (transaction) return transaction(sql, params);
@@ -530,7 +532,7 @@ export class PostgresStore implements MetadataStore {
 
   async init(): Promise<void> {
     if (!config.databaseUrl) throw new Error("postgres driver needs ARTIFACT_DATABASE_URL");
-    this.pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+    this.pool = new pg.Pool({ ...pgConnectionConfig(), max: 10 });
 
     const client = await this.pool.connect();
     try {

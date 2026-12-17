@@ -11,7 +11,8 @@ import { describeRuntime, redactDatabaseUrl } from "@/lib/runtime";
 
 const KEYS = [
   "VITEST", "ARTIFACT_DB_DRIVER", "ARTIFACT_DATABASE_URL", "ARTIFACT_STORAGE_DRIVER",
-  "ARTIFACT_S3_BUCKET", "ARTIFACT_S3_ENDPOINT", "ARTIFACT_S3_ACCESS_KEY_ID", "ARTIFACT_S3_SECRET_ACCESS_KEY",
+  "ARTIFACT_S3_BUCKET", "ARTIFACT_S3_ENDPOINT", "ARTIFACT_S3_REGION", "ARTIFACT_S3_ACCESS_KEY_ID", "ARTIFACT_S3_SECRET_ACCESS_KEY",
+  "ARTIFACT_DATABASE_AUTH", "AWS_REGION", "AWS_DEFAULT_REGION",
   "ARTIFACT_PUBLIC_URL", "ARTIFACT_CREATE_POLICY", "ARTIFACT_OIDC_ISSUER", "ARTIFACT_OIDC_CLIENT_ID",
   "ARTIFACT_OIDC_CLIENT_SECRET", "PUBLISH_API_TOKEN",
 ] as const;
@@ -79,17 +80,69 @@ describe("storage driver", () => {
     expect(report.warnings.join("\n")).toMatch(/files will not go to the bucket/);
   });
 
-  it("boot check: a bucket without the rest of the credentials is fatal, not a first-upload surprise", () => {
-    production({ ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b" });
-    const report = describeRuntime();
-    expect(report.errors.join("\n")).toMatch(/ARTIFACT_S3_ENDPOINT/);
-    expect(report.errors.join("\n")).toMatch(/ARTIFACT_S3_SECRET_ACCESS_KEY/);
-    production({
-      ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b",
-      ARTIFACT_S3_ENDPOINT: "https://cos.example", ARTIFACT_S3_ACCESS_KEY_ID: "k", ARTIFACT_S3_SECRET_ACCESS_KEY: "s",
-    });
+  it("boot check: incomplete S3 settings are fatal, not a first-upload surprise", () => {
+    const base = { ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b" };
+    // A bucket alone is AWS S3 with the default credential chain, which needs a region.
+    production(base);
+    expect(describeRuntime().errors.join("\n")).toMatch(/ARTIFACT_S3_REGION is required/);
+    // A half-set key pair is refused rather than silently falling back to the chain.
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://cos.example", ARTIFACT_S3_ACCESS_KEY_ID: "k" });
+    expect(describeRuntime().errors.join("\n")).toMatch(/must be set together/);
+    production({ ...base, ARTIFACT_STORAGE_DRIVER: "s3", ARTIFACT_S3_BUCKET: "" });
+    expect(describeRuntime().errors.join("\n")).toMatch(/ARTIFACT_S3_BUCKET is missing/);
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://cos.example", ARTIFACT_S3_ACCESS_KEY_ID: "k", ARTIFACT_S3_SECRET_ACCESS_KEY: "s" });
     expect(describeRuntime().errors).toEqual([]);
-    expect(describeRuntime().lines.join("\n")).toMatch(/files: s3 bucket b/);
+    expect(describeRuntime().lines.join("\n")).toMatch(/files: s3 bucket b at https:\/\/cos.example.*ARTIFACT_S3_ACCESS_KEY_ID/);
+  });
+
+  it("boot check: a custom endpoint with no keys warns, since that is right on AWS and wrong for MinIO/COS", () => {
+    const base = { ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b" };
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://minio.example" });
+    const bare = describeRuntime();
+    expect(bare.errors).toEqual([]);
+    expect(bare.warnings.join("\n")).toMatch(/ARTIFACT_S3_ENDPOINT is set but both ARTIFACT_S3_ACCESS_KEY_ID and ARTIFACT_S3_SECRET_ACCESS_KEY are empty/);
+    production({ ...base, ARTIFACT_S3_ENDPOINT: "https://minio.example", ARTIFACT_S3_ACCESS_KEY_ID: "k", ARTIFACT_S3_SECRET_ACCESS_KEY: "s" });
+    expect(describeRuntime().warnings.join("\n")).not.toMatch(/ARTIFACT_S3_ENDPOINT is set but/);
+    production({ ...base, ARTIFACT_S3_REGION: "eu-west-1" }); // AWS S3 itself: no endpoint, no keys, nothing to warn about
+    expect(describeRuntime().warnings.join("\n")).not.toMatch(/ARTIFACT_S3_ENDPOINT is set but/);
+  });
+
+  it("boot check: AWS S3 with an IAM identity needs a bucket and a region, and no keys", () => {
+    production({ ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x", ARTIFACT_S3_BUCKET: "b", ARTIFACT_S3_REGION: "eu-west-1" });
+    const report = describeRuntime();
+    expect(report.errors).toEqual([]);
+    expect(report.lines.join("\n")).toMatch(/files: s3 bucket b at the AWS S3 endpoint \(region eu-west-1\), credentials from the AWS default credential chain/);
+  });
+});
+
+describe("database authentication", () => {
+  const RDS = "postgres://artifact_app@mydb.abc123.us-east-1.rds.amazonaws.com:5432/artifact_hub?sslmode=verify-full";
+
+  it("password authentication is the default and reports no IAM", () => {
+    production({ ARTIFACT_DATABASE_URL: "postgres://u:p@db:5432/x" });
+    const report = describeRuntime();
+    expect(report.errors).toEqual([]);
+    expect(report.lines.join("\n")).not.toMatch(/IAM/);
+  });
+
+  it("rds-iam with a password-free RDS URL is valid and reports its region without printing a secret", () => {
+    production({ ARTIFACT_DATABASE_URL: RDS, ARTIFACT_DATABASE_AUTH: "rds-iam" });
+    const report = describeRuntime();
+    expect(report.errors).toEqual([]);
+    expect(report.lines.join("\n")).toMatch(/RDS IAM authentication, region us-east-1/);
+  });
+
+  it("rds-iam misconfiguration is fatal at boot, before the first connection", () => {
+    production({ ARTIFACT_DATABASE_URL: "postgres://u:hunter2@mydb.abc123.us-east-1.rds.amazonaws.com/x?sslmode=verify-full", ARTIFACT_DATABASE_AUTH: "rds-iam" });
+    const withPassword = describeRuntime().errors.join("\n");
+    expect(withPassword).toMatch(/must not contain a password/);
+    expect(withPassword).not.toContain("hunter2");
+    production({ ARTIFACT_DATABASE_URL: "postgres://u@db.internal.example/x?sslmode=verify-full", ARTIFACT_DATABASE_AUTH: "rds-iam" });
+    expect(describeRuntime().errors.join("\n")).toMatch(/AWS_REGION/);
+    production({ ARTIFACT_DATABASE_URL: "postgres://u@db.internal.example/x?sslmode=verify-full", ARTIFACT_DATABASE_AUTH: "rds-iam", AWS_REGION: "eu-west-1" });
+    expect(describeRuntime().errors).toEqual([]);
+    production({ ARTIFACT_DATABASE_URL: RDS, ARTIFACT_DATABASE_AUTH: "kerberos" });
+    expect(describeRuntime().errors.join("\n")).toMatch(/not recognised/);
   });
 });
 

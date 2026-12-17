@@ -54,7 +54,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx vitest run test/db-postgres.integration.test.ts
+      - run: npx vitest run test/db-postgres.integration.test.ts test/db-rds-iam.integration.test.ts
         env:
           ARTIFACT_DATABASE_URL: postgres://t:t@127.0.0.1:5432/t?sslmode=disable
       - name: Build archive reader for PostgreSQL package acceptance
