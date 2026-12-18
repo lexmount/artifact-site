@@ -5,7 +5,7 @@ import { putUserSiteRole } from "@/lib/role-bindings";
 // never runs in CI. Run manually:
 //   ARTIFACT_DATABASE_URL=postgres://user:pw@host:5432/db?sslmode=disable \
 //   npx vitest run test/db-postgres.integration.test.ts
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
 import { PostgresStore } from "@/lib/db-postgres";
 import { createEditToken, SlugConflictError } from "@/lib/db";
@@ -520,6 +520,34 @@ describe.skipIf(!live)("PostgresStore — live round-trip", () => {
     } finally {
       await closeSiteEventsForTests();
       delete process.env.ARTIFACT_DB_DRIVER;
+    }
+  });
+});
+
+describe.skipIf(!live)("PostgresStore — lost idle connections", () => {
+  it("logs a connection the server drops instead of crashing, and keeps serving queries", async () => {
+    // pg emits "error" on the pool when the server ends one of its idle connections (a failover, a
+    // restart, an idle timeout). With no listener Node throws it as an uncaught exception.
+    const appName = `pool-error-${process.pid}-${Date.now()}`;
+    const savedAppName = process.env.PGAPPNAME;
+    process.env.PGAPPNAME = appName; // lets the test end only this store's connections
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = new PostgresStore();
+    const admin = new pg.Pool({ connectionString: process.env.ARTIFACT_DATABASE_URL, max: 1 });
+    try {
+      await store.init();
+      const ended = await admin.query(
+        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = $1 AND pid <> pg_backend_pid()",
+        [appName],
+      );
+      expect(ended.rowCount).toBeGreaterThan(0);
+      await vi.waitFor(() => expect(logged).toHaveBeenCalledWith(expect.stringContaining("[db]"), expect.any(String)));
+      expect(await store.getSite("does-not-exist")).toBeNull(); // the pool opens a fresh connection
+    } finally {
+      logged.mockRestore();
+      if (savedAppName === undefined) delete process.env.PGAPPNAME; else process.env.PGAPPNAME = savedAppName;
+      await store.close();
+      await admin.end();
     }
   });
 });
