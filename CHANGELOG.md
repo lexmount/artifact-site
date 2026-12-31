@@ -32,6 +32,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   data persistence and comment inheritance instructions. Clean compiled output before packaging
   so removed commands cannot survive in the npm distribution.
 
+- Wrap long file picker labels so the version upload dialog fits narrow screens.
+
 - Stop a lost idle Postgres connection from crashing the server. When Postgres ended an idle
   connection (a failover, a restart or an idle timeout), the connection pool's unhandled `error`
   event ended the process. It is now logged as `[db] lost an idle Postgres connection` and the pool

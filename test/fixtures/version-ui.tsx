@@ -16,4 +16,5 @@ function Fixture() {
     {open && <VersionUpload target={{ slug: params.get("slug")!, title: "季度报告", kind: "single", token: params.get("token"), canOfficial: true }} onClose={() => setOpen(false)} onPublished={() => { document.body.dataset.published = "true"; }} />}
   </>;
 }
-createRoot(document.getElementById("root")!).render(<LocaleProvider locale="zh-CN"><Fixture /></LocaleProvider>);
+const locale = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh-CN";
+createRoot(document.getElementById("root")!).render(<LocaleProvider locale={locale}><Fixture /></LocaleProvider>);
