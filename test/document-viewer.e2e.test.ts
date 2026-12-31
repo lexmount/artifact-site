@@ -304,7 +304,12 @@ describe.skipIf(!baseUrl)("document viewer — real-browser E2E", () => {
       await page.waitForFunction(() => document.querySelectorAll(".textLayer").length >= 2);
       const second = 'canvas[data-page="2"]';
       // Leave the bottom of page 1 in the top third of the viewport.
-      await page.$eval(second, el => window.scrollBy(0, el.getBoundingClientRect().top - 340));
+      await page.$eval(second, el => {
+        window.scrollBy(0, el.getBoundingClientRect().top - 340);
+        // A resize can arrive before the queued scroll event. Force that ordering
+        // so the next real width change cannot reuse a stale page-one anchor.
+        window.dispatchEvent(new Event("resize"));
+      });
       await page.waitForFunction(() => scrollY > 500);
       for (const width of [1220, 1130, 1040, 970, 1280]) {
         await page.setViewport({ width, height: 900 });

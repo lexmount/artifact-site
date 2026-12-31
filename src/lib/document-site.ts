@@ -485,11 +485,13 @@ const boot = async () => {
   let layoutHeight = window.innerHeight;
   let layoutScroll = window.scrollY;
   let resizeAnchor = null;
+  function rememberScroll() {
+    if (window.scrollY === layoutScroll) return;
+    layoutScroll = window.scrollY;
+    resizeAnchor = null;
+  }
   window.addEventListener("scroll", () => {
-    if (window.innerHeight === layoutHeight && window.innerWidth === layoutWidth && window.scrollY !== layoutScroll) {
-      layoutScroll = window.scrollY;
-      resizeAnchor = null;
-    }
+    if (window.innerHeight === layoutHeight && window.innerWidth === layoutWidth) rememberScroll();
     syncViewport();
   }, { passive: true });
 
@@ -497,6 +499,11 @@ const boot = async () => {
     const width = window.innerWidth;
     const height = window.innerHeight;
     if (width < 40 || !height) return;
+    // Resize may run before a pending scroll event. Read the actual position
+    // unless the taller viewport has pushed the reader up to the new scroll limit.
+    const clamped = height > layoutHeight && window.scrollY < layoutScroll &&
+      window.scrollY + height >= document.documentElement.scrollHeight - 1;
+    if (!clamped) rememberScroll();
     const rotated = height !== layoutHeight && (width > height) !== (layoutWidth > layoutHeight);
     // Reuse one point through a continuous drag so rounding never accumulates.
     if (!resizeAnchor || rotated) resizeAnchor = readingPosition(layoutHeight, layoutScroll);
