@@ -24,6 +24,7 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Regenerate package directory pages from the version manifest using the current site title
   and viewer language, including old uploads. The stored platform directory HTML is no
   longer displayed; uploaded files and their original downloads remain unchanged.
+- Keep the focused file or folder visible when the directory preview shrinks.
 
 - Prepare CLI 0.6.2 against the public server API: remove unsupported data, record-collection
   and offline-snapshot commands and publication flags; reject ignored download-file and
