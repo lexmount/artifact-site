@@ -42,6 +42,19 @@ E2E_CHROME=/path/to/chrome bash scripts/test-image.sh artifact-site:ci
 - **No new metadata backend.** Postgres is the only production store; SQLite exists for the test
   suite only and is refused at runtime.
 
+## Browser support
+
+Target Chrome 133 and Safari 17.4 or later, including the corresponding embedded
+browser engines. Run `npm run check:compat` for client changes, inline preview
+scripts and vendored JavaScript. CI checks for newer built-ins and selected Web
+APIs using pinned MDN compatibility data. This pattern check complements browser
+tests. It cannot infer receiver types or detect every unsupported call.
+
+Use a polyfill or a capability check with a working fallback. Document guarded
+calls and false positives in `scripts/browser-compat/allow.json` with a narrow
+path and a reason. Remove obsolete entries when dependencies change. Review CSS
+warnings in the rendered UI to ensure the page works without those declarations.
+
 ## Sign your work
 
 Every commit needs a `Signed-off-by:` trailer with your name and email:
