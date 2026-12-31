@@ -15,32 +15,23 @@
   <a href="README.es.md">Español</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="#lizenz"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg" alt="Lizenz: Apache-2.0 OR MIT"></a>
-  <a href="../.nvmrc"><img src="https://img.shields.io/badge/node-%E2%89%A5%2024-brightgreen.svg" alt="Node 24"></a>
-  <a href="../ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-what's%20next-8a5a2b.svg" alt="Roadmap"></a>
-  <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
-  <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
-</p>
+# Webseiten und Berichte direkt im Team besprechen
 
-# Ein Link vom Entwurf bis zur Freigabe
-
-Mit **artifact-site** teilen Sie Seiten und Dokumente auf Ihrem eigenen Server, ob selbst erstellt oder mit KI generiert. Wer eine falsche Zahl entdeckt, kann sie direkt im Bericht kommentieren. Ein Agent kann den Kommentar im Original nachlesen und die Korrektur unter demselben Link veröffentlichen.
+**artifact-site** bündelt interaktive Berichte, statische Websites und Dokumente aus verschiedenen Werkzeugen und KI-Agenten auf dem eigenen Server. Teilen Sie einen Link. Das Team markiert die fragliche Zahl auf der Seite. Sie oder Ihr Agent korrigieren sie, und die ursprüngliche Diskussion bleibt erhalten.
 
 [Cloud-Version ausprobieren](https://yours.lexmount.com/artifact-site) · [Lokal starten](#lokal-starten) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
 
-<p align="center"><img src="assets/review.gif" alt="Nach einem Kommentar zur Zahl 42 korrigiert ein Agent die Anmeldezahl auf 43. Beide Fassungen sind im Versionsmenü verfügbar." width="900"></p>
+<p align="center"><img src="assets/review.gif" alt="Mia markiert 42. Im Auftrag des Autors veröffentlicht ein Agent die Korrektur auf 43 und verknüpft v2 mit der Diskussion zu v1." width="880"></p>
 
-<p align="center"><em>Dem Wanderverein fehlte eine Anmeldung. Aus 42 werden 43, der Kommentar bleibt beim ersten Entwurf.</em></p>
+<p align="center"><em>Zwei angemeldete Personen, eine fehlende Anmeldung im Bericht. Mia kommentiert <strong>42</strong>. Der Autor beauftragt einen Agenten, per CLI die <strong>43</strong> zu veröffentlichen und v2 per MCP mit dem ursprünglichen Thread zu verknüpfen.</em></p>
 
-## Welche Art der Freigabe passt?
+## Wie lässt sich eine Korrektur prüfen?
 
-| Weg | Geeignet für | Wenn sich eine Zahl ändert |
-| --- | --- | --- |
-| **artifact-site** | Prüfung im Team | Zahl markieren, besprechen und am selben Link ändern. Ein fester Link zeigt weiter die erste Fassung. |
-| PDF oder ZIP | Eine Kopie senden | Zahl in der Antwort zitieren, alte Datei behalten und neue Kopie senden. |
-| Statische Website | Einen Build zeigen | URL und Bild senden, dann die Seite neu ausliefern. Alten Build zum Vergleich behalten. |
+| Freigabe | So prüft das Team die Änderung |
+| --- | --- |
+| **artifact-site** | Direkt auf der interaktiven Seite diskutieren. Der Hauptlink zeigt die Korrektur. Ein separater, fester Link behält den Entwurf mit eigener Diskussion. |
+| PDF oder ZIP als Anhang | Praktisch für die Offline-Übergabe. Eine PDF-Anmerkung oder Nachricht benennt die Stelle. Nach dem erneuten Versand die endgültige Datei abgleichen. |
+| Statisches Hosting | Passt zu einer vorhandenen Build-Pipeline. Die URL bleibt beim erneuten Deployment erhalten. Der Prüfverlauf hängt von den eingebundenen Werkzeugen ab. |
 
 ## Lokal starten
 
@@ -55,9 +46,7 @@ make build up
 
 Öffnen Sie **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Ziehen Sie den [Bericht des Wandervereins](examples/trail-club.html) aus dem geklonten Repository ins Fenster und bestätigen Sie den Upload. Die HTML-Datei enthält fiktive Beispieldaten.
 
-Markieren und kommentieren Sie die **42** wie in der Demo. Ändern Sie im HTML die Zahl und den Balken für September von 18 auf 19 und die Summe von 42 auf 43. Laden Sie die neue Version auf dieselbe Site hoch. Öffnen Sie den ursprünglichen Link und wechseln Sie im Versionsmenü zurück zu v1.
-
-<p align="center"><img src="assets/demo.gif" alt="Privat hochladen, Anyone auswählen, öffentliche Auflistung deaktiviert lassen und den Link kopieren" width="820"></p>
+**Ohne Anmeldung ausprobieren.** Ändern Sie im HTML den Septemberwert und den Balken von 18 auf 19 und die Summe von 42 auf 43. Laden Sie im selben Browser eine neue Version derselben Seite hoch. Öffnen Sie den ursprünglichen Link und wechseln Sie im Versionsmenü zurück zu v1. Für Kommentare müssen sich auch die Personen anmelden, die die Datei hochgeladen haben.
 
 Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. Wer ihn erreicht, darf veröffentlichen. Neue Sites sind standardmäßig privat. Regeln Sie den Zugriff, bevor Sie andere einladen. `make down` stoppt die Dienste und erhält die Daten. [Unterstützte Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
@@ -67,16 +56,22 @@ Anonyme Uploads in der Cloud verfallen nach einigen Tagen. Melden Sie sich vor d
 
 | Upload | Was sich öffnet |
 | --- | --- |
-| Eine einzelne HTML-Datei | Eine Seite in einer Sandbox. Sie können Text direkt auf der Seite oder den Quellcode bearbeiten und eine neue Version speichern. |
-| Ein Ordner wie `dist/` oder ein Archiv im Format ZIP, RAR, 7z, TAR, TAR.GZ oder TGZ | Eine `index.html` oder `index.htm` im Stammverzeichnis öffnet sich automatisch, auch wenn das gesamte Paket in einem einzigen übergeordneten Ordner liegt. Sonst erscheint die Dateiliste. Von der Startseite gelangen Sie über **View files** zur Liste. |
-| PDF | Ein Betrachter mit Seitennavigation und Präsentationsmodus. Suche und Textextraktion erfordern eine Textebene. Für Scans gibt es keine automatische OCR. |
+| Ein HTML-Dokument | Eine Seite in einer Sandbox. Sie können Text direkt auf der Seite oder den Quellcode bearbeiten und eine neue Version speichern. |
+| Ein Ordner wie `dist/` oder ein Archiv im Format ZIP, RAR, 7z, TAR, TAR.GZ oder TGZ | Eine `index.html` oder `index.htm` im Hauptordner öffnet sich automatisch, auch wenn das gesamte Paket in einem äußeren Ordner liegt. Sonst erscheint die Dateiliste. Von der Startseite gelangen Sie über **View files** zur Liste. |
+| PDF | Sie können blättern und Folien zeigen. Suche und Textauszug erfordern eine Textebene. Scans erhalten keine automatische OCR. |
 | Word oder PowerPoint | Das Original steht zum Download bereit. Aktivieren Sie Gotenberg für eine eingebettete PDF-Vorschau. |
+
+<p align="center"><img src="assets/pdf-review.png" alt="Eine Markierung im PDF hebt den Mai hervor. Die Frage dazu betrifft die neue Expressverbindung." width="880"></p>
 
 Erstellen Sie vor dem Upload statische Dateien aus Ihren Webprojekten. Der Server führt weder Projekt-Builds noch Anwendungs-Backends aus. Die Vorschau läuft in einem isolierten iframe ohne Zugriff auf die Anmeldesitzung der Plattform. Externe APIs müssen ausdrücklich zugelassen werden. Weitere Informationen finden Sie im [Leitfaden zur Laufzeitumgebung](../src/content/publish-skill.md).
 
 Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive](../SELFHOST.md#file-packages-and-the-archive-reader) beträgt standardmäßig 100 MiB nach der Komprimierung. Für den Download des Originalarchivs oder den ZIP-Export benötigen Sie die Berechtigung zum Export der Quelldateien.
 
 ## Eine Version prüfen und die nächste veröffentlichen
+
+**Alternativ im Team prüfen.** Melden Sie sich auf einem entsprechend konfigurierten Server an und veröffentlichen Sie eine unveränderte Kopie. Eine zweite angemeldete Person mit Kommentarrecht markiert **42** über den Hauptlink und schreibt einen Kommentar. Lassen Sie v1 unverändert, bis Sie oder Ihr Agent diesen gelesen haben.
+
+<p align="center"><img src="assets/demo.gif" alt="Die private Seite bleibt gesperrt, bis der Autor den Zugriff per Link erlaubt. Sie erscheint weiterhin nicht im öffentlichen Verzeichnis." width="880"></p>
 
 Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach aus, welche Fassung die Empfänger sehen sollen.
 
@@ -89,7 +84,7 @@ Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach 
 
 Wer kommentieren darf, kann Text auswählen, auf eine Stelle in einem Bild zeigen oder einen Bereich auf einer PDF-Seite markieren. Antworten, Erwähnungen und Benachrichtigungen im Posteingang helfen, die Diskussion zu verfolgen. [Kommentare](COMMENTS.md) behalten den Bezug zur ursprünglichen Version und Position.
 
-Organisieren Sie Ihre Arbeit in Ordnern und finden Sie sie per Volltextsuche wieder. Die Suche berücksichtigt die Zugriffsrechte. Ein Kommentarlink allein erlaubt weder den Zugriff auf Quelldateien noch die Bearbeitung.
+Ordnen Sie Inhalte in Ordnern. Das Verzeichnis durchsucht Titel. API, CLI und MCP durchsuchen indizierte Texte im Rahmen Ihrer Leserechte. Ein Kommentarlink allein gewährt weder Zugriff auf den Quellcode noch Bearbeitungsrechte.
 
 ## Einen Agenten verbinden
 
@@ -99,21 +94,21 @@ Geben Sie dem Agenten eine erreichbare Serveradresse. Ein externer Agent erreich
 - **MCP** — Ersetzen Sie in `https://reports.example.org/mcp` den Hostnamen. Remote-Clients können OAuth oder ein persönliches Token verwenden. Kompatible Clients unterstützen die optionale [eingebettete Vorschau](MCP.md#inline-previews). Die CLI bietet auch eine [lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio).
 - **CLI** — Das Beispiel benötigt Node ab Version 24 und die Adresse eines Servers mit OIDC-Anmeldung.
 
-Senden Sie dem Agenten nach der Einrichtung den Link zu Ihrem Beispiel und die folgende Bitte.
+Geben Sie einem MCP-Agenten mit Lesezugriff auf Diskussion und Quellcode sowie Bearbeitungsrechten den Hauptlink und diesen Auftrag.
 
-> Lies den Kommentar zu den Anmeldungen im September. Prüfe die Zahl, korrigiere den Balken und die Summe und veröffentliche den Bericht unter demselben Link. Falls jemand inzwischen eine neue Version hochgeladen hat, halte an und zeige mir die Änderungen.
+> Prüfe den Kommentar zu September und vergleiche die kommentierte Version mit der aktuellen. Falls inzwischen eine neue Version vorliegt, halte an und zeige mir die Unterschiede. Sonst korrigiere Diagramm und Summe, veröffentliche unter derselben URL und verknüpfe die neue Version mit dem Thread. Lass ihn zur Prüfung offen.
 
-Im Beispiel dient der Build-Ordner `dist/` als Quelle. Für eine einzelne Seite geben Sie den Pfad zur HTML-Datei an.
+Das MCP-Werkzeug `artifact_site_comment_result` hält die zugehörige Version fest. Antworten und Abschließen sind separate Schritte.
+
+**Arbeiten Sie lieber mit der CLI?** Führen Sie die Befehle im Hauptordner des Repositorys aus. Überspringen Sie die Veröffentlichung bei einem vorhandenen Bericht. Teilen Sie einen neuen Bericht und warten Sie vor der Abfrage auf Kommentare.
 
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Trail Club · Q3"
+artifact-site publish docs/examples/trail-club.html
 ```
 
 CLI und MCP veröffentlichen standardmäßig privat. Damit alle mit dem Hauptlink die Site sehen können, verwenden Sie `artifact-site visibility SLUG unlisted` oder setzen Sie die Sichtbarkeit über `artifact_site_set_visibility` auf `unlisted`.
-
-<p align="center"><img src="assets/agent.gif" alt="Die CLI lädt einen Ordner privat hoch und gibt danach den Hauptlink frei." width="800"></p>
 
 Ersetzen Sie `SLUG` durch die Kennung der Site und `THREAD` durch die ID einer Diskussion aus der Liste. Der erste Befehl zeigt standardmäßig offene Diskussionen zur aktuellen Version an. Wer die Site verwaltet, kann mit `--aggregate --all-versions` beim Listenbefehl auch Rückmeldungen zu festen Links und älteren Versionen abrufen.
 
@@ -129,6 +124,8 @@ Prüfen Sie zuerst, welche Fassung die kommentierende Person gesehen hat. Entpac
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
+<p align="center"><img src="assets/agent.gif" alt="CLI-Beispiel mit gekürzten Ausgaben und Beispiel-IDs. Kommentar lesen, Quelle exportieren und vor dem Veröffentlichen die Version prüfen." width="820"></p>
+
 Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese ab und führen Sie die Änderungen zusammen. Prüfen Sie das Ergebnis über den Hauptlink. [CLI-Referenz](../cli/README.md) · [MCP-Werkzeuge](MCP.md)
 
 ## Für ein Team einrichten
@@ -138,6 +135,15 @@ Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese a
 3. Verwenden Sie für [mehrere Replikate](../DEPLOY.md) eine externe PostgreSQL-Datenbank und gemeinsamen S3-kompatiblen Speicher. Für AWS gibt es eine [Anleitung zu S3 und RDS mit IAM](../SELFHOST.md#run-on-aws-with-iam-identities).
 
 [Zugriffsrechte](RBAC.md) · [Architektur](../ARCHITECTURE.md) · [Sicherheit und Meldung von Problemen](../SECURITY.md)
+
+<p align="center">
+  <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="#lizenz"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg" alt="Lizenz: Apache-2.0 OR MIT"></a>
+  <a href="../.nvmrc"><img src="https://img.shields.io/badge/node-%E2%89%A5%2024-brightgreen.svg" alt="Node 24"></a>
+  <a href="../ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-what's%20next-8a5a2b.svg" alt="Roadmap"></a>
+  <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
+  <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
+</p>
 
 ## Aktueller Stand und Ausblick
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Run node scripts/readme-banner.mjs with E2E_CHROME set to a Chrome executable.
-// Both themes use the app icon and local fonts. The little report is an illustration.
+// Both themes use the app icon and local fonts. The report illustrates the same correction as the review walkthrough.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,9 +50,12 @@ const banner = (dark) => {
           <path d="M701 210h78" stroke="#c0d7ca" stroke-width="5" stroke-linecap="round"/>
           ${[13,22,19,32,41,51].map((v,i)=>`<rect x="${821+i*22}" y="${219-v}" width="15" height="${v}" rx="3" fill="${i===5?"#ff633b":"#29806a"}"/>`).join("")}
         </g>
-        <g transform="translate(906 46) rotate(-6)">
-          <path d="M17 0h75q17 0 17 17v36q0 17-17 17H46L17 88V70Q0 70 0 53V17Q0 0 17 0Z" fill="#ff724a" stroke="#163933" stroke-width="2.5"/>
-          <g fill="#14372e"><circle cx="34" cy="35" r="5"/><circle cx="54" cy="35" r="5"/><circle cx="74" cy="35" r="5"/></g>
+        <g transform="translate(879 39) rotate(-6)">
+          <path d="M17 0h113q17 0 17 17v36q0 17-17 17H48L19 88V70Q0 70 0 53V17Q0 0 17 0Z" fill="#ff724a" stroke="#163933" stroke-width="2.5"/>
+          <g fill="#102f29" font-size="30" font-weight="700" text-anchor="middle">
+            <text x="35" y="45">42</text><text x="111" y="45">43</text>
+          </g>
+          <path d="M60 35h24m-9-9 9 9-9 9" fill="none" stroke="#102f29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
         <g transform="translate(586 128) rotate(-6)">
           <rect width="97" height="72" rx="13" fill="#112f2a" stroke="#a6cbb0" stroke-width="2"/>

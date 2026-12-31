@@ -15,32 +15,23 @@
   <a href="README.es.md">Español</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="#ライセンス"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg" alt="ライセンス: Apache-2.0 OR MIT"></a>
-  <a href="../.nvmrc"><img src="https://img.shields.io/badge/node-%E2%89%A5%2024-brightgreen.svg" alt="Node 24"></a>
-  <a href="../ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-what's%20next-8a5a2b.svg" alt="ロードマップ"></a>
-  <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
-  <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
-</p>
+# エージェントが作ったページを、その場でチームレビュー
 
-# 初稿から完成版まで、リンクはひとつ
-
-**artifact-site** は、自分や AI エージェントが作ったページや文書を自分のサーバーで共有できるワークスペースです。レポートの気になる数字を選んでコメントすると、エージェントは元の記述と議論を確認して、同じリンクに改訂版を公開できます。
+**artifact-site** は、さまざまなツールや AI エージェントで作ったレポート、静的サイト、文書を自分のサーバーにまとめられる作品庫です。リンクを共有すれば、同僚がページ上の数字を選んで指摘できます。自分で直してもエージェントに頼んでも、初稿と議論が残ります。
 
 [クラウド版を試す](https://yours.lexmount.com/artifact-site) · [ローカルで起動](#ローカルで起動する) · [エージェントを接続](#エージェントを接続する) · [チームで運用](#チームで運用する) · [ロードマップ](#最近の変更と今後の予定)
 
-<p align="center"><img src="assets/review.gif" alt="申込者数の 42 を選んでコメントし、エージェントが 43 に修正した後に版の一覧を開く様子" width="900"></p>
+<p align="center"><img src="assets/review.gif" alt="Mia が 42 を選択。作成者の依頼でエージェントが 43 に修正し、v1 のスレッドに修正版 v2 を関連付けます。" width="880"></p>
 
-<p align="center"><em>ハイキングの申込者が一人抜けていました。合計は 42 人から 43 人に変わり、元のコメントは初稿に残ります。</em></p>
+<p align="center"><em>ログインした 2 人の例です。Mia が集計漏れを見つけ、<strong>42</strong> にコメントします。作成者の依頼でエージェントが CLI から <strong>43</strong> に修正した版を公開し、MCP で元の議論に v2 を関連付けます。</em></p>
 
-## どの共有方法が向いている？
+## 数字を直したら、どう確認する？
 
-| 共有方法 | 向いている用途 | 数値を訂正するとき |
-| --- | --- | --- |
-| **artifact-site** | チームでのレビュー | 数字を選んで議論し、同じ URL で更新。固定リンクから元の版も確認できます。 |
-| PDF や ZIP の添付 | 一度きりの納品 | 返信で数字を引用し、元のファイルを残して修正版を再送します。 |
-| 静的サイト | ビルドしたサイトの公開 | URL と画面の画像で場所を伝えて再デプロイします。以前のビルドを保管します。 |
+| 共有方法 | 修正の確認方法 |
+| --- | --- |
+| **artifact-site** | 動くページ上で議論します。メインリンクで最新版を開き、版を固定した別リンクで元の内容と独立した議論を確認できます。 |
+| PDF または ZIP の添付 | オフラインでの受け渡しに便利です。PDF の注釈やメッセージで場所を伝え、修正版を送り直して最終ファイルを確認します。 |
+| 静的ホスティング | 既存のビルド環境を活用できます。同じ URL に再デプロイし、レビューの履歴は連携ツールで管理します。 |
 
 ## ローカルで起動する
 
@@ -55,9 +46,7 @@ make build up
 
 **[http://127.0.0.1:4300](http://127.0.0.1:4300)** を開き、クローンしたリポジトリから[ハイキングクラブのレポート](examples/trail-club.html)をドラッグしてアップロードします。架空のデータを使った単一の HTML ファイルです。
 
-デモと同じように **42** を選択してコメントします。HTML で 9 月の数字と棒グラフの値を 18 から 19 に、合計を 42 から 43 に変更します。同じサイトに新しい版をアップロードし、元のリンクから版のメニューを開いて初稿も確認してください。
-
-<p align="center"><img src="assets/demo.gif" alt="非公開でアップロードし、Anyone を選び、公開一覧に載せずにリンクをコピーする様子" width="820"></p>
+**ログインせずに更新を試す。** HTML の 9 月の数値と棒の値を 18 から 19 に、合計を 42 から 43 に変更します。同じブラウザから同じ作品の新版をアップロードし、元のリンクで 43 を確認します。版メニューで v1 に戻ると 42 が残っています。コメントの投稿には作成者もログインが必要です。
 
 設定例ではこのコンピューターからのみ接続できます。サービスに接続できる人は誰でもアップロードでき、新規サイトの初期設定は非公開です。ほかの人を招く前にアクセス権を設定してください。`make down` でデータを残したままサービスを停止できます。 [対応ブラウザー](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
@@ -72,11 +61,17 @@ make build up
 | PDF | ページ送りとプレゼンテーションに対応しています。検索とテキスト抽出にはテキスト層が必要です。スキャン画像の自動 OCR は行いません。 |
 | Word または PowerPoint | 原本をダウンロードできます。Gotenberg を有効にすると PDF に変換してプレビューできます。 |
 
+<p align="center"><img src="assets/pdf-review.png" alt="PDF のグラフで 5 月の棒を囲み、新しい急行の運行開始について質問しています。" width="880"></p>
+
 Web プロジェクトは事前に静的ファイルにビルドしてください。サーバーはプロジェクトのビルドやアプリのバックエンドを実行しません。プレビューはサービスのログインセッションから隔離した iframe で動作します。外部 API への接続には許可リストの設定が必要です。[実行環境の制約](../src/content/publish-skill.md)をご覧ください。
 
 フォルダーとアーカイブは一式を差し替えます。[アーカイブの上限](../SELFHOST.md#file-packages-and-the-archive-reader)は既定で圧縮後 100 MiB です。元のアーカイブのダウンロードやソース ZIP の出力にはソースのエクスポート権限が必要です。
 
 ## レビューと改訂
+
+**初稿からチームレビューを試す。** ログインを設定済みのサーバーにサインインし、未修正のサンプルを新規公開します。コメント権限のある別のユーザーにログインしてもらい、メインリンクから **42** を選んでコメントを依頼します。自分かエージェントが読むまで v1 のままにします。
+
+<p align="center"><img src="assets/demo.gif" alt="非公開の作品は読者には開けません。リンクを知る人に閲覧を許可し、公開一覧への掲載をオフにしたまま共有します。" width="880"></p>
 
 たとえば四半期レポートの数値を更新しているときは、読者に見せたい版に応じてリンクを選びます。
 
@@ -89,7 +84,7 @@ Web プロジェクトは事前に静的ファイルにビルドしてくださ�
 
 コメント権限があれば、テキストを選択したり、画像の一部を指したり、PDF のページ上で範囲を指定したりできます。返信、メンション、アプリ内通知で議論を追えます。[コメント](COMMENTS.md)には元の版と位置が記録されます。
 
-フォルダーで整理し、全文検索で見つけられます。検索結果はアクセス権に従います。コメント用のリンクだけではソースの閲覧や編集はできません。
+フォルダーで整理し、一覧ではタイトルを検索できます。API、CLI、MCP からは閲覧権限のある索引済みの本文を検索できます。コメント用リンクだけではソースの閲覧や編集はできません。
 
 ## エージェントを接続する
 
@@ -99,21 +94,21 @@ Web プロジェクトは事前に静的ファイルにビルドしてくださ�
 - **MCP**　`https://reports.example.org/mcp` のホスト名を自分のものに置き換えます。リモート接続には OAuth または個人トークンを使えます。対応クライアントでは[埋め込みプレビュー](MCP.md#inline-previews)を有効にできます。CLI には[ローカルの stdio 中継機能](MCP.md#local-mcp-stdio)もあります。
 - **CLI**　次の例には Node 24 以上と OIDC ログインを有効にしたサーバーが必要です。アドレスを置き換えてください。
 
-接続後、公開したサンプルへのリンクと一緒に、次の依頼をエージェントに送ってみてください。
+上のレビュー例では、議論とソースの読み取り権限、作品の編集権限を持つ MCP エージェントにメインリンクと次の依頼を渡します。
 
-> このレポートで 9 月の申込者数についてのコメントを読んでください。数字を確認し、棒グラフと合計を修正して同じリンクで公開してください。途中で誰かが更新した場合は、作業を止めて変更点を教えてください。
+> 9 月の申込者数に関するコメントの対象版と最新版を確認してください。更新があれば作業を止めて差分を教えてください。なければグラフと合計を直し、同じ URL に公開して新版をスレッドに関連付けてください。確認用に議論は開いたままにしてください。
 
-例ではビルド済みの `dist/` を使います。単一ページの場合は HTML ファイルのパスを指定します。
+MCP の `artifact_site_comment_result` で対応した版を記録できます。返信と議論の終了は別々の操作です。
+
+**CLI を使う場合**はリポジトリのルートで実行します。公開済みなら公開コマンドは省略します。新規の場合は共有してコメントを受け取ってから一覧を取得します。
 
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Trail Club · Q3"
+artifact-site publish docs/examples/trail-club.html
 ```
 
 CLI と MCP の既定の公開範囲は非公開です。メインリンクを知る人に閲覧を許可するには、`artifact-site visibility SLUG unlisted` を実行するか、`artifact_site_set_visibility` で `unlisted` を指定します。
-
-<p align="center"><img src="assets/agent.gif" alt="CLI でフォルダーを非公開でアップロードしてからリンクのアクセス権を変更する様子" width="800"></p>
 
 フィードバックを反映するには、`SLUG` をサイトの識別子、`THREAD` を一覧にあるスレッド ID に置き換えます。最初のコマンドは既定で現在の版の未解決スレッドを表示します。サイト管理者は一覧コマンドに `--aggregate --all-versions` を追加すれば、固定リンクや過去の版に寄せられたコメントも確認できます。
 
@@ -129,6 +124,8 @@ artifact-site export SLUG --out source.zip --json
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
+<p align="center"><img src="assets/agent.gif" alt="CLI でコメントを読み、ソースをエクスポートし、版を確認してから更新する例です。ID は例示用で出力は抜粋です。" width="820"></p>
+
 作業中に別の人が更新した場合は、最新版を取得して変更内容をすり合わせます。更新後はメインリンクで結果を確認してください。[CLI リファレンス](../cli/README.md) · [MCP ツール](MCP.md)
 
 ## チームで運用する
@@ -138,6 +135,15 @@ artifact-site update SLUG revised/ --expected-version BASELINE
 3. [複数レプリカ](../DEPLOY.md)では外部の PostgreSQL と S3 互換の共有ストレージを使います。AWS 上では [IAM による S3 と RDS への接続](../SELFHOST.md#run-on-aws-with-iam-identities)を参照してください。
 
 [アクセス制御](RBAC.md) · [アーキテクチャ](../ARCHITECTURE.md) · [セキュリティと報告窓口](../SECURITY.md)
+
+<p align="center">
+  <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="#ライセンス"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg" alt="ライセンス: Apache-2.0 OR MIT"></a>
+  <a href="../.nvmrc"><img src="https://img.shields.io/badge/node-%E2%89%A5%2024-brightgreen.svg" alt="Node 24"></a>
+  <a href="../ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-what's%20next-8a5a2b.svg" alt="ロードマップ"></a>
+  <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
+  <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
+</p>
 
 ## 最近の変更と今後の予定
 
