@@ -77,6 +77,22 @@ every commit at once.
 - CI must be green: typecheck, lint, unit tests, Postgres integration tests, CLI, Docker build, DCO.
 - Update `CHANGELOG.md` under *Unreleased* for anything an operator or user would notice.
 
+### Compatibility review
+
+For changes to existing installations, check the affected contracts before release.
+
+- Upgrade the populated PostgreSQL fixture with `make test-pg`. A pinned share must
+  still open its original version after a restart, with the same discussion and access.
+  Keep personal folders, revoked grants and existing object keys intact.
+- Exercise both explicit S3 credentials and the AWS default chain. Keep RDS IAM
+  connection renewal covered by the PostgreSQL integration job.
+- Check `test/cli-oss-compatibility.test.ts` and `test/mcp-tools-manifest.test.ts`
+  when changing HTTP handlers, CLI commands or tool discovery. Check bulk sharing
+  and the retired administrative listing when changing access controls.
+- Build and inspect the affected release artifacts from a clean checkout. Check
+  `npm pack --dry-run` in `cli/`, the generated skill, and the runtime image for
+  unexpected files, deployment settings, or links to a specific installation.
+
 ## Releasing
 
 The server and CLI require Node 24 or newer. CI also installs the packed CLI on Node 24 and

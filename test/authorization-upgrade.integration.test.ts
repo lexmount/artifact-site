@@ -4,6 +4,49 @@ import { expect, it } from "vitest";
 import pg from "pg";
 import { closeDbForTests, getSite, rbacQuery } from "@/lib/db";
 import { accountSiteRole, memberRole } from "@/lib/rbac-access";
+import { canReadVersion, hashToken, requestShareAccess } from "@/lib/share";
+
+// Exercise the previous schema with a private site whose shared version is no
+// longer current. A missing pin would silently give the reader a different file.
+async function seedHistory(old: pg.Pool, token: string) {
+  await old.query(`
+    INSERT INTO versions(id,site_id,entry,file_count,byte_size,source,created_at) VALUES
+      ('old-v1','upgrade-site','index.html',1,40,'upload',101),
+      ('old-v2','upgrade-site','index.html',1,80,'upload',102);
+    UPDATE sites SET current_version_id='old-v2',visibility='private' WHERE id='upgrade-site';
+    INSERT INTO folders(id,user_id,name,sort,created_at,updated_at)
+      VALUES ('reports','upgrade-owner','Reports',0,101,101);
+    INSERT INTO folder_assignments(user_id,site_id,folder_id,updated_at)
+      VALUES ('upgrade-owner','upgrade-site','reports',101);
+  `);
+  await old.query(`INSERT INTO site_shares(id,site_id,token_hash,policy,mode,version_id,created_by,created_at)
+    VALUES ('pinned','upgrade-site',$1,'public','comment','old-v1','upgrade-owner',101)`, [hashToken(token)]);
+  await old.query(`
+    INSERT INTO comment_spaces(id,site_id,version_id,kind,share_id,created_at)
+      VALUES ('discussion','upgrade-site','old-v1','share','pinned',101);
+    INSERT INTO comment_threads(id,space_id,created_by,anchor,context_snapshot,created_at,updated_at)
+      VALUES ('review','discussion','upgrade-editor','{}','{}',101,101);
+    INSERT INTO comment_messages(id,thread_id,author_user_id,is_root,body,client_request_id,request_fingerprint,created_at)
+      VALUES ('note','review','upgrade-editor',1,'Review the first draft','first-note','fixture',101);
+  `);
+}
+
+async function checkHistory(token: string) {
+  const site = (await getSite("upgrade-site"))!;
+  expect(site).toMatchObject({ currentVersionId: "old-v2", visibility: "private" });
+  const request = new Request("https://example.test/", { headers: { "x-artifact-share": token } });
+  expect(await requestShareAccess(request, site, null)).toMatchObject({ mode: "comment", versionId: "old-v1" });
+  expect(await canReadVersion(request, site, "old-v1", null)).toBe(true);
+  expect(await canReadVersion(request, site, "old-v2", null)).toBe(false);
+  expect(await canReadVersion(new Request(request.url), site, "old-v2", null)).toBe(false);
+  expect(await rbacQuery(`SELECT s.share_id,s.version_id,m.body FROM comment_spaces s
+    JOIN comment_threads t ON t.space_id=s.id JOIN comment_messages m ON m.thread_id=t.id
+    WHERE s.site_id='upgrade-site'`)).toEqual([
+    { share_id: "pinned", version_id: "old-v1", body: "Review the first draft" },
+  ]);
+  expect(await rbacQuery(`SELECT f.name FROM folders f JOIN folder_assignments a ON a.folder_id=f.id
+    WHERE a.site_id='upgrade-site' AND a.user_id='upgrade-owner'`)).toEqual([{ name: "Reports" }]);
+}
 
 it.skipIf(!process.env.ARTIFACT_DATABASE_URL)("upgrades populated 0.2.0 through full Postgres startup, then preserves revocation on restart", async () => {
   const originalUrl = process.env.ARTIFACT_DATABASE_URL!;
@@ -18,6 +61,8 @@ it.skipIf(!process.env.ARTIFACT_DATABASE_URL)("upgrades populated 0.2.0 through 
     await admin.query(`CREATE SCHEMA ${schema}`);
     await old.query(readFileSync("test/fixtures/pre-rbac-0.2.0.sql", "utf8"));
     await old.query(readFileSync("test/fixtures/pre-rbac-grants.sql", "utf8"));
+    const token = randomUUID();
+    await seedHistory(old, token);
     expect((await old.query("SELECT id FROM rbac_migrations WHERE id='initial'")).rowCount).toBe(1);
     expect((await old.query("SELECT id FROM schema_migrations WHERE id LIKE '0007%'")).rowCount).toBe(0);
     const oldMarkers = (await old.query("SELECT * FROM schema_migrations ORDER BY id")).rows;
@@ -28,6 +73,7 @@ it.skipIf(!process.env.ARTIFACT_DATABASE_URL)("upgrades populated 0.2.0 through 
     const site = (await getSite("upgrade-site"))!;
     expect(site.tenantId).toBe("upgrade-workspace");
     expect(site.ownerId).toBe("upgrade-owner");
+    await checkHistory(token);
     expect((await getSite("upgrade-anon"))?.editToken).toBe("preserved-anonymous-token");
     expect(await rbacQuery("SELECT * FROM schema_migrations WHERE id<'0007' ORDER BY id")).toEqual(oldMarkers);
     expect(await rbacQuery("SELECT tenant_id,user_id FROM tenant_members ORDER BY user_id")).toEqual(membership);
@@ -48,6 +94,7 @@ it.skipIf(!process.env.ARTIFACT_DATABASE_URL)("upgrades populated 0.2.0 through 
     expect(markers).toHaveLength(20);
     for (let restart = 0; restart < 2; restart++) {
       await closeDbForTests();
+      await checkHistory(token);
       expect(await accountSiteRole(site, { userId: "upgrade-editor" })).toBeNull();
       expect(await accountSiteRole(site, { userId: "upgrade-manager" })).toBe("site-admin");
       expect(await rbacQuery("SELECT * FROM schema_migrations ORDER BY id")).toEqual(markers);
