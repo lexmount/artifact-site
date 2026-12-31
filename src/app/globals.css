@@ -289,13 +289,13 @@ h1, h2, h3, p, blockquote, figure { margin-top: 0; }
    change these two variables. Mechanism: each duration sits in its own rule, because a CSS
    transition takes the transition property of the state being entered: opening matches
    [data-bar="open"], closing falls back to the base rule. One shared variable would mean one speed. */
-.fs-stage-wrap { position: absolute; inset: 0; display: flex; justify-content: center;
+.fs-stage-wrap { position: absolute; inset: 0; display: flex; justify-content: center; background: var(--hover);
   transition: top var(--fs-slide-out) linear; }
 .fs-viewer[data-bar="open"] .fs-stage-wrap { top: var(--fs-bar-h); transition: top var(--fs-slide) linear; }
 .fs-stage { position: relative; width: 100%; height: 100%; background: var(--paper); transition: max-width .2s ease; }
 .fs-viewer[data-device="tablet"] .fs-stage { max-width: 834px; }
 .fs-viewer[data-device="mobile"] .fs-stage { max-width: 400px; }
-.fs-viewer:not([data-device="desktop"]) .fs-stage { border-left: 1px solid var(--line); border-right: 1px solid var(--line); box-shadow: var(--shadow); }
+.fs-viewer:not([data-device="desktop"]) .fs-stage { border-left: 1px solid var(--line); border-right: 1px solid var(--line); box-shadow: 0 4px 22px rgb(23 26 23 / .10); }
 .fs-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--artifact-canvas); } /* see .site-thumb iframe: the artifact canvas ignores the theme */
 /* The top overlay = hot zone + bar + handle. Collapsed, the layer is only --fs-hot tall; open, it grows
    to the bar's height: a pointer travelling up from the iframe must hit this layer first for the parent
@@ -1073,11 +1073,6 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
 .fs-bar .device-switch button:focus-visible { outline-offset: -2px; }
 .fs-bar .controls > .btn, .fs-bar .official-version-trigger { border-radius: 20px; }
 .fs-bar .header-title-edit { min-width: 0; }
-.fs-stage-wrap:has(.fs-stage) { background-color: var(--hover); }
-.fs-viewer:not([data-device="desktop"]) .fs-stage { box-shadow: 0 4px 22px rgb(23 26 23 / .10); }
-@media (prefers-reduced-motion: reduce) {
-  .fs-viewer .fs-stage { transition: none; }
-}
 .fs-bar .device-switch button[aria-pressed="true"] { background: var(--green); color: var(--ink); }
 .fs-bar .share-hint { display: inline-flex; align-items: center; gap: 4px; max-width: 280px; color: var(--muted); font: 500 12px/1.3 var(--font-ui); }
 .controls-sep { height: 20px; }
