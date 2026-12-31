@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --prefix cli
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run check:compat
       - run: npm run check:readme
       - run: npm test
       - name: Native archive acceptance

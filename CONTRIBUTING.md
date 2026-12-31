@@ -42,6 +42,19 @@ E2E_CHROME=/path/to/chrome bash scripts/test-image.sh artifact-site:ci
 - **No new metadata backend.** Postgres is the only production store; SQLite exists for the test
   suite only and is refused at runtime.
 
+## Browser support
+
+Target Chrome 133 and Safari 17.4 or later, including the corresponding embedded
+browser engines. Run `npm run check:compat` for client changes, inline preview
+scripts and vendored JavaScript. CI checks for newer built-ins and selected Web
+APIs using pinned MDN compatibility data. This pattern check complements browser
+tests. It cannot infer receiver types or detect every unsupported call.
+
+Use a polyfill or a capability check with a working fallback. Document guarded
+calls and false positives in `scripts/browser-compat/allow.json` with a narrow
+path and a reason. Remove obsolete entries when dependencies change. Review CSS
+warnings in the rendered UI to ensure the page works without those declarations.
+
 ## Sign your work
 
 Every commit needs a `Signed-off-by:` trailer with your name and email:
@@ -63,6 +76,22 @@ every commit at once.
 - Keep commit titles under 72 characters, in English. Put the story in the PR description.
 - CI must be green: typecheck, lint, unit tests, Postgres integration tests, CLI, Docker build, DCO.
 - Update `CHANGELOG.md` under *Unreleased* for anything an operator or user would notice.
+
+### Compatibility review
+
+For changes to existing installations, check the affected contracts before release.
+
+- Upgrade the populated PostgreSQL fixture with `make test-pg`. A pinned share must
+  still open its original version after a restart, with the same discussion and access.
+  Keep personal folders, revoked grants and existing object keys intact.
+- Exercise both explicit S3 credentials and the AWS default chain. Keep RDS IAM
+  connection renewal covered by the PostgreSQL integration job.
+- Check `test/cli-oss-compatibility.test.ts` and `test/mcp-tools-manifest.test.ts`
+  when changing HTTP handlers, CLI commands or tool discovery. Check bulk sharing
+  and the retired administrative listing when changing access controls.
+- Build and inspect the affected release artifacts from a clean checkout. Check
+  `npm pack --dry-run` in `cli/`, the generated skill, and the runtime image for
+  unexpected files, deployment settings, or links to a specific installation.
 
 ## Releasing
 
