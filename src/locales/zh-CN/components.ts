@@ -606,7 +606,7 @@ export const components: Messages = {
   "Nothing published yet": "还没有作品",
   "Explore — artifact-site": "发现作品 — artifact-site",
   "Public sites on this deployment, newest first.": "本部署上的公开作品，最新的在前。",
-  "Every public site on this deployment, most recently updated first.": "本部署上所有公开作品，按最近更新排序。",
+  "Browse public work by title or last update.": "按标题或更新时间浏览公开作品。",
   "Search site titles": "搜索作品标题",
   "Nothing public yet": "还没有公开作品",
   "Public sites appear here as soon as someone publishes one.": "有人发布公开作品后就会出现在这里。",

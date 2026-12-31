@@ -24,6 +24,34 @@ async function publishReadable(page: Page, title: string): Promise<Published> {
 }
 
 describe.skipIf(!base)("home shelves and shared history", () => {
+  it("switches Explore layouts without losing the current search", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setViewport({ width: 320, height: 720 });
+      await page.goto(`${base}/explore?q=missing-report&lang=en`, { waitUntil: "networkidle0" });
+      await page.click('.explore-tools button[aria-label="List view"]');
+      expect(await page.$eval('.explore-tools input', input => (input as HTMLInputElement).value)).toBe("missing-report");
+      expect(await page.$eval('.explore-tools select', el => el.getBoundingClientRect().right <= innerWidth)).toBe(true);
+      await page.click('.explore-tools .clear-query');
+      await page.waitForFunction(() => !new URL(location.href).searchParams.get("q"));
+      expect(await page.$eval('.explore-tools input', input => input === document.activeElement && !(input as HTMLInputElement).value)).toBe(true);
+      expect(await page.$eval('.explore-tools button[aria-label="List view"]', el => el.getAttribute("aria-pressed"))).toBe("true");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    } finally { await page.close(); }
+  }, 30_000);
+
+  it("navigates the browser library by keyboard", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${base}/me?lang=en`, { waitUntil: "networkidle0" });
+      await page.focus("#me-tab-browser");
+      for (const [key, id] of [["ArrowRight", "recent"], ["End", "uploads"], ["Home", "browser"]] as const) {
+        await page.keyboard.press(key);
+        await page.waitForSelector(`#me-tab-${id}[aria-selected=true]:focus`);
+      }
+    } finally { await page.close(); }
+  }, 30_000);
+
   let browser: Browser;
   let owner: Page;
   let reader: Page;

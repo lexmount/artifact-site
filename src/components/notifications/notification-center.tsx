@@ -116,6 +116,14 @@ export function NotificationList() {
     [page, setPage] = useState<NotificationPage | null>(null),
     [error, setError] = useState(false),
     [busy, setBusy] = useState(true);
+  const allFilter = useRef<HTMLButtonElement>(null);
+  function changeFilter(next: boolean) {
+    if (unread === next) return;
+    setUnread(next);
+    setPage(null);
+    setBusy(true);
+    setError(false);
+  }
   const epoch = useRef(0),
     through = useRef(0);
   const load = useCallback(
@@ -198,27 +206,14 @@ export function NotificationList() {
         <div role="group" aria-label={t("Filter notifications")}>
           <button
             aria-pressed={!unread}
-            onClick={() => {
-              if (unread) {
-                setUnread(false);
-                setPage(null);
-                setBusy(true);
-                setError(false);
-              }
-            }}
+            ref={allFilter}
+            onClick={() => changeFilter(false)}
           >
             {t("All")}
           </button>
           <button
             aria-pressed={unread}
-            onClick={() => {
-              if (!unread) {
-                setUnread(true);
-                setPage(null);
-                setBusy(true);
-                setError(false);
-              }
-            }}
+            onClick={() => changeFilter(true)}
           >
             {t("Unread")}
           </button>
@@ -240,7 +235,12 @@ export function NotificationList() {
           <div className="notification-empty">
             <span className="notification-empty-icon"><Check size={24} aria-hidden="true" /></span>
             <h3>{t(unread ? "No unread notifications" : "You're all caught up")}</h3>
-            <p>{t("Follow a discussion to receive new replies here.")}</p>
+            {unread ? (
+              <button className="quiet inbox-show-all" onClick={() => {
+                changeFilter(false);
+                allFilter.current?.focus();
+              }}>{t("View all notifications")} <ArrowRight size={15} aria-hidden="true" /></button>
+            ) : <p>{t("Follow a discussion to receive new replies here.")}</p>}
           </div>
         )}
         {page?.items.map((item) => (
