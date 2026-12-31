@@ -44,6 +44,14 @@ export default function Uploader({ compact = false, inline = false, footerAction
   const [pasteTitle, setPasteTitle] = useState("");
   const [dropTitle, setDropTitle] = useState("");
 
+  const inlineActions = useRef<HTMLSpanElement>(null);
+  const pasteInput = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!inline || !paste) return;
+    pasteInput.current?.focus({ preventScroll: true });
+    pasteInput.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [inline, paste]);
+
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const zipInput = useRef<HTMLInputElement>(null);
@@ -309,10 +317,18 @@ export default function Uploader({ compact = false, inline = false, footerAction
       </div>
       <div className="field">
         <label htmlFor="paste-html">HTML</label>
-        <textarea id="paste-html" value={pasteHtml} placeholder="<!doctype html> …" onChange={(e) => setPasteHtml(e.target.value)} spellCheck={false} />
+        <textarea ref={pasteInput} id="paste-html" value={pasteHtml} placeholder="<!doctype html> …" onChange={(e) => setPasteHtml(e.target.value)} spellCheck={false} />
       </div>
       <div className="row">
-        <button type="button" className="btn ghost" onClick={() => { setPaste(false); setError(null); setQuota(null); }} disabled={busy}>{t(inline ? "Cancel" : "Back to drop zone")}</button>
+        <button type="button" className="btn ghost" onClick={() => {
+          setPaste(false);
+          setError(null);
+          setQuota(null);
+          const trigger = inlineActions.current?.querySelector<HTMLButtonElement>(".home-upload-more");
+          // Finish scrolling before a second click can open a menu at the old position.
+          trigger?.focus({ preventScroll: true });
+          trigger?.scrollIntoView({ block: "center", behavior: "instant" });
+        }} disabled={busy}>{t(inline ? "Cancel" : "Back to drop zone")}</button>
         <button data-analytics-button="upload" type="button" className="btn solid" onClick={submitPaste} disabled={busy}>
           {busy ? <><Loader2 size={15} className="spin" /> {t("Publishing")}</> : t("Publish and get a link")}
         </button>
@@ -352,9 +368,9 @@ export default function Uploader({ compact = false, inline = false, footerAction
 
   if (inline) {
     return <div className="hero-upload inline-upload">
-      <span className="inline-upload-actions">
+      <span ref={inlineActions} className="inline-upload-actions">
         <button data-analytics-button="upload" type="button" className="home-upload-trigger" onClick={() => fileInput.current?.click()} disabled={busy}>
-          {t("Or")} <span className="home-upload-label">{t("upload an artifact")}</span>
+          <UploadCloud size={18} aria-hidden="true" /><span className="home-upload-label">{t("Upload a file")}</span>
         </button>
         <MoreMenu label={t("More upload options")} iconOnly buttonClassName="home-upload-more" buttonContent={<ChevronDown size={14} aria-hidden="true" />} disabled={busy}>
           {uploadOptions}

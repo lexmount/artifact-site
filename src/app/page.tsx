@@ -8,7 +8,8 @@ import { headers } from "next/headers";
 import type { Metadata } from "next";
 import AppShell from "@/components/app-shell";
 import HomePublishActions from "@/components/home-publish-actions";
-import HeroMotion from "@/components/hero-motion";
+import HomeExample from "@/components/home-example";
+import "@/components/home-landing.css";
 import HomeRecent from "@/components/home-recent";
 import { listSites, listViewerFromRequest } from "@/lib/sites";
 import { resolvePublicBase } from "@/lib/publish-skill";
@@ -46,16 +47,33 @@ export default async function Home() {
 
   return (
     <AppShell>
-      <section className="hero">
+      <section className="hero landing">
         <div className="hero-copy">
-          <h1>{t("Manage your agent’s work,")}<br /><span className="hl">{t("build a bridge to collaboration.")}</span></h1>
-          <p className="deck">{t("Share pages, reports and documents with one link.")}<br />{t("Discuss together, then let an agent keep improving it.")}</p>
+          <h1>{t("You, your agent & your team.")}<br /><span className="hl">{t("One link to work together.")}</span></h1>
+          <p className="deck">{t("Publish a page, report or document.")}<br />{t("Review it in context and keep the same link as it changes.")}</p>
           <HomePublishActions base={base} />
         </div>
-        <HeroMotion />
+        <HomeExample />
       </section>
 
       <HomeRecent allSites={sites} ownedSites={ownedSites} />
+      <section className="home-faq">
+        <h2>{t("Common questions")}</h2>
+        <div>
+          <details>
+            <summary>{t("How do I publish a website?")}</summary>
+            <p>{t("Build your site locally, then upload the output folder or archive. Put index.html at its root to open the homepage first.")}</p>
+          </details>
+          <details>
+            <summary>{t("Who can read my work?")}</summary>
+            <p>{t("Check sharing settings before sending the link. A private work needs an explicit grant. Reading a work does not grant editing access.")}</p>
+          </details>
+          <details>
+            <summary>{t("Can I keep a review on one version?")}</summary>
+            <p>{t("Create a fixed version link for that review. Its discussion stays separate when you update the main link.")}</p>
+          </details>
+        </div>
+      </section>
     </AppShell>
   );
 }

@@ -514,8 +514,8 @@ describe("full-screen preview: the action bar pushes the artifact aside instead 
 });
 
 describe("home page hero", () => {
-  // The hero's copy half; the other half is the motion.
-  const hero = home.slice(home.indexOf('<div className="hero-copy">'), home.indexOf('<HeroMotion'));
+  // Keep the example separate from the introduction.
+  const hero = home.slice(home.indexOf('<div className="hero-copy">'), home.indexOf('<HomeExample'));
 
   it("uses one headline and one short description", () => {
     expect(hero.match(/<h1>/g)).toHaveLength(1);
