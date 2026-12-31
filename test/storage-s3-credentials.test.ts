@@ -83,6 +83,8 @@ describe("S3Storage credentials", () => {
     process.env.ARTIFACT_S3_ACCESS_KEY_ID = "AKIDSTATICKEY";
     process.env.ARTIFACT_S3_SECRET_ACCESS_KEY = "static-secret";
     await putOneObject();
+    const put = s3.seen.find(request => request.method === "PUT")!;
+    expect(new URL(put.url, s3.url).pathname).toBe("/artifact-bucket/sites/site_creds/ver_creds/index.html");
     expect(authorization(s3)).toMatch(/Credential=AKIDSTATICKEY\/\d{8}\/us-east-1\/s3\/aws4_request/);
   });
 
