@@ -35,6 +35,32 @@ beforeAll(async () => {
   await page.waitForSelector("#current");
 }, 30000);
 afterAll(async () => { await browser?.close(); if (server) await new Promise<void>(resolve => server.close(() => resolve())); });
+it.skipIf(!enabled)("resumes comment placement when a background preview becomes responsive", async () => {
+  const background = await browser.newPage();
+  try {
+    // Model a suspended sandbox that cannot answer marker probes until its tab is visible.
+    await background.evaluateOnNewDocument(() => {
+      if (window === window.top) return;
+      window.addEventListener("message", event => {
+        if (document.hidden && event.data?.protocol === "artifact-comments") event.stopImmediatePropagation();
+      }, true);
+    });
+    await page.bringToFront();
+    await background.goto(page.url());
+    await background.waitForFunction(() => document.hidden && !!document.querySelector("#state"), { polling: 100 });
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    await background.bringToFront();
+    await background.waitForFunction(() => JSON.parse(document.querySelector("#state")!.textContent!).ready, { timeout: 4000 });
+    await background.click("#select");
+    await background.frames().find(frame => frame.url().includes("/frame?"))!.click("#target");
+    await background.waitForFunction(() => JSON.parse(document.querySelector("#state")!.textContent!).anchor);
+    await background.click("#locate");
+    await background.waitForFunction(() => JSON.parse(document.querySelector("#state")!.textContent!).location === "exact");
+  } finally {
+    await background.close();
+    await page.bringToFront();
+  }
+}, 20000);
 it.skipIf(!enabled)("acknowledges package paths, creates anchors and relocates across current and historical policies", async () => {
   for (const [version, file] of [["current", ".git/report.html"], ["historical", "node_modules/docs/index.html"], ["legacy", "index.html"], ["current", ".git/report.html"]]) {
     await page.click(`#${version === "historical" ? "history" : version}`);

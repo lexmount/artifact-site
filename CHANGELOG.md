@@ -5,6 +5,9 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Resume comment positioning when a background tab becomes visible, even if
+  the preview was suspended while the page loaded.
+
 - Support AWS identities instead of stored secrets. `ARTIFACT_S3_ACCESS_KEY_ID` and
   `ARTIFACT_S3_SECRET_ACCESS_KEY` are now optional: leave both empty and the S3 client uses the AWS
   default credential chain, so EKS Pod Identity, IRSA, ECS task roles and instance profiles work. A
