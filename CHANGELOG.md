@@ -16,6 +16,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.
+- Fix PDF previews in embedded browsers missing newer JavaScript built-ins.
+  Existing document URLs continue to use the same viewer and worker paths.
 - Open a folder or archive's root `index.html` automatically, including existing uploads,
   shared links and presentation mode. Recognize `index.htm` and case variants; keep a
   persistent “View files” escape and preserve the selected file or directory through

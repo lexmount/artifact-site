@@ -12,6 +12,7 @@
     "build": "next build --webpack",
     "start": "next start --port 4300",
     "lint": "eslint .",
+    "check:compat": "node scripts/sync-pdfjs.mjs && node scripts/browser-compat/check.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -45,11 +46,13 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@mdn/browser-compat-data": "8.1.12",
     "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "26.1.1",
     "@types/pg": "^8.23.1",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "fake-indexeddb": "^6.2.5",
