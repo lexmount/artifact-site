@@ -28,13 +28,7 @@ export const pages: Messages = {
   "Create a fixed version link for that review. Its discussion stays separate when you update the main link.": "为这次评审创建固定版本链接。主链接更新后，该链接仍保留独立的讨论。",
   "Upload a file": "上传文件",
   // Agent-first homepage and shared entry prompt.
-  "Manage your agent’s work,": "管理 Agent 的作品，",
-  "build a bridge to collaboration.": "让它成为协作的桥梁。",
-  "Share pages, reports and documents with one link.": "网页、报告和文档，一个链接就能分享。",
-  "Discuss together, then let an agent keep improving it.": "和小伙伴一起讨论，让 Agent 接着完善。",
   "Copy prompt for agent": "复制提示词给 Agent",
-  "Or": "或",
-  "upload an artifact": "上传作品",
   "Copy, then paste into the agent you already use.": "复制后，粘贴给你正在使用的 Agent",
   "Could not copy automatically. Select the prompt below and copy it manually.": "未能自动复制，请选中下方提示词并手动复制。",
   "Ask your agent to host something, or upload an artifact above.": "让 Agent 帮你托管产物，或从上方上传作品。",
