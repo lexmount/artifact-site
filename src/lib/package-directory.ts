@@ -84,7 +84,21 @@ export function buildPackageDirectory(files: PackageFile[], directories: string[
   const hasFolders = directories.length > 0 || files.some(file => file.path.includes("/"));
   const homepageLink = homepage ? `<a class="homepage-link" href="${escape(homepage.split("/").map(encodeURIComponent).join("/"))}">${escape(t("View home page"))}</a>` : "";
   const actions = `<div class="actions">${homepageLink}${hasFolders ? `<button type="button" data-expand="true" aria-controls="file-tree">${escape(t("Expand all"))}</button><button type="button" data-expand="false" aria-controls="file-tree">${escape(t("Collapse all"))}</button>` : ""}</div>`;
-  const controls = `<script>document.querySelectorAll('[data-expand]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('#file-tree details').forEach(function(folder){folder.open=button.dataset.expand==='true';});});});</script>`;
+  const controls = `<script>
+document.querySelectorAll('[data-expand]').forEach(function(button){
+  button.addEventListener('click',function(){
+    document.querySelectorAll('#file-tree details').forEach(function(folder){folder.open=button.dataset.expand==='true';});
+  });
+});
+window.addEventListener('resize', function(){
+  var row = document.activeElement;
+  if (!document.hasFocus() || !row || !row.matches('#file-tree a.file-row, #file-tree summary')) return;
+  var bounds = row.getBoundingClientRect();
+  if (bounds.top < 0 || bounds.bottom > innerHeight || bounds.left < 0 || bounds.right > innerWidth) {
+    row.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
+});
+</script>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>${packageDirectoryStyle}</style></head><body><main><header class="toolbar"><div><h1>${escape(title)}</h1><p>${escape(t("File directory"))} · ${files.length}</p></div>${actions}</header><div class="tree" id="file-tree"><ul>${render(root)}</ul></div></main>${controls}</body></html>`;
 }
 export async function writePackageDirectory(siteId: string, versionId: string, meta: PackageMeta, title: string, t: Translator = translatorFor("en")) {

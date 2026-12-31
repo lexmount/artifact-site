@@ -42,7 +42,7 @@ describe.skipIf(!process.env.E2E_CHROME)("version upload browser acceptance", ()
           if (loseResponse && req.method === "POST" && result.ok) { loseResponse = false; res.writeHead(502, { "content-type": "application/json" }); res.end('{"error":"Response interrupted"}'); return; }
           res.writeHead(result.status, Object.fromEntries(result.headers)); res.end(Buffer.from(await result.arrayBuffer())); return;
         }
-        res.setHeader("content-type", "text/html"); res.end('<link rel="stylesheet" href="/style.css"><div id="root"></div><script src="/bundle.js"></script>');
+        res.setHeader("content-type", "text/html; charset=utf-8"); res.end('<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"><div id="root"></div><script src="/bundle.js"></script>');
       } catch (e) { console.error(e); res.statusCode = 500; res.end(); }
     });
     await new Promise<void>(resolve => server.listen(0,"127.0.0.1",resolve)); base = `http://127.0.0.1:${(server.address() as {port:number}).port}`;
@@ -92,6 +92,52 @@ describe.skipIf(!process.env.E2E_CHROME)("version upload browser acceptance", ()
     expect((await listVersions(slug))!.length).toBe(before + 1);
     expect(postKeys[1]).not.toBe(postKeys[0]);
   });
+  async function expectTouchScroll() {
+    const offset = () => page.$eval("dialog", el => el.scrollTop);
+    const before = await offset();
+    await page.touchscreen.touchStart(140, 270);
+    for (let y = 250; y >= 70; y -= 20) {
+      await page.touchscreen.touchMove(140, y);
+      await new Promise(resolve => setTimeout(resolve, 16));
+    }
+    await page.touchscreen.touchEnd();
+    await page.waitForFunction(start => document.querySelector("dialog")!.scrollTop > start + 60, { timeout: 3000 }, before);
+  }
+
+  it.each([320, 390].flatMap(width => ["en", "zh-CN"].map(lang => ({ width, lang }))))(
+    "keeps upload controls inside the dialog at $width px in $lang", async ({ width, lang }) => {
+      const previous = page.viewport()!;
+      try {
+        await page.setViewport({ width, height: 360, isMobile: true, hasTouch: true });
+        await page.goto(`${base}/?slug=${slug}&token=${token}&lang=${lang}`);
+        await page.waitForSelector("#upload");
+        await page.click("#upload");
+        await page.waitForSelector("dialog[open] .version-file-picker button");
+        expect(await page.$eval(".version-file-picker button", el => el.textContent)).toContain(lang === "en" ? "Choose file" : "选择文件");
+        const checkLayout = async () => {
+          const result = await page.$eval("dialog", dialog => {
+            const bounds = dialog.getBoundingClientRect();
+            const controls = Array.from(dialog.querySelectorAll(".version-file-picker button, footer button"));
+            return {
+              viewport: innerWidth, overflow: dialog.scrollWidth - dialog.clientWidth,
+              clipped: controls.filter(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.left < bounds.left || rect.right > bounds.right || el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
+              }).map(el => el.textContent),
+            };
+          });
+          expect(result).toEqual({ viewport: width, overflow: 0, clipped: [] });
+        };
+        await checkLayout();
+        const name = "report-".repeat(12) + "final.html";
+        writeFileSync(path.join(dir, name), "<p>Example</p>");
+        await (await page.$('input[type="file"]'))!.uploadFile(path.join(dir, name));
+        await page.waitForSelector(".version-file-picker small");
+        await checkLayout();
+        await expectTouchScroll();
+      } finally { await page.setViewport(previous); }
+    });
+
   it("requires explicit conflict acknowledgement and fits a mobile viewport", async () => {
     await page.setViewport({width:390,height:844}); conflict = true; await pick(); await publish();
     await page.waitForSelector('dialog [role="alert"]');

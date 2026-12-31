@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --prefix cli
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run check:compat
       - run: npm run check:readme
       - run: npm test
       - name: Native archive acceptance
@@ -108,7 +109,7 @@ jobs:
         with:
           install-dependencies: true
       - name: Test native navigation, upload guards and downloads
-        run: npx vitest run test/mcp-app-preview.browser.test.ts test/preview-navigation.browser.test.ts test/platform-navigation.browser.test.ts test/upload-leave-browser.test.ts test/download-browser.test.ts
+        run: npx vitest run test/mcp-app-preview.browser.test.ts test/preview-navigation.browser.test.ts test/package-directory.browser.test.ts test/platform-navigation.browser.test.ts test/upload-leave-browser.test.ts test/download-browser.test.ts
         env:
           E2E_CHROME: ${{ steps.chrome.outputs.chrome-path }}
       - name: Test static thumbnail sandbox

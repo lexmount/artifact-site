@@ -19,6 +19,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.
+- Fix PDF previews in embedded browsers missing newer JavaScript built-ins.
+  Existing document URLs continue to use the same viewer and worker paths.
 - Open a folder or archive's root `index.html` automatically, including existing uploads,
   shared links and presentation mode. Recognize `index.htm` and case variants; keep a
   persistent “View files” escape and preserve the selected file or directory through
@@ -27,6 +29,7 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Regenerate package directory pages from the version manifest using the current site title
   and viewer language, including old uploads. The stored platform directory HTML is no
   longer displayed; uploaded files and their original downloads remain unchanged.
+- Keep the focused file or folder visible when the directory preview shrinks.
 
 - Prepare CLI 0.6.2 against the public server API: remove unsupported data, record-collection
   and offline-snapshot commands and publication flags; reject ignored download-file and
@@ -34,6 +37,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Rebuild the bundled skill from the open-source runtime and API contract, removing unsupported
   data persistence and comment inheritance instructions. Clean compiled output before packaging
   so removed commands cannot survive in the npm distribution.
+
+- Wrap long file picker labels so the version upload dialog fits narrow screens.
 
 - Stop a lost idle Postgres connection from crashing the server. When Postgres ended an idle
   connection (a failover, a restart or an idle timeout), the connection pool's unhandled `error`

@@ -1610,6 +1610,7 @@ fieldset.share-link-controls { border: 0; padding: 0; margin: 12px 0 0; min-widt
 .version-file-picker p { margin: 0; }
 .version-file-picker small { overflow-wrap: anywhere; }
 .version-file-picker > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.version-file-picker .btn { max-width: 100%; white-space: normal; line-height: 1.4; }
 .version-replace-note { background: var(--hover); border-radius: 7px; padding: 12px; font-size: 13px; }
 .update-intent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; background: var(--green); border-radius: 7px; margin: 16px 0; font-size: 13px; }
 .update-intent > span { flex: 1 1 220px; }

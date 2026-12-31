@@ -1,0 +1,68 @@
+[
+  {
+    "path": "public/vendor/pdfjs/pdf.min.mjs",
+    "features": [
+      "javascript.builtins.Iterator.drop",
+      "javascript.builtins.Iterator.join",
+      "javascript.builtins.Iterator.take",
+      "javascript.builtins.Map.getOrInsertComputed",
+      "javascript.builtins.WeakMap.getOrInsertComputed",
+      "javascript.builtins.Math.sumPrecise",
+      "javascript.builtins.Promise.try",
+      "javascript.builtins.Uint8Array.fromBase64",
+      "javascript.builtins.Uint8Array.setFromBase64",
+      "javascript.builtins.Uint8Array.setFromHex",
+      "javascript.builtins.Uint8Array.toBase64",
+      "javascript.builtins.Uint8Array.toHex",
+      "api.URL.parse_static"
+    ],
+    "reason": "polyfilled",
+    "note": "The legacy pdfjs-dist build bundles core-js. test/sync-pdfjs.test.ts removes each of these and asserts the file restores it."
+  },
+  {
+    "path": "public/vendor/pdfjs/pdf.worker.min.mjs",
+    "features": [
+      "javascript.builtins.Iterator.join",
+      "javascript.builtins.Map.getOrInsert",
+      "javascript.builtins.Map.getOrInsertComputed",
+      "javascript.builtins.WeakMap.getOrInsert",
+      "javascript.builtins.WeakMap.getOrInsertComputed",
+      "javascript.builtins.Math.sumPrecise",
+      "javascript.builtins.Promise.try",
+      "javascript.builtins.Uint8Array.fromBase64",
+      "javascript.builtins.Uint8Array.setFromBase64",
+      "javascript.builtins.Uint8Array.setFromHex",
+      "javascript.builtins.Uint8Array.toBase64",
+      "javascript.builtins.Uint8Array.toHex",
+      "api.URL.parse_static"
+    ],
+    "reason": "polyfilled",
+    "note": "The legacy pdfjs-dist build bundles core-js. test/sync-pdfjs.test.ts removes each of these and asserts the file restores it."
+  },
+  {
+    "path": "public/vendor/pdfjs/*",
+    "features": [
+      "javascript.builtins.Float16Array",
+      "javascript.builtins.JSON.rawJSON",
+      "javascript.builtins.JSON.isRawJSON"
+    ],
+    "reason": "guarded",
+    "note": "Float16Array sits behind FeatureTest.isFloat16ArraySupported with a Float32Array fallback; the JSON calls are core-js probing for native support inside its own try/catch."
+  },
+  {
+    "path": "client:node_modules/next/dist/client/*",
+    "features": [
+      "api.Window.requestIdleCallback"
+    ],
+    "reason": "guarded",
+    "note": "Next ships its own setTimeout fallback in request-idle-callback.js."
+  },
+  {
+    "path": "src/lib/editor-bootstrap.ts",
+    "features": [
+      "api.Document.caretPositionFromPoint"
+    ],
+    "reason": "guarded",
+    "note": "The inline editor script tests for it before use, with caretRangeFromPoint as the fallback."
+  }
+]
