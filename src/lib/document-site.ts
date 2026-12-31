@@ -356,8 +356,7 @@ const boot = async () => {
   beacon("loaded", doc.numPages);
   const firstBase = (await doc.getPage(1)).getViewport({ scale: 1 });
 
-  function pageScale(base) {
-    const width = document.documentElement.clientWidth;
+  function pageScale(base, width = document.documentElement.clientWidth) {
     if (width < 40) return 0; // collapsed/unlaid-out container: wait for a real resize
     const fit = Math.min(Math.max(width - 24, 40) / base.width, 1.5);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -366,14 +365,16 @@ const boot = async () => {
     return Math.min(Math.max(0.1, fit) * zoom, maxScale);
   }
 
-  /** CSS-size every canvas from page 1's aspect so the scrollbar is honest before anything paints.
-   *  Painted pages get their exact size in ensurePage; released ones keep it (stable layout). */
+  // Reflow all page boxes together before the asynchronous paints start.
+  // Keep known page dimensions even when a backing store has been released.
+  const pageSizes = new Map();
   function sizePlaceholders() {
-    const scale = pageScale(firstBase) || 1;
+    const width = document.documentElement.clientWidth;
     for (const canvas of canvases) {
-      if (renderedSig.has(canvas)) continue;
-      canvas.style.width = Math.floor(firstBase.width * scale) + "px";
-      canvas.style.height = Math.floor(firstBase.height * scale) + "px";
+      const base = pageSizes.get(canvas) || firstBase;
+      const scale = pageScale(base, width) || 1;
+      canvas.style.width = Math.floor(base.width * scale) + "px";
+      canvas.style.height = Math.floor(base.height * scale) + "px";
     }
   }
 
@@ -383,6 +384,7 @@ const boot = async () => {
     const page = await doc.getPage(Number(canvas.dataset.page));
     beacon("page-got", Number(canvas.dataset.page));
     const base = page.getViewport({ scale: 1 });
+    pageSizes.set(canvas, { width: base.width, height: base.height });
     const scale = pageScale(base);
     if (!scale) return; // zero-width container; resize listener will call back
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -457,10 +459,61 @@ const boot = async () => {
     if (syncAgain) { syncAgain = false; syncViewport(); }
   }
 
-  window.addEventListener("scroll", () => { syncViewport(); }, { passive: true });
-  window.addEventListener("resize", () => { sizePlaceholders(); syncViewport(); });
+  const bar = document.querySelector(".bar");
+  // Use the previously laid out viewport: the browser may already have clamped
+  // scrollY to fit the new height when the resize event arrives.
+  function readingPosition(height, offset) {
+    const top = bar.getBoundingClientRect().bottom;
+    const shift = window.scrollY - offset;
+    let best = null;
+    let most = 0;
+    for (const canvas of canvases) {
+      const rect = canvas.getBoundingClientRect();
+      const start = rect.top + shift;
+      if (start >= height) break;
+      const from = Math.max(start, top);
+      const to = Math.min(rect.bottom + shift, height);
+      if (to - from <= most) continue;
+      most = to - from;
+      const middle = (from + to) / 2;
+      best = { canvas, fraction: (middle - start) / rect.height, y: middle };
+    }
+    return best;
+  }
+
+  let layoutWidth = window.innerWidth;
+  let layoutHeight = window.innerHeight;
+  let layoutScroll = window.scrollY;
+  let resizeAnchor = null;
+  window.addEventListener("scroll", () => {
+    if (window.innerHeight === layoutHeight && window.innerWidth === layoutWidth && window.scrollY !== layoutScroll) {
+      layoutScroll = window.scrollY;
+      resizeAnchor = null;
+    }
+    syncViewport();
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    if (width < 40 || !height) return;
+    const rotated = height !== layoutHeight && (width > height) !== (layoutWidth > layoutHeight);
+    // Reuse one point through a continuous drag so rounding never accumulates.
+    if (!resizeAnchor || rotated) resizeAnchor = readingPosition(layoutHeight, layoutScroll);
+    layoutWidth = width;
+    layoutHeight = height;
+    sizePlaceholders();
+    if (resizeAnchor && layoutScroll > 0) {
+      const rect = resizeAnchor.canvas.getBoundingClientRect();
+      if (rotated) resizeAnchor.y = (bar.getBoundingClientRect().bottom + height) / 2;
+      window.scrollBy(0, rect.top + rect.height * resizeAnchor.fraction - resizeAnchor.y);
+    }
+    layoutScroll = window.scrollY;
+    syncViewport();
+  });
   document.addEventListener("visibilitychange", () => { syncViewport(); });
   function rezoom(delta) {
+    resizeAnchor = null;
     zoom = Math.min(3, Math.max(0.5, zoom + delta));
     sizePlaceholders();
     syncViewport();
@@ -525,15 +578,11 @@ const boot = async () => {
     renderSlide().catch((e) => console.error("[document-viewer] slide:", e));
   }
   function enterShow() {
+    const position = readingPosition(window.innerHeight, window.scrollY);
     showing = true;
     showEl.hidden = false;
     document.body.style.overflow = "hidden";
-    // Start from the page the reader is looking at, not always page 1.
-    let current = 1;
-    for (const canvas of canvases) {
-      if (canvas.getBoundingClientRect().bottom > window.innerHeight * 0.3) { current = Number(canvas.dataset.page); break; }
-    }
-    gotoSlide(current);
+    gotoSlide(position ? Number(position.canvas.dataset.page) : 1);
     document.documentElement.requestFullscreen?.().catch(() => {});
     beacon("slideshow", "enter");
   }

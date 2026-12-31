@@ -5,6 +5,9 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Keep the current PDF page in view when rotating a phone. Play opens on
+  the page with the most visible content below the toolbar.
+
 - Resume comment positioning when a background tab becomes visible, even if
   the preview was suspended while the page loaded.
 
