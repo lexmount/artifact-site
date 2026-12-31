@@ -26,180 +26,121 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-<p align="center"><sub>本文档与 <a href="../README.md">英文版</a> 同步维护；如有出入，以英文版为准。</sub></p>
+**网页和文档发一次，之后改多少版，都可以用同一个链接。**
 
-现在有太多 AI Agent 可以选择，产物却散落在电脑、聊天记录和各个平台的云端，难以统一管理、分享和回顾。
+artifact-site 是一个可以自己部署的作品空间。把你或 AI Agent 做好的数据看板、静态网站或 PDF 拖进来，评审人就能在图表旁留下批注。你可以让 Agent 对照原版和讨论修改报告，团队再打开原链接就能看到新版。
 
-**artifact-site 是个人/团队自托管的作品空间，类似 Claude Artifacts 或 OpenAI Sites。** 你的各种 Agent 负责创作，artifact-site 负责集中管理：把网页和文档变成链接，方便分享、评论反馈、控制访问和保留版本；你原有的Agent 也能通过 CLI 或 MCP 继续编辑、发布、检索和更新作品。
+[试用云端版](https://yours.lexmount.com/artifact-site) · [本地运行](#本地运行) · [接入 Agent](#接入-agent) · [团队部署](#团队部署) · [路线图](#近期更新与后续计划)
 
-你可以自行部署 artifact-site，也可以直接使用由 Lexmount 托管的云端版。
+云端版的匿名上传会在几天后过期。需要保留作品时，请先登录再上传。
 
-> **[使用云端版](https://yours.lexmount.com/artifact-site)** — 由 Lexmount 托管，无需自行部署。拖入文件即可发布并获取分享链接。你可以免登录上传，也可以**使用 Google 或 GitHub 登录**，长期保留作品、用文件夹整理，并控制谁能打开每个链接。
->
-> 匿名发布的内容会在几天后过期。
+<p align="center"><img src="assets/demo.zh-CN.gif" alt="上传数据看板，打开预览，从分享设置中复制链接" width="820"></p>
 
-<p align="center"><img src="assets/demo.zh-CN.gif" alt="把一个 HTML 仪表盘拖进 artifact-site：几秒后变成链接，在沙箱里渲染，分享面板一键复制链接" width="820"></p>
-<p align="center"><sub><b>拖进来，拿链接，分享出去。</b>在线查看刚发布的作品，通过分享设置决定谁能打开。</sub></p>
+## 本地运行
 
-## 为什么使用 artifact-site
-
-- **把作品集中起来。** 用文件夹整理网页和文档，通过全文搜索找回内容，中文也能搜。团队成员和 agent 都能找到自己有权访问的作品。
-- **拖进来，就能分享。** 上传 HTML、构建目录、ZIP 或文档，获得一个链接；大站点支持分块上传。可以分享给任何人、登录用户、指定的人，或持有访问码的人。
-- **发布之后还能继续改。** 在浏览器里编辑 HTML 页面的文字或源码，也可以让 agent 更新整个站点。每次修改保留版本，支持回滚和另存为新作品。
-- **让 agent 接着用。** 通过发布指南、CLI 或 MCP 发布和更新，也能按内容搜索、读取可提取的正文。例如，找到上次发布的报告，在同一个地址更新，团队就能查看新版本。
-
-## 与托管产品的比较
-
-| 团队关注点 | Claude Artifacts / Claude Code Artifacts | ChatGPT Sites（OpenAI） | artifact-site |
-| --- | --- | --- | --- |
-| 托管位置 | Anthropic 托管 | OpenAI 托管 | **自己的服务器**，文件存于本地或 S3 兼容存储 |
-| 发布方式 | 通过 Claude / Claude Code | 通过 ChatGPT Sites | **任意工具**，通过文件上传、CLI 或远程 MCP 接入 |
-| 主要内容 | 交互式作品 | 托管网站和应用 | 静态 HTML、构建目录、ZIP、PDF 和 Office 文档¹ |
-| 身份体系 | Claude 账号 | ChatGPT 账号 | **自己的 OIDC 身份源**，如 Google、Keycloak 或 Okta |
-
-¹ Office 在线预览需要 Gotenberg。artifact-site 托管已经生成的文件，不运行应用后端或构建任务。
-
-Claude Artifacts 和 ChatGPT Sites 将创作与托管分享结合起来。artifact-site 为这些流程提供补充：把不同工具生成的网页和文档集中在自己的基础设施上，供团队共享。
-
-产品能力和分享方式因套餐而异，也会持续变化；请参阅官方 [Claude Artifacts](https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them) 和 [ChatGPT Sites](https://learn.chatgpt.com/docs/sites) 指南。
-
-## 目录
-
-- [支持的内容](#支持的内容)
-- [快速开始（本地部署）](#快速开始本地部署)
-- [接入 coding agent](#接入-coding-agent)
-- [团队部署](#团队部署)
-- [工作原理](#工作原理)
-- [文档](#文档)
-- [参与贡献](#参与贡献)
-- [协议](#协议)
-
-## 支持的内容
-
-| 内容 | 你可以做什么 |
-| --- | --- |
-| HTML、静态网站目录、ZIP | 上传并预览单页或多页网站；支持 `dist/` 等构建输出目录。HTML 页面支持可视化文字编辑和源码编辑。 |
-| PDF | 在线阅读、搜索和提取正文。 |
-| Office 文档（如 PPTX、DOCX） | 保存和下载原文件；启用 Gotenberg 转换服务后可在线预览。 |
-
-网页项目需要先构建为静态文件，平台不运行应用的后端服务或构建任务。PDF 和 Office 文档不支持网页式可视化编辑，扫描件不自动进行 OCR。
-
-托管页面在沙箱中运行，不能使用平台的登录状态；连接外部 API 需要配置允许的来源。详见[运行限制](../src/content/publish-skill.md)和[安全设计](../SECURITY.md)。
-
-## 快速开始（本地部署）
-
-也可以直接使用[云端版](https://yours.lexmount.com/artifact-site)，无需安装。本地部署执行下面三条命令，需要 Git、Make、Bash、Docker 24+ 和 Compose 插件 2.24+。macOS 可使用 Docker Desktop；Windows 请在 WSL2 中执行，并启用 Docker Desktop 的 WSL 集成。无需安装 Node，也无需配置域名或登录服务。
+准备好 Git、Make、Bash、Docker 24+ 和 Docker Compose 2.24+。Windows 用户可在已启用 Docker Desktop 集成的 WSL2 中执行。下面的命令从全新仓库构建镜像，自动准备 Node 环境并启动本地 PostgreSQL。
 
 ```bash
-git clone https://github.com/lexmount/artifact-site.git && cd artifact-site
+git clone https://github.com/lexmount/artifact-site.git
+cd artifact-site
 cp .env.example .env
 make build up
 ```
 
-启动后打开 **http://127.0.0.1:4300**，拖入 HTML、静态网站目录或 PDF，即可查看作品。新作品默认私有；在分享设置中创建允许访问的链接，再复制给别人。
-
-首次运行需要下载依赖和构建镜像，应用与 Postgres 会一起启动。以上命令用于新克隆的目录；服务默认仅本机可访问，停止用 `make down`，数据会保留。要让团队访问，请按[团队部署](#团队部署)配置。
-
-<details>
-<summary>手边没有文件？生成一个示例页面</summary>
+打开 **[http://127.0.0.1:4300](http://127.0.0.1:4300)**，拖入一个文件。手头没有样例的话，运行下面的命令，再上传生成的 `report.html`。
 
 ```bash
-printf '<!doctype html><meta charset="utf-8"><title>Hello</title><h1>Hello, artifact-site!</h1>' > hello.html
+echo '<!doctype html><meta charset="utf-8"><title>季度报告</title><h1>新增注册 42 人</h1>' > report.html
 ```
 
-将 `hello.html` 拖入首页（或点**上传作品**），应看到“Hello, artifact-site!”。在分享设置中复制链接；本地部署的链接只能在同一台机器上打开。
+把 `42` 改成 `43`，在**同一份作品里上传新版本**。重新打开原链接查看变化，再到版本历史里找到初稿。
+
+示例配置只监听本机。能访问服务的人都可以上传，新作品默认私有。邀请他人前请先设置访问权限。运行 `make down` 可以停止服务并保留数据。 [浏览器要求](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+## 可以发布什么
+
+| 上传内容 | 打开后会看到什么 |
+| --- | --- |
+| 单个 HTML 文件 | 在沙箱内预览网页。可以直接改文字或编辑源码，保存为新版本。 |
+| `dist/` 等文件夹，或 ZIP、RAR、7z、TAR、TAR.GZ、TGZ 压缩包 | 根目录有 `index.html` 或 `index.htm` 时自动打开首页。所有内容都套在同一个外层文件夹里时也能识别。找不到首页时显示文件目录，打开首页后也能点「查看文件」切回目录。 |
+| PDF | 在线翻页或演示。文本搜索和提取需要文档带有文字层，扫描件不会自动做 OCR。 |
+| Word 或 PowerPoint | 可下载原件。启用 Gotenberg 后可在线预览转换出的 PDF。 |
+
+请先把 Web 项目构建成静态文件。服务端不执行项目构建，也不运行应用后端。预览在隔离的 iframe 中运行，无法使用平台登录会话。访问外部 API 需要配置允许列表。详见[运行限制](../src/content/publish-skill.md)。
+
+文件夹和压缩包按完整版本替换。[压缩包默认上限](../SELFHOST.md#file-packages-and-the-archive-reader)为压缩后 100 MiB。下载原压缩包或导出源码 ZIP 需要源码导出权限。
+
+## 评审与更新
+
+以一份持续更新的季度报告为例，先确定收件人应该看到哪一版。
+
+| 想让对方做什么 | 推荐做法 |
+| --- | --- |
+| 每次打开都看最新版 | 分享主链接 `/s/SLUG`。选择「不公开列出」（`unlisted`）后，拿到链接的人可以访问。选择「公开」（`public`）后，还可以通过公开列表发现它。 |
+| 只评审发出的那一版 | 创建固定到该版本的独立评论链接。每条独立链接都有自己的讨论区。主链接改回私有后，仍需单独撤销独立链接。 |
+| 修改期间仍能找到已确认的版本 | 把已确认的版本标为[正式版](OFFICIAL-VERSIONS.md)。最新版、固定链接和访问权限都不会因此改变。 |
+| 撤回一次更新 | 从历史记录中回滚。系统会把旧内容保存为新的当前版本。 |
+
+有评论权限的评审人可以选中文字、指向图片或在 PDF 页面上框选区域。回复、@提及和站内通知方便大家跟进讨论。[评论](COMMENTS.md)保留原始版本和位置。
+
+用文件夹整理作品，也可以通过全文搜索找回内容。搜索结果会按访问权限过滤。评论链接本身不授予源码访问权或编辑权。
+
+## 接入 Agent
+
+请给 Agent 一个它能访问的服务地址。云端 Agent 无法通过 `127.0.0.1` 连接你的电脑。
+
+- **指南和技能**　打开部署实例的 `/for-agents` 查看接入步骤。Agent 可以直接读取 `/for-agents.md`，也可以安装 [Agent 技能](AGENT-SKILLS.md)。
+- **MCP**　把 `https://reports.example.org/mcp` 换成自己的地址。远程客户端可使用 OAuth 或个人令牌。启用[内嵌预览](MCP.md#inline-previews)后，兼容的客户端可以直接显示作品。CLI 也提供[本地 stdio 转接](MCP.md#local-mcp-stdio)。
+- **CLI**　下例需要 Node 24+ 和启用了 OIDC 登录的服务。请把示例域名换成你的服务地址。
+
+```bash
+npm install -g @artifact-site/cli
+artifact-site login --base https://reports.example.org
+artifact-site publish dist/ --title "Quarterly report"
+```
+
+CLI 和 MCP 默认私有发布。要允许拿到主链接的人查看作品，可运行 `artifact-site visibility SLUG unlisted`，或通过 `artifact_site_set_visibility` 将可见性设为 `unlisted`。
+
+<details>
+<summary>观看 Agent 发布文件夹的演示</summary>
+
+<p align="center"><img src="assets/agent.zh-CN.gif" alt="编程 Agent 用 CLI 发布构建目录并返回链接" width="820"></p>
 
 </details>
 
-## 接入 coding agent
-
-选择适合你的 agent 的入口：
-
-- **Skill**: `npx skills add lexmount/artifact-site` — 安装 [agent skill](../skills/artifact-site/SKILL.md)，并告诉 agent 你的服务器地址。
-- **CLI**: `npm install -g @artifact-site/cli` — 需要 Node 24+，示例命令见下方。
-- **MCP**: `https://your-server/mcp` — ChatGPT、Claude 等 MCP 客户端通过服务器的 OAuth 登录连接，无需安装 CLI。只能启动本地 MCP 服务的客户端，可改用 CLI 的 `artifact-site mcp`。
-
-**CLI 和 MCP 默认创建私有作品，不自动生成独立分享链接。** 用户要求分享时，使用 `artifact-site visibility <slug> unlisted` 或 MCP `artifact_site_set_visibility` 开放主链接。
-
-<p align="center"><img src="assets/agent.zh-CN.gif" alt="coding agent 用 artifact-site 的 CLI 发布构建目录并交回分享链接" width="820"></p>
-<p align="center"><sub><b>或者交给你的 coding agent。</b>有了 agent 指南（<code>/for-agents.md</code>）、CLI 或 MCP 服务，"把这个发布了给我个链接"就是一句话的事——之后的更新、搜索、读取也一样。</sub></p>
-
-把下面这句交给 Claude Code、Cursor、Codex 或其他能读取 URL 的 coding agent，替换成它可以访问的服务器地址。首页也提供填好地址的复制按钮：
-
-```text
-请把当前项目的产物发布到 artifact-site，发布手册：https://你的服务器/for-agents.md
-```
-
-CLI 示例（`login` 需要 OIDC）：
+根据反馈修改时，把 `SLUG` 换成作品标识，把 `THREAD` 换成列表中的讨论 ID。第一条命令默认列出当前版本未解决的讨论。要查看固定链接和旧版本下的反馈，作品管理员可在列表命令中加上 `--aggregate --all-versions`。
 
 ```bash
-artifact-site login --base https://your-server        # 一次性设备登录
-artifact-site publish dist/ --title "Q3 dashboard"    # 发布并返回链接
-artifact-site find "quota"                           # 按内容搜索
-artifact-site read YOUR_SITE_SLUG                    # 替换为作品标识，读取正文
+artifact-site comments list SLUG --status open --json
+artifact-site comments context SLUG THREAD --json
+artifact-site export SLUG --out source.zip --json
 ```
 
-<details>
-<summary>认证详情</summary>
+先核对评审人当时看到的版本。把最新导出的源码包解压到 `revised/`，完成修改，再用导出结果中的 `versionId` 替换 `BASELINE`。
 
-打开部署后的 **Agent 指南**，选择交给 Agent、CLI 或 MCP。`/for-agents#cli` 和 `/for-agents#mcp` 提供当前服务器的命令、认证步骤与客户端配置。远程 MCP 的每次请求都要认证：ChatGPT、Claude 等支持 OAuth 的客户端通过本服务自己的授权页登录，其他客户端携带个人 Token； 发布默认私有；按需修改访问范围开放主链接，高级独立分享需主动创建。
+```bash
+artifact-site update SLUG revised/ --expected-version BASELINE
+```
 
-配置了 OIDC 的团队部署支持设备登录授权；本地匿名体验不需要这个步骤。agent 根据指南和服务器的发布策略选择认证方式。云端 agent 无法直接访问你电脑上的 `127.0.0.1`。
-
-以上登录示例需要 OIDC。远程 MCP 是另一套完整入口，地址为 `https://your-server/mcp`，无需安装 CLI。
-ChatGPT、Claude 等实现了 MCP 授权规范的客户端只需填入这个地址，然后在本服务的 OAuth 授权页登录即可；其他客户端打开部署后的 `/for-agents#mcp`，创建个人 Token 并复制认证配置。之后即可发布、更新、搜索、读取、分享、管理版本、导出和删除。
-二进制文件和文件夹也可通过 MCP 工具上传，无需调用 CLI。
-
-完整说明见 [CLI 命令](../cli/README.md)和[远程 MCP 接入及工具](MCP.md)。
-
-</details>
+如果期间有人发布了新版本，先拉取最新版、核对并合并双方的改动。更新后打开主链接确认结果。[CLI 命令](../cli/README.md) · [MCP 工具](MCP.md)
 
 ## 团队部署
 
-从 [.env.example](../.env.example) 开始，按 [SELFHOST.md](../SELFHOST.md) 配置正式部署。`ARTIFACT_PUBLIC_URL` 会用于登录回调、请求来源校验和 agent 获取的地址，应使用稳定的对外地址：
+1. 在 [`.env`](../.env.example) 中设置 `ARTIFACT_PUBLIC_URL` 和发布策略，并为服务配置 HTTPS。账号登录可选 `login` 配合 OIDC，自动化任务可选 `token`。运行 `make doctor` 检查配置。
+2. 从[单机部署](../SELFHOST.md)开始，使用 PostgreSQL 和本地文件存储。需要预览 Office 文档时，设置 `ARTIFACT_WITH_GOTENBERG=on`。开放给团队前先配置配额并验证备份。
+3. [多副本部署](../DEPLOY.md)使用外部 PostgreSQL 和共享的 S3 兼容存储。在 AWS 上可参考[通过 IAM 访问 S3 和 RDS](../SELFHOST.md#run-on-aws-with-iam-identities)。
 
-- 设置团队可访问的 `ARTIFACT_PUBLIC_URL`，并配置反向代理；也可设置 `ARTIFACT_WITH_CADDY=on` 和 `ARTIFACT_DOMAIN`，启用 Caddy 自动管理证书。
-- 选择发布策略。`login` 需要 OIDC；`token` 用于持有 Bearer 令牌的脚本或 agent；`open` 允许任何能访问服务的人发布，适用于可信内网；匿名发布可设置独立配额和过期时间。
-- 接入 Google 或 Keycloak、Logto、Authentik、Okta、Auth0 等 OIDC 身份源。站点和文件夹归属到账号，agent 可通过设备登录获取长期令牌。默认的 `ARTIFACT_ENFORCE_OWNERSHIP=on` 会在配置 OIDC 后启用账号权限控制，将管理员经过身份源验证的邮箱加入 `ARTIFACT_ADMIN_EMAILS`，启用管理后台。
-- 用 `ARTIFACT_WITH_GOTENBERG=on` 启用 Office 在线预览。管理后台支持下架作品、调整配额、匿名作品过期和发布策略。设置默认可见性并安排备份。
+[权限管理](RBAC.md) · [系统架构](../ARCHITECTURE.md) · [安全设计与问题报告](../SECURITY.md)
 
-应用打包为一个 Docker 镜像，单机部署配套启动 Postgres。使用已有镜像时，可设置 `ARTIFACT_IMAGE` 后运行 `make pull`。`make doctor` 检查配置，`make backup` 和 `make restore` 用于备份恢复。多副本、外部 Postgres 和 S3 兼容存储见 [DEPLOY.md](../DEPLOY.md)。
+## 近期更新与后续计划
 
-## 工作原理
+本文跟随 `main` 分支更新。请通过[变更日志](../CHANGELOG.md)核对你安装的服务端和 CLI 版本。主干近期加入了文件夹首页识别、可选的 MCP Apps 内嵌预览和 AWS IAM 支持，也改进了旧版浏览器内核的 PDF 兼容性、窄屏上传和切回标签页后的评论定位。
 
-- **应用与存储。** Next.js 提供界面和 API，Postgres 存储元数据，文件存储在本机磁盘或 S3 兼容存储中。使用外部数据库与对象存储时，可运行多个应用副本。
-- **不可变版本。** 每次上传或编辑写入新的文件版本，保留历史内容。乐观锁（`expected_version`）用于检测并发更新冲突。
-- **内容隔离。** 预览使用不带 `allow-same-origin` 的沙箱 iframe 和严格的 CSP，隔离上传内容与平台。路径检查和解压限制用于防御路径穿越与 ZIP 炸弹。
-
-架构、数据模型和请求流程见 [ARCHITECTURE.md](../ARCHITECTURE.md)。
-
-## 文档
-
-| 文档 | 内容 |
-| --- | --- |
-| [SELFHOST.md](../SELFHOST.md) | 单机部署：`make up`、备份、升级、常见问题 |
-| [DEPLOY.md](../DEPLOY.md) | 多副本部署：外部 Postgres、对象存储、OIDC |
-| [.env.example](../.env.example) | 全部配置项，分组带说明 |
-| [ARCHITECTURE.md](../ARCHITECTURE.md) | 系统架构、数据模型、请求路径、沙箱 |
-| [SECURITY.md](../SECURITY.md) | 威胁模型与漏洞报告方式 |
-| [cli/README.md](../cli/README.md) | CLI 命令 |
-| [src/content/publish-skill.md](../src/content/publish-skill.md) | 下发给 agent 的 API 契约与托管限制 |
-| [ROADMAP.md](../ROADMAP.md) | 接下来做什么：语义检索、站点评论等 |
-| [CHANGELOG.md](../CHANGELOG.md) | 每个版本改了什么 |
+[路线图](../ROADMAP.md)列出了大文件上传和跨版本评审的改进方向，包括并排比较两个版本。这些仍是提案，尚未确定发布日期。
 
 ## 参与贡献
 
-本地开发需要 Node 24+ 和 Docker：
-
-```bash
-npm install
-make dev          # 启动临时 Postgres 和开发服务器
-npm test          # 单元测试，不依赖外部服务
-```
-
-提交流程、DCO 签名和 CI 要求见 [CONTRIBUTING.md](../CONTRIBUTING.md)。Bug 和建议提交到 [issues](https://github.com/lexmount/artifact-site/issues)，使用问题到 [discussions](https://github.com/lexmount/artifact-site/discussions)。
-
-如果 artifact-site 对你有用，一颗 ⭐ 可以帮助更多人发现它。团队正在使用？欢迎到 [Discussions](https://github.com/lexmount/artifact-site/discussions) 打个招呼，我们很乐意将你们列为使用者。
+先阅读[开发与测试指南](../CONTRIBUTING.md)。欢迎[报告问题](https://github.com/lexmount/artifact-site/issues)，或在[讨论区](https://github.com/lexmount/artifact-site/discussions)分享使用场景。
 
 ## 协议
 
@@ -211,9 +152,3 @@ npm test          # 单元测试，不依赖外部服务
 除非你另有声明，你有意提交给本项目的任何贡献都按上述双协议授权，不附加其他条款。
 
 © 2025–2026 LexMount。第三方组件见 [NOTICE](../NOTICE)。
-
-### 文件包
-
-文件夹与 ZIP/RAR/7z/TAR/TAR.GZ/TGZ 上传默认打开文件目录，点击 HTML/HTM 后在沙箱中渲染。压缩包默认上限为 50 MiB，保留原始字节，只有具备源码导出权限的用户可以下载，普通读者不能下载。文件夹下载为 ZIP；上传客户端能枚举空目录时会保留它们。已有站点版本和旧 API 模式保持原行为。
-
-[部署与解包运行时说明](../SELFHOST.md#file-packages-and-the-archive-reader).

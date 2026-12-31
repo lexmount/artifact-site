@@ -1,146 +1,127 @@
 # Roadmap
 
-What is planned, in rough order. Each item is a self-contained pull request or two; none of them
-changes the deployment contract (one image, Postgres, optional S3) unless it says so. Dates are
-deliberately absent — the order is the commitment. Open an issue to argue for a reordering.
+The goal is to make a published page or document easy to review, revise and find again.
+The [README](README.md) describes the current workflow on `main`. Check the
+[changelog](CHANGELOG.md) for changes since your release.
 
-The theme of the next stretch: 0.2.0 made the platform wide — publishing, versions, sharing, RBAC,
-comments, search, MCP. What follows closes the loop that none of the hosted alternatives have —
-**an agent publishes, people review, the agent addresses the feedback** — and makes published
-work easier to find and to show.
+**Next**, **Then** and **Later** describe priorities. Release dates remain open. The ideas
+[under discussion](#under-discussion) have no assigned release or implementation order.
+Please [share a use case](https://github.com/lexmount/artifact-site/discussions) if one
+of these would change how you use the project.
+
+## Available on main
+
+| Task | What works today |
+| --- | --- |
+| Publish a report | Upload finished HTML, a static folder, an archive, a PDF or an Office file. Folder homepages open automatically when recognized. Office previews require Gotenberg. |
+| Review a draft | Use a version-pinned link for a separate discussion. Readers with permission can mark text, images or PDF regions, reply, attach screenshots and mention people. The inbox tracks replies and mentions. |
+| Revise the same site | Use the [CLI](cli/README.md#revise-an-artifact-from-feedback) or [MCP](docs/MCP.md) to read feedback, inspect its original version and update the latest version. The MCP tool `artifact_site_comment_result` can link a result version to a thread without resolving it. |
+| Keep a reference copy | Mark a snapshot as [official](docs/OFFICIAL-VERSIONS.md) while newer drafts continue. Pinned links stay pinned. |
+| Find and open work | Search indexed text within your permissions. Compatible remote clients can display optional [MCP Apps previews](docs/MCP.md#inline-previews). |
+| Operate a deployment | Use PostgreSQL and local or S3-compatible storage. AWS deployments can use [IAM for S3 and RDS](SELFHOST.md#run-on-aws-with-iam-identities). |
 
 ## Next
 
 ### Notifications and webhooks
 
-Comments exist; nobody hears about them. First cut: the site owner and thread participants get an
-email (via the existing OIDC identity's address) when a thread is opened, replied to or resolved,
-and when a site they own or follow gets a new version — batched, at most one message per site per
-hour. Then a per-site **webhook** (`POST` with a signed JSON body for `comment.created`,
-`comment.resolved`, `version.published`, `official.changed`) so a chat bot or an agent runner can
-react. The webhook is what lets "a comment arrives → an agent wakes up and fixes it" happen without
-polling. Delivery is at-least-once with retries and a visible log in site settings.
+Extend in-app notifications with opt-in email digests for thread activity and new
+versions. A site owner could then configure a webhook for comments, resolutions,
+published versions or changes to the official version. Delivery needs retries and
+a visible history so owners can tell whether a receiver processed an event.
 
 ### Server-side search on the home page
 
-The home and Explore search boxes filter titles in the browser. Point them at `/api/search` so they
-find sites by content too, with the same scope rules. Small.
+Bring the content search available to agents to the home and Explore search boxes.
+A query should find a phrase inside an accessible report even when the title omits
+that phrase. Keep the same visibility rules as the search API.
 
 ### Link previews and thumbnails
 
-A share link pasted into Slack, Feishu or a wiki renders as a bare title today: the viewer sets
-`og:title` but no image. Capture a screenshot of the current version after publish (Gotenberg
-already ships Chromium; a deployment without Gotenberg gets a generated typographic card instead),
-store it next to the version, serve it as `og:image`, and use it on site cards so Explore and My
-sites become a wall of work rather than a list of names. Screenshots run after the response, like
-text extraction, and are never in the publish path.
+Site cards already show static previews. Add a preview image to eligible shared links
+and cache thumbnails for site cards.
+Generate images after publication, with a text fallback when rendering is unavailable.
+A private report must not expose a screenshot to someone who cannot open it.
 
 ### Compare two versions
 
-Official versions and exact-version review exist; comparing them means switching back and forth.
-Add a side-by-side view of any two versions of a site — rendered previews in sync, plus a text
-diff of the extracted content — reachable from version history and from a comment's "addressed
-in vN" link. Reviewing what an agent changed becomes one screen.
+Let a reviewer open two versions side by side from history or from a thread's linked
+result. Synchronize the two previews where possible and highlight changes to extracted
+text. A reviewer should be able to check a correction without losing the original quote.
 
 ### GitHub and Google sign-in
 
-An adapter over the existing OIDC flow for the two providers most self-hosters and every visitor
-to the hosted demo already have. Today the demo only accepts the operator's own identity provider,
-so a visitor who clicks *Sign in* stops there. Deployments keep their OIDC provider; these are
-additional buttons, off unless configured.
+Self-hosted deployments can already connect an OIDC provider. Explore optional,
+provider-specific setup and sign-in buttons alongside the existing OIDC configuration.
+Keep existing accounts and ownership intact.
 
 ## Then
 
 ### Feedback for agents, in one call
 
-Per-thread agent context exists (`/api/sites/:slug/comments/:thread/agent-context`). Add the
-site-level view an agent actually asks for — `artifact_site_feedback` in MCP and `GET
-/api/sites/:slug/feedback`: every unresolved thread with its anchor, quoted text, version and
-replies, in one authorized response — and let `artifact_site_update` name the threads it
-addresses so they are marked *addressed in vN* and link to the compare view. This is the story
-the README should open with.
+Today an agent lists discussions and reads the relevant threads individually.
+Explore a request for unresolved feedback that includes anchors, quotes, replies and
+source versions. Let an editor associate an update with the threads it addresses
+while keeping each discussion's permissions and resolution state independent.
 
 ### Tags and a team showcase
 
-Sites accumulate; folders are one dimension. Add free-form tags on sites (owner-editable, agent-
-settable at publish), filter and search by tag, and a tenant-level **showcase** page that lists
-only official versions, optionally public, so a team can hand out one URL for "what we have
-built". Tags ride the existing text index.
+Allow publishers to tag a site and filter by tag. A team could curate a page of
+official versions and choose its audience without publishing every draft.
 
 ### Analytics for owners
 
-Total views exist. Give owners the breakdown the count implies: per share link, per version, per
-day, unique readers versus opens, and where readers came from (referrer host). Same retention
-switch as view details today; nothing is collected that is not already recorded.
+Explore breakdowns by version, share link and day. Distinguish unique readers from
+opens, account for retention settings and document which data each view needs.
 
 ### Embedding
 
-An `<iframe>` snippet per site (and oEmbed discovery on `/s/:slug`) that honours the site's share
-policy, so a published page can sit inside Notion, a Feishu document or an internal wiki. The
-embed serves the sandboxed viewer, never the raw files.
+Offer an embed snippet and oEmbed discovery for a site. The embedded viewer would
+still check access and keep uploaded content in the preview sandbox.
+
+## Under discussion
+
+These proposals need feedback from publishers, reviewers and operators before scheduling.
+
+| Question | What a useful first step would preserve |
+| --- | --- |
+| Can large folders and archives upload faster? | Evaluate direct uploads to object storage, configurable object prefixes and browser-side ZIP processing. Keep the existing upload path available, support cancellation and clean up incomplete uploads. |
+| Can a reviewer take a rendered copy offline? | Explore optional PDF export for HTML reports and slides. Keep original downloads and source export permissions distinct. |
+| Which discussions should follow a revision? | Let reviewers revisit unresolved feedback alongside the new version. Retain the original anchor, author and share boundary. |
+| Should agents be able to reply in a thread? | Make authorship clear, require the appropriate permission and prevent duplicate replies on retry. Linking a result, replying and resolving are separate actions. |
 
 ## Later
 
 ### Semantic search (hybrid, optional)
 
-Today's search is a lexical index: every word of the query must occur, results are ranked by term
-frequency with the title weighted up, and there is no notion of meaning — "budget overrun" does
-not find a page titled "quota alerts". The plan is a hybrid search that stays optional:
-
-- **Chunk and embed** the extracted text of each site's current version (the same `site_texts`
-  pipeline: after the response, backfilled by the maintenance tick) through a configurable
-  embedding endpoint (`ARTIFACT_EMBEDDING_URL` / model / key — OpenAI-compatible, so a local
-  server works too). Vectors live in Postgres via `pgvector`, which the reference image already
-  ships; SQLite (tests) falls back to lexical only.
-- **Query** runs both retrievers — lexical (current) and vector (cosine) — and fuses them with
-  reciprocal rank fusion. Results keep today's shape (`slug`, `title`, `url`, `snippet`) plus a
-  `matched: "text" | "meaning" | "both"` hint so an agent knows why it got a hit.
-- **Nothing configured = today's behaviour.** A self-hoster with no model gets exactly the lexical
-  search; the console shows whether embeddings are on and how far the backfill is.
-- **Summaries ride the same model.** With an embedding endpoint (or a chat endpoint next to it) the
-  index can also hold a one-paragraph summary per site, returned as `summary` in search results so
-  an agent can decide what to read before reading it.
-- Scope: `lib/site-text.ts` gains a `chunks`/`embeddings` table and an embedding client; `search.ts`
-  gains the fusion; CLI/MCP unchanged except the new fields. Estimated 3–5 days plus the operating
-  cost of the model endpoint. The real customer is agents reading at volume; this waits until they do.
+Combine today's lexical search with an optional embedding index for current versions.
+For example, a query for “budget overrun” could also find a report titled “quota
+alerts”. Evaluate retrieval quality, indexing costs and optional summaries. Keep
+full-text search usable without a model endpoint.
 
 ### A small runtime for artifacts — decision pending
 
-Hosted alternatives let an artifact call a model and keep state. [PRODUCT.md](PRODUCT.md) says
-artifact-site hosts finished files and runs no backends, and that line is worth keeping. The
-candidate middle ground is two narrow capabilities, off by default and scoped to one site: a
-key–value store (`window.artifactSite.kv`) and form submissions collected into the owner's site
-settings. Enough for a poll, a sign-up sheet or a status board; not a platform. Decide before
-building.
+The current platform serves finished files. Consider whether a site-scoped key–value
+store or form submissions would justify the additional operational and permission
+model. Any such capability would need explicit opt-in, isolation and a deletion policy.
 
 ### A separate content origin
 
-`ARTIFACT_CONTENT_URL`, so hosted pages are served from a domain that shares no cookies with the
-platform — the sandbox already isolates them; this closes the remaining browser-level edge cases.
-Required before the first deployment that serves untrusted publishers to the public internet.
+Explore a separate origin for hosted content that shares no cookies with the platform.
+Keep the existing iframe sandbox and preview policy in place. Treat this as a prerequisite
+for a deployment that accepts untrusted publishers on the public internet.
+See the [security model](SECURITY.md).
 
 ### Extraction as a worker
 
-Text extraction (and, above, screenshots) run after the response in the web process today, bounded
-and gated; a deployment that wants them out of the serving process entirely needs a switch
-(`ARTIFACT_TEXT_INDEX=off` in the web process), a worklist claim (`SKIP LOCKED`) so several
-workers do not repeat each other, and a policy for reads of un-indexed sites. About 200 lines.
+Consider moving post-publication text extraction and thumbnail generation into workers
+for larger deployments. Define how workers claim work and how readers access a version
+while indexing is pending. Keep the single-host setup simple.
 
 ### Notification inbox pagination
 
-The inbox already supports cursor-based Load more. Follow-up work should validate long inboxes,
-filter changes, and concurrent arrivals, and refine the loading/retry experience without moving
-the reader's current position. A numbered pagination UI is not part of the current UX changes.
+The inbox already supports cursor-based loading. Test long histories, filter changes,
+retries and new arrivals without shifting the reader's position.
 
 ## Done
 
-See [CHANGELOG.md](CHANGELOG.md).
-
-- **0.2.0**: comments on sites — anchored to a selection in HTML, image and PDF artifacts, threads
-  with replies, reactions and read progress, exact-version review, per-thread agent context;
-  tenant-scoped RBAC with tenant/site administrators and version-bound share grants; official
-  versions; recoverable publishing for large trees; OAuth sign-in for MCP clients; share link
-  management; opt-in GA4; the agent skill and the multilingual README.
-- **0.1.0**: full-text search and plain-text read for agents, remote MCP, the agent guide, console
-  settings, quotas and anonymous-site expiry, the administration console, per-server publish
-  tokens, account folders, the CLI, the interface redesign.
+See the [release history](CHANGELOG.md) for shipped changes and migration notes.

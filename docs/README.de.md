@@ -26,178 +26,121 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-<p align="center"><sub>Diese Übersetzung wird zusammen mit der <a href="../README.md">englischen Fassung</a> gepflegt; bei Abweichungen gilt das Englische.</sub></p>
+**Veröffentlichen Sie eine Seite oder ein Dokument einmal. Der Link bleibt bei jeder Überarbeitung gleich.**
 
-Heute stehen unzählige KI-Agenten zur Auswahl, doch ihre Ergebnisse verteilen sich auf Ihren Computer, Chat-Verläufe und die Clouds verschiedener Plattformen. Das erschwert es, sie gemeinsam zu verwalten, zu teilen und später wiederzufinden.
+Mit artifact-site verwalten Sie die Ergebnisse Ihrer Arbeit und die Ihrer KI-Agenten auf einem eigenen Server. Laden Sie ein Dashboard, eine statische Website oder ein PDF hoch. Wer den Bericht prüft, kann direkt am Diagramm einen Kommentar hinterlassen. Geben Sie einem Agenten die Diskussion und die ursprüngliche Version zur Überarbeitung. Ihr Team findet die neue Fassung unter derselben Adresse.
 
-**artifact-site ist ein selbst gehosteter Arbeitsbereich für Einzelpersonen und Teams, ähnlich wie Claude Artifacts oder OpenAI Sites.** Ihre verschiedenen Agenten erstellen die Inhalte; artifact-site verwaltet sie zentral: Seiten und Dokumente werden zu Links, mit Freigaben, Kommentaren und Feedback, Zugriffskontrolle und Versionsverlauf. Ihre bisherigen Agenten können die Arbeit über die CLI oder MCP weiter bearbeiten, veröffentlichen, durchsuchen und aktualisieren.
+[Cloud-Version ausprobieren](https://yours.lexmount.com/artifact-site) · [Lokal starten](#lokal-starten) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
 
-Sie können artifact-site selbst hosten oder die von Lexmount gehostete Cloud-Version nutzen.
+Anonyme Uploads in der Cloud verfallen nach einigen Tagen. Melden Sie sich vor dem Hochladen an, um Ihre Arbeit zu behalten.
 
-> **[Cloud-Version nutzen](https://yours.lexmount.com/artifact-site)** – von Lexmount gehostet, ohne eigene Bereitstellung. Ziehen Sie eine Datei hinein, um sie zu veröffentlichen und einen teilbaren Link zu erhalten. Laden Sie Dateien ohne Anmeldung hoch oder **melden Sie sich mit Google oder GitHub an**, um Ihre Sites zu behalten, in Ordnern zu organisieren und festzulegen, wer jeden Link öffnen darf.
->
-> Anonyme Uploads laufen nach einigen Tagen ab.
+<p align="center"><img src="assets/demo.gif" alt="Ein Dashboard hochladen, die Vorschau öffnen und den Link aus den Freigabeeinstellungen kopieren" width="820"></p>
 
-<p align="center"><img src="assets/demo.gif" alt="Ein HTML-Dashboard wird auf artifact-site gezogen: Innerhalb von Sekunden wird es zu einem Link, wird in einem Sandbox-Frame dargestellt, und das Freigabe-Panel kopiert den Link" width="820"></p>
-<p align="center"><sub><b>Datei ablegen, Link erhalten, teilen.</b> Sehen Sie Ihre veröffentlichte Arbeit online an und legen Sie in den Freigabeeinstellungen fest, wer sie öffnen darf.</sub></p>
+## Lokal starten
 
-## Warum artifact-site
-
-- **Arbeit an einem Ort behalten.** Ordnen Sie Seiten und Dokumente in Ordnern und finden Sie sie per Volltextsuche, auch auf Chinesisch. Teammitglieder und Agenten finden die Arbeit, auf die sie Zugriff haben.
-- **Ablegen und teilen.** Laden Sie HTML, einen Build-Ordner, ein ZIP oder ein Dokument hoch und erhalten Sie einen Link. Große Websites werden in Teilen hochgeladen. Teilen Sie mit allen, mit angemeldeten Benutzern, mit bestimmten Personen oder mit Inhabern eines Zugangscodes.
-- **Veröffentlichte Arbeit weiter verbessern.** Bearbeiten Sie HTML-Text oder -Quelltext im Browser, oder lassen Sie einen Agenten die ganze Website aktualisieren. Jede Änderung behält eine Version, mit Rollback und der Möglichkeit, eine Kopie zu speichern.
-- **Agenten dort weitermachen lassen, wo sie aufgehört haben.** Veröffentlichen und aktualisieren Sie über den Leitfaden, die CLI oder MCP, suchen Sie dann nach Inhalt und lesen Sie extrahierbaren Text. Finden Sie zum Beispiel einen früheren Bericht und aktualisieren Sie ihn unter derselben Adresse, damit Ihr Team ihn ansehen kann.
-
-## Vergleich mit gehosteten Produkten
-
-| Für Ihr Team | Claude Artifacts / Claude Code Artifacts | ChatGPT Sites (OpenAI) | artifact-site |
-| --- | --- | --- | --- |
-| Hosting | Von Anthropic verwaltet | Von OpenAI verwaltet | **Ihr Server**, mit lokalem oder S3-kompatiblem Dateispeicher |
-| Veröffentlichung | In Claude / Claude Code | In ChatGPT Sites | **Beliebige Tools** über Datei-Upload, CLI oder Remote-MCP |
-| Inhalte im Fokus | Interaktive Artefakte | Gehostete Websites und Apps | Statisches HTML, Build-Ordner, ZIPs, PDF und Office-Dokumente¹ |
-| Identität | Claude-Konten | ChatGPT-Konten | **Ihr OIDC-Anbieter**, etwa Google, Keycloak oder Okta |
-
-¹ Die Online-Vorschau von Office-Dokumenten benötigt Gotenberg. artifact-site hostet fertige Dateien und führt weder Anwendungs-Backends noch Build-Jobs aus.
-
-Claude Artifacts und ChatGPT Sites verbinden die Erstellung mit gehosteter Freigabe. artifact-site ergänzt diese Abläufe um einen gemeinsamen Ort auf Ihrer eigenen Infrastruktur für Seiten und Dokumente aus verschiedenen Tools.
-
-Funktionsumfang und Freigaben hängen vom Tarif ab und entwickeln sich weiter; siehe die offiziellen Leitfäden zu [Claude Artifacts](https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them) und [ChatGPT Sites](https://learn.chatgpt.com/docs/sites).
-
-## Inhalt
-
-- [Was Sie veröffentlichen können](#was-sie-veröffentlichen-können)
-- [Schnellstart (lokale Installation)](#schnellstart-lokale-installation)
-- [Einen Coding-Agenten anbinden](#einen-coding-agenten-anbinden)
-- [Für Ihr Team bereitstellen](#für-ihr-team-bereitstellen)
-- [So funktioniert es](#so-funktioniert-es)
-- [Dokumentation](#dokumentation)
-- [Mitwirken](#mitwirken)
-- [Lizenz](#lizenz)
-
-## Was Sie veröffentlichen können
-
-| Inhalt | Was Sie damit tun können |
-| --- | --- |
-| HTML, Ordner statischer Websites, ZIPs | Ein- oder mehrseitige Websites hochladen und in der Vorschau ansehen, einschließlich Build-Ausgaben wie `dist/`. HTML-Seiten unterstützen visuelle Textbearbeitung und Quelltextbearbeitung. |
-| PDF | Online lesen, durchsuchen und Text extrahieren. |
-| Office-Dokumente wie PPTX und DOCX | Originale speichern und herunterladen; Gotenberg für die Online-Vorschau aktivieren. |
-
-Bauen Sie Webprojekte vor dem Hochladen zu statischen Dateien; die Plattform führt keine Anwendungs-Backends oder Build-Jobs aus. PDF- und Office-Dokumente unterstützen keine visuelle HTML-Bearbeitung, und gescannte Bilder werden nicht automatisch per OCR erfasst.
-
-Gehostete Seiten laufen in einer Sandbox und können die Anmeldesitzung der Plattform nicht verwenden. Verbindungen zu externen APIs erfordern eine Origin-Allowlist. Siehe [Laufzeitgrenzen](../src/content/publish-skill.md) und [Sicherheitsdesign](../SECURITY.md).
-
-## Schnellstart (lokale Installation)
-
-Sie können die [Cloud-Version](https://yours.lexmount.com/artifact-site) ohne Installation nutzen. Für eine lokale Installation führen Sie die folgenden drei Befehle aus. Sie benötigen Git, Make, Bash, Docker 24+ und das Compose-Plugin 2.24+. Unter macOS nutzen Sie Docker Desktop; unter Windows führen Sie die Befehle in WSL2 mit aktivierter WSL-Integration von Docker Desktop aus. Node, eine Domain oder ein Identitätsanbieter sind nicht erforderlich.
+Sie benötigen Git, Make, Bash, Docker ab Version 24 und Docker Compose ab Version 2.24. Unter Windows führen Sie die Befehle in WSL2 mit Docker-Desktop-Integration aus. Die folgenden Schritte klonen das Repository, erstellen ein Image mit Node und starten eine lokale PostgreSQL-Datenbank.
 
 ```bash
-git clone https://github.com/lexmount/artifact-site.git && cd artifact-site
+git clone https://github.com/lexmount/artifact-site.git
+cd artifact-site
 cp .env.example .env
 make build up
 ```
 
-Öffnen Sie nach dem Start **http://127.0.0.1:4300** und legen Sie HTML, einen Ordner mit einer statischen Website oder ein PDF ab, um Ihre Arbeit anzusehen. Neue Websites sind standardmäßig privat; erstellen Sie in der Freigabe (Sharing) einen Link mit dem gewünschten Zugriff, bevor Sie ihn an jemanden weitergeben.
-
-Der erste Lauf lädt Abhängigkeiten herunter und baut das Image, dann startet er die App und Postgres. Verwenden Sie diese Befehle in einem frischen Klon. Der Dienst ist standardmäßig nur lokal erreichbar; `make down` stoppt ihn und behält die Daten. Um ihn für Ihr Team erreichbar zu machen, folgen Sie [Für Ihr Team bereitstellen](#für-ihr-team-bereitstellen).
-
-<details>
-<summary>Keine Datei zum Ausprobieren? Erstellen Sie eine Beispielseite</summary>
+Öffnen Sie **[http://127.0.0.1:4300](http://127.0.0.1:4300)** und ziehen Sie eine Datei auf die Seite. Zum Ausprobieren können Sie mit diesem Befehl eine Datei erstellen und anschließend `report.html` hochladen.
 
 ```bash
-printf '<!doctype html><meta charset="utf-8"><title>Hello</title><h1>Hello, artifact-site!</h1>' > hello.html
+echo '<!doctype html><meta charset="utf-8"><title>Quartalsbericht</title><h1>42 Anmeldungen</h1>' > report.html
 ```
 
-Ziehen Sie `hello.html` auf die Startseite (oder wählen Sie **Upload**). Sie sollten „Hello, artifact-site!“ sehen. Kopieren Sie einen Link aus den Freigabeeinstellungen; Links einer lokalen Installation lassen sich nur auf derselben Maschine öffnen.
+Ändern Sie `42` in `43` und laden Sie die Datei **als neue Version derselben Site** hoch. Öffnen Sie den ursprünglichen Link erneut und suchen Sie dann im Versionsverlauf nach dem ersten Entwurf.
 
-</details>
+Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. Wer ihn erreicht, darf veröffentlichen. Neue Sites sind standardmäßig privat. Regeln Sie den Zugriff, bevor Sie andere einladen. `make down` stoppt die Dienste und erhält die Daten. [Unterstützte Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
-## Einen Coding-Agenten anbinden
+## Unterstützte Inhalte
 
-Wählen Sie den passenden Zugang für Ihren Agenten:
-
-- **Skill**: `npx skills add lexmount/artifact-site` — installieren Sie den [Agenten-Skill](../skills/artifact-site/SKILL.md) und geben Sie Ihrem Agenten die Server-URL.
-- **CLI**: `npm install -g @artifact-site/cli` — erfordert Node 24+; Befehlsbeispiele finden Sie unten.
-- **MCP**: `https://your-server/mcp` — verbinden Sie ChatGPT, Claude oder einen anderen MCP-Client über die OAuth-Anmeldung des Servers; keine CLI-Installation nötig. Ein Client, der nur lokale MCP-Server startet, kann stattdessen `artifact-site mcp` aus der CLI verwenden.
-
-**CLI und MCP erstellen standardmäßig private Werke ohne separate Freigabelinks.** Auf Wunsch öffnet `artifact-site visibility <slug> unlisted` oder MCP `artifact_site_set_visibility` den Hauptlink.
-
-<p align="center"><img src="assets/agent.gif" alt="Ein Coding-Agent veröffentlicht einen Build-Ordner mit der artifact-site-CLI und gibt den Freigabelink zurück" width="820"></p>
-<p align="center"><sub><b>Oder lassen Sie Ihren Coding-Agenten das erledigen.</b> Mit dem Agenten-Leitfaden (<code>/for-agents.md</code>), der CLI oder dem MCP-Server ist „veröffentliche das und gib mir einen Link“ eine einzige Anweisung – und die Website lässt sich auf demselben Weg aktualisieren, durchsuchen und lesen.</sub></p>
-
-Geben Sie diese Anweisung an Claude Code, Cursor, Codex oder einen anderen Coding-Agenten, der URLs lesen kann, mit einer Serveradresse, die er erreichen kann. Die Startseite bietet außerdem einen Kopieren-Button mit bereits eingesetzter Serveradresse:
-
-```text
-Veröffentliche die Ausgabe dieses Projekts auf artifact-site. Anleitung zum Veröffentlichen: https://your-server/for-agents.md
-```
-
-CLI-Beispiele (`login` erfordert OIDC):
-
-```bash
-artifact-site login --base https://your-server        # einmalige Geräteanmeldung
-artifact-site publish dist/ --title "Q3 dashboard"    # veröffentlichen und Links zurückgeben
-artifact-site find "quota"                           # nach Inhalt suchen
-artifact-site read YOUR_SITE_SLUG                    # durch einen Site-Slug ersetzen, um dessen Text zu lesen
-```
-
-<details>
-<summary>Details zur Authentifizierung</summary>
-
-Öffnen Sie in Ihrer Installation **Agent guide** (den Agenten-Leitfaden), um zwischen Prompt, CLI und MCP zu wählen. `/for-agents#cli` und `/for-agents#mcp` liefern serverspezifische Befehle, Authentifizierungsschritte und Client-Konfigurationen. Remote-MCP authentifiziert jede Anfrage: ChatGPT, Claude und andere OAuth-fähige Clients melden sich über die Zustimmungsseite des Servers an, andere Clients führen ein persönliches Token mit.  Neue Werke sind standardmäßig privat. Der Zugriff über den Hauptlink wird ausdrücklich geändert; separate Freigaben sind eine erweiterte Funktion.
-
-Team-Installationen mit OIDC unterstützen die Bestätigung einer Geräteanmeldung; die anonyme lokale Installation oben braucht das nicht. Der Agent folgt dem Leitfaden und der Veröffentlichungsrichtlinie des Servers, um die Authentifizierung zu wählen. Ein Cloud-Agent kann `127.0.0.1` auf Ihrem Computer nicht direkt erreichen.
-
-Das Anmeldebeispiel erfordert OIDC. Remote-MCP ist ein eigener, vollständiger Zugang unter `https://your-server/mcp`: Eine CLI-Installation ist nicht nötig. ChatGPT, Claude und jeder Client, der die MCP-Autorisierung implementiert, verbinden sich allein mit der Adresse und melden sich über die OAuth-Zustimmungsseite des Servers an; für andere Clients erstellt die Seite `/for-agents#mcp` der Installation ein persönliches Token und kopiert die authentifizierte Konfiguration. Unterstützt werden Veröffentlichen, Aktualisieren, Suchen, Lesen, Teilen, Versionen, Export und Löschen, einschließlich Binärdateien und Verzeichnis-Uploads über MCP-Tools.
-
-Siehe [CLI-Befehle](../cli/README.md) und [Einrichtung und Tools für Remote-MCP](MCP.md).
-
-</details>
-
-## Für Ihr Team bereitstellen
-
-Beginnen Sie mit [.env.example](../.env.example) und folgen Sie [SELFHOST.md](../SELFHOST.md) für eine Produktionsinstallation. Verwenden Sie für `ARTIFACT_PUBLIC_URL` eine stabile öffentliche Adresse: Anmelde-Callbacks, Prüfungen des Anfrage-Origins und die an Agenten übergebene Adresse leiten sich daraus ab:
-
-- Setzen Sie eine erreichbare `ARTIFACT_PUBLIC_URL` und richten Sie einen Reverse-Proxy ein, oder setzen Sie `ARTIFACT_WITH_CADDY=on` mit `ARTIFACT_DOMAIN`, um Caddy und automatische Zertifikate zu aktivieren.
-- Wählen Sie eine Veröffentlichungsrichtlinie. `login` erfordert OIDC; `token` bedient Skripte oder Agenten mit einem Bearer-Token; `open` erlaubt jedem, der den Dienst erreicht, das Veröffentlichen und eignet sich für vertrauenswürdige interne Netze. Anonymes Veröffentlichen unterstützt eigene Kontingente und Ablauffristen.
-- Binden Sie Google oder einen OIDC-Provider wie Keycloak, Logto, Authentik, Okta oder Auth0 an. Konten besitzen Websites und Ordner; Agenten können per Geräteanmeldung langlebige Tokens erhalten. Das Standard-`ARTIFACT_ENFORCE_OWNERSHIP=on` aktiviert die kontobasierte Zugriffskontrolle, sobald OIDC konfiguriert ist. Tragen Sie die verifizierten Anmelde-E-Mail-Adressen der Administratoren in `ARTIFACT_ADMIN_EMAILS` ein, um die Admin-Konsole zu aktivieren.
-- Aktivieren Sie die Office-Vorschau mit `ARTIFACT_WITH_GOTENBERG=on`. Die Admin-Konsole verwaltet Sperrungen, Kontingente, den Ablauf anonymer Websites und Richtlinienschalter. Legen Sie die Standard-Sichtbarkeit fest und planen Sie Backups.
-
-Die App wird als ein Docker-Image ausgeliefert, im Einzelhost-Setup mit gebündeltem Postgres. Um ein verfügbares vorgefertigtes Image zu verwenden, setzen Sie `ARTIFACT_IMAGE` und führen `make pull` aus. `make doctor` prüft die Konfiguration; `make backup` und `make restore` übernehmen Sicherung und Wiederherstellung. Für mehrere Replikate, externes Postgres und S3-kompatiblen Speicher siehe [DEPLOY.md](../DEPLOY.md).
-
-## So funktioniert es
-
-- **Anwendung und Speicher.** Next.js liefert UI und API, Postgres speichert Metadaten, und Dateien liegen auf der lokalen Festplatte oder in S3-kompatiblem Speicher. Externe Datenbank und Objektspeicher ermöglichen mehrere App-Replikate.
-- **Unveränderliche Versionen.** Jeder Upload und jede Bearbeitung schreibt eine neue Dateiversion und bewahrt frühere Inhalte. Optimistisches Sperren (`expected_version`) erkennt Konflikte bei gleichzeitigen Aktualisierungen.
-- **Isolation der Inhalte.** Vorschauen verwenden Sandbox-iframes ohne `allow-same-origin` und eine restriktive CSP, um hochgeladene Inhalte von der Plattform zu isolieren. Pfadprüfungen und Entpackgrenzen schützen vor Path Traversal und ZIP-Bomben.
-
-Architektur, Datenmodell und Anfrageabläufe finden Sie in [ARCHITECTURE.md](../ARCHITECTURE.md).
-
-## Dokumentation
-
-| Dokument | Inhalt |
+| Upload | Was sich öffnet |
 | --- | --- |
-| [SELFHOST.md](../SELFHOST.md) | Installation auf einer einzelnen Maschine mit `make up`, Backups, Upgrades, FAQ |
-| [DEPLOY.md](../DEPLOY.md) | Installation mit mehreren Replikaten: externes Postgres, Objektspeicher, OIDC |
-| [.env.example](../.env.example) | Jede Einstellung, gruppiert und erklärt |
-| [ARCHITECTURE.md](../ARCHITECTURE.md) | Systemaufbau, Datenmodell, Anfragepfade, die Sandbox |
-| [SECURITY.md](../SECURITY.md) | Bedrohungsmodell und wie man eine Schwachstelle meldet |
-| [cli/README.md](../cli/README.md) | Die CLI |
-| [src/content/publish-skill.md](../src/content/publish-skill.md) | Der API-Vertrag und die Hosting-Grenzen, wie sie Agenten ausgeliefert werden |
-| [ROADMAP.md](../ROADMAP.md) | Was als Nächstes kommt: semantische Suche, Kommentare zu Websites und mehr |
-| [CHANGELOG.md](../CHANGELOG.md) | Was sich geändert hat, Release für Release |
+| Eine einzelne HTML-Datei | Eine Seite in einer Sandbox. Sie können Text direkt auf der Seite oder den Quellcode bearbeiten und eine neue Version speichern. |
+| Ein Ordner wie `dist/` oder ein Archiv im Format ZIP, RAR, 7z, TAR, TAR.GZ oder TGZ | Eine `index.html` oder `index.htm` im Stammverzeichnis öffnet sich automatisch, auch wenn das gesamte Paket in einem einzigen übergeordneten Ordner liegt. Sonst erscheint die Dateiliste. Von der Startseite gelangen Sie über **View files** zur Liste. |
+| PDF | Ein Betrachter mit Seitennavigation und Präsentationsmodus. Suche und Textextraktion erfordern eine Textebene. Für Scans gibt es keine automatische OCR. |
+| Word oder PowerPoint | Das Original steht zum Download bereit. Aktivieren Sie Gotenberg für eine eingebettete PDF-Vorschau. |
+
+Erstellen Sie vor dem Upload statische Dateien aus Ihren Webprojekten. Der Server führt weder Projekt-Builds noch Anwendungs-Backends aus. Die Vorschau läuft in einem isolierten iframe ohne Zugriff auf die Anmeldesitzung der Plattform. Externe APIs müssen ausdrücklich zugelassen werden. Weitere Informationen finden Sie im [Leitfaden zur Laufzeitumgebung](../src/content/publish-skill.md).
+
+Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive](../SELFHOST.md#file-packages-and-the-archive-reader) beträgt standardmäßig 100 MiB nach der Komprimierung. Für den Download des Originalarchivs oder den ZIP-Export benötigen Sie die Berechtigung zum Export der Quelldateien.
+
+## Eine Version prüfen und die nächste veröffentlichen
+
+Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach aus, welche Fassung die Empfänger sehen sollen.
+
+| Ziel | Vorgehen |
+| --- | --- |
+| Immer den neuesten Stand öffnen | Teilen Sie den Hauptlink `/s/SLUG`. Mit `unlisted` erhält jeder mit dem Link Zugriff. Mit `public` ist die Site zusätzlich öffentlich auffindbar. |
+| Genau den verschickten Entwurf prüfen | Erstellen Sie einen separaten Kommentarlink für diese Version. Jeder separate Link hat eine eigene Diskussion. Widerrufen Sie ihn gesondert, auch wenn Sie den Hauptlink auf privat stellen. |
+| Die freigegebene Fassung während weiterer Änderungen finden | Kennzeichnen Sie die Fassung als [offizielle Version](OFFICIAL-VERSIONS.md). Die neueste Version, feste Links und Zugriffsrechte bleiben unverändert. |
+| Eine Änderung zurücknehmen | Stellen Sie den früheren Inhalt über den Versionsverlauf wieder her. Er wird zur neuen aktuellen Version. |
+
+Wer kommentieren darf, kann Text auswählen, auf eine Stelle in einem Bild zeigen oder einen Bereich auf einer PDF-Seite markieren. Antworten, Erwähnungen und Benachrichtigungen im Posteingang helfen, die Diskussion zu verfolgen. [Kommentare](COMMENTS.md) behalten den Bezug zur ursprünglichen Version und Position.
+
+Organisieren Sie Ihre Arbeit in Ordnern und finden Sie sie per Volltextsuche wieder. Die Suche berücksichtigt die Zugriffsrechte. Ein Kommentarlink allein erlaubt weder den Zugriff auf Quelldateien noch die Bearbeitung.
+
+## Einen Agenten verbinden
+
+Geben Sie dem Agenten eine erreichbare Serveradresse. Ein externer Agent erreicht Ihren Rechner nicht über `127.0.0.1`.
+
+- **Anleitung oder Skill** — Öffnen Sie `/for-agents` auf Ihrem Server. Der Agent kann `/for-agents.md` direkt lesen oder den [Agenten-Skill](AGENT-SKILLS.md) installieren.
+- **MCP** — Ersetzen Sie in `https://reports.example.org/mcp` den Hostnamen. Remote-Clients können OAuth oder ein persönliches Token verwenden. Kompatible Clients unterstützen die optionale [eingebettete Vorschau](MCP.md#inline-previews). Die CLI bietet auch eine [lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio).
+- **CLI** — Das Beispiel benötigt Node ab Version 24 und die Adresse eines Servers mit OIDC-Anmeldung.
+
+```bash
+npm install -g @artifact-site/cli
+artifact-site login --base https://reports.example.org
+artifact-site publish dist/ --title "Quarterly report"
+```
+
+CLI und MCP veröffentlichen standardmäßig privat. Damit alle mit dem Hauptlink die Site sehen können, verwenden Sie `artifact-site visibility SLUG unlisted` oder setzen Sie die Sichtbarkeit über `artifact_site_set_visibility` auf `unlisted`.
+
+<details>
+<summary>Einem Agenten beim Veröffentlichen eines Ordners zusehen</summary>
+
+<p align="center"><img src="assets/agent.gif" alt="Ein Programmieragent veröffentlicht einen Build-Ordner über die CLI und gibt einen Link zurück" width="820"></p>
+
+</details>
+
+Ersetzen Sie `SLUG` durch die Kennung der Site und `THREAD` durch die ID einer Diskussion aus der Liste. Der erste Befehl zeigt standardmäßig offene Diskussionen zur aktuellen Version an. Wer die Site verwaltet, kann mit `--aggregate --all-versions` beim Listenbefehl auch Rückmeldungen zu festen Links und älteren Versionen abrufen.
+
+```bash
+artifact-site comments list SLUG --status open --json
+artifact-site comments context SLUG THREAD --json
+artifact-site export SLUG --out source.zip --json
+```
+
+Prüfen Sie zuerst, welche Fassung die kommentierende Person gesehen hat. Entpacken Sie den neuesten Export in `revised/` und nehmen Sie die Änderungen vor. Setzen Sie für `BASELINE` die `versionId` aus dem Export ein.
+
+```bash
+artifact-site update SLUG revised/ --expected-version BASELINE
+```
+
+Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese ab und führen Sie die Änderungen zusammen. Prüfen Sie das Ergebnis über den Hauptlink. [CLI-Referenz](../cli/README.md) · [MCP-Werkzeuge](MCP.md)
+
+## Für ein Team einrichten
+
+1. Legen Sie `ARTIFACT_PUBLIC_URL` und die Veröffentlichungsrichtlinie in [`.env`](../.env.example) fest und richten Sie HTTPS ein. Wählen Sie `login` mit OIDC für Konten oder `token` für automatisierte Abläufe. Prüfen Sie die Konfiguration mit `make doctor`.
+2. Beginnen Sie mit [einem Host](../SELFHOST.md), PostgreSQL und lokalen Dateien. Für die Office-Vorschau setzen Sie `ARTIFACT_WITH_GOTENBERG=on`. Legen Sie Kontingente fest und testen Sie die Sicherungen vor der Freigabe.
+3. Verwenden Sie für [mehrere Replikate](../DEPLOY.md) eine externe PostgreSQL-Datenbank und gemeinsamen S3-kompatiblen Speicher. Für AWS gibt es eine [Anleitung zu S3 und RDS mit IAM](../SELFHOST.md#run-on-aws-with-iam-identities).
+
+[Zugriffsrechte](RBAC.md) · [Architektur](../ARCHITECTURE.md) · [Sicherheit und Meldung von Problemen](../SECURITY.md)
+
+## Aktueller Stand und Ausblick
+
+Diese Anleitung folgt dem Branch `main`. Vergleichen Sie Ihre Server- und CLI-Versionen mit dem [Änderungsprotokoll](../CHANGELOG.md). Neu sind unter anderem Startseiten für Ordner, optionale Vorschauen in MCP Apps und AWS IAM. Auch die PDF-Anzeige in älteren WebViews, Uploads auf schmalen Bildschirmen und die Positionierung von Kommentaren nach einem Tabwechsel wurden verbessert.
+
+Die [Roadmap](../ROADMAP.md) beschreibt Vorschläge für große Uploads und die Prüfung mehrerer Versionen, etwa einen direkten Vergleich nebeneinander. Veröffentlichungstermine stehen noch nicht fest.
 
 ## Mitwirken
 
-Die lokale Entwicklung erfordert Node 24+ und Docker:
-
-```bash
-npm install
-make dev          # ein temporäres Postgres und den Entwicklungsserver starten
-npm test          # Unit-Tests, keine externen Dienste nötig
-```
-
-Siehe [CONTRIBUTING.md](../CONTRIBUTING.md) für den Beitragsprozess, das DCO-Sign-off und die CI-Anforderungen. Melden Sie Fehler und Ideen in den [Issues](https://github.com/lexmount/artifact-site/issues); stellen Sie Fragen in den [Discussions](https://github.com/lexmount/artifact-site/discussions).
-
-Wenn artifact-site Ihnen hilft, macht ein ⭐ es für andere leichter auffindbar. Ihr Team nutzt es bereits? Melden Sie sich in den [Discussions](https://github.com/lexmount/artifact-site/discussions) — wir würden Sie gern als Nutzer aufführen.
+Lesen Sie die [Anleitung für Entwicklung und Tests](../CONTRIBUTING.md). Hier können Sie [Fehler melden](https://github.com/lexmount/artifact-site/issues) oder [Arbeitsabläufe diskutieren](https://github.com/lexmount/artifact-site/discussions).
 
 ## Lizenz
 
@@ -209,9 +152,3 @@ Lizenziert nach Ihrer Wahl unter
 Sofern Sie nicht ausdrücklich etwas anderes erklären, wird jeder Beitrag, den Sie absichtlich zur Aufnahme in dieses Projekt einreichen, wie oben doppelt lizenziert, ohne zusätzliche Bedingungen.
 
 © 2025–2026 LexMount. Komponenten von Drittanbietern sind in [NOTICE](../NOTICE) aufgeführt.
-
-### Dateipakete
-
-Ordner- und ZIP/RAR/7z/TAR/TAR.GZ/TGZ-Uploads öffnen ein Dateiverzeichnis. HTML/HTM-Dateien werden per Klick in der Sandbox dargestellt. Archive sind standardmäßig auf 50 MiB komprimierte Größe begrenzt; die Originalbytes bleiben für Benutzer mit Quellcode-Exportberechtigung zum Download erhalten. Reine Leser dürfen das Paket nicht herunterladen. Ordner werden als ZIP exportiert, einschließlich leerer Verzeichnisse, sofern der Upload-Client sie erfassen kann. Bestehende Website-Versionen und ältere API-Modi behalten ihr Verhalten.
-
-[Details zu Bereitstellung und Archivlaufzeit](../SELFHOST.md#file-packages-and-the-archive-reader).

@@ -464,7 +464,12 @@ capabilities and message continuation. It does not claim live anchor verificatio
 manifests and immutable file chunks. Read the original comment snapshot and latest editing
 baseline separately. Update/edit the same slug with `expected_version` and `operation_key`;
 never create a new site to bypass a permission failure or conflict. See the served publishing
-Skill for the complete workflow. No Agent comment mutations or notifications are added.
+Skill for the complete workflow.
+
+When asked to record the result, an editor can call `artifact_site_comment_result` to
+link a readable version of the same site to the thread. Use the revision returned by
+`artifact_site_comment_read` as `expected_revision`. The link leaves the original
+anchor and resolution state alone. Posting a reply is a separate action in the UI.
 
 ### Comment image feedback
 

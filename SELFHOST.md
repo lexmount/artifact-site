@@ -845,9 +845,12 @@ use `E2E_CHROME` to override the Chrome executable. Screenshots are written unde
 
 ## File packages and the archive reader
 
-New browser folder uploads and ZIP/RAR/7z/TAR/TAR.GZ/TGZ uploads open a generated file directory.
-HTML/HTM entries render in the existing preview sandbox. Existing website versions and
-legacy `folder`/`zip` API requests retain their original entry behavior.
+For folder and ZIP/RAR/7z/TAR/TAR.GZ/TGZ packages, the viewer checks the version manifest
+for a root `index.html` or `index.htm` (case-insensitive). It also recognizes one enclosing
+folder containing the entire package. Without a matching homepage it opens the file directory.
+**View files** opens the directory from the homepage. This also works for existing package
+versions without rewriting stored content. HTML/HTM entries render in the preview sandbox.
+Legacy `folder`/`zip` API requests retain their original entry behavior.
 
 The image includes a small resource-limited libarchive reader (`scripts/archive/reader.c`).
 For local development install libarchive headers/libraries (Debian: `libarchive-dev` and

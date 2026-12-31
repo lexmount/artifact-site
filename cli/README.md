@@ -249,7 +249,9 @@ On legacy servers, large ZIPs are extracted into a private temporary directory a
 rejects unsafe paths, duplicates and expanded content over the deployment limits advertised by
 `GET /api/auth/me` (`uploadLimits`). Older servers fall back to 300 MiB / 250 MiB per file /
 2000 files. Hidden paths and excluded directories are skipped and reported for both ZIPs and
-directories; inline ZIP uploads contain only the filtered files. A tree needs an HTML entry; a folder of images alone is rejected before upload.
+directories. Legacy inline ZIP uploads contain only the filtered files. Legacy website
+uploads need an HTML entry. Current [file packages](#file-packages-and-homepages) can open
+a directory of images without an HTML entry.
 Large HTML and PDF files use the same streaming route. Office files still require inline conversion.
 
 With an authenticated client, rerun the same command and unchanged files after an interruption.
@@ -304,10 +306,13 @@ fixed-version shares continue to show their selected version.
 
 `artifact-site visibility <slug>` reads access; append `private`, `unlisted` or `public` to change it. `unlisted` opens the same main link without exposing the work to unrelated users through discovery. `public` additionally enables public discovery. Changing to private does not revoke independent links. Ordinary sharing uses this command; `share` creates an advanced isolated discussion. Creation and copying alone never authorize sharing.
 
-### Directory-first file packages
+### File packages and homepages
 
 On servers advertising `uploadLimits.packageUploads`, publishing a directory or ZIP/RAR/7z/TAR/TAR.GZ/TGZ
-creates a directory-first package. HTML/HTM files can be opened from the directory. ZIP/RAR/7z/TAR/TAR.GZ/TGZ
+creates a file package. Current viewers open a root `index.html` or `index.htm` automatically,
+including inside a single folder that contains the whole package. Otherwise they open the
+directory. Choose **View files** to open another HTML/HTM entry. Older servers may always
+open the directory. ZIP/RAR/7z/TAR/TAR.GZ/TGZ
 bytes are uploaded unchanged, streamed to the server, and retained for authorized original
 package downloads. The default archive limit is 100 MiB; it is separate from decompressed
 content limits. Directory uploads preserve subdirectories, including empty directories.
