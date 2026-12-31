@@ -29,8 +29,10 @@ mkdirSync(target, { recursive: true });
 // The license text ships next to the code it covers (NOTICE points here); the fonts and cmaps
 // directories carry their own.
 cpSync(join(source, "LICENSE"), join(target, "LICENSE"));
-cpSync(join(source, "build", "pdf.min.mjs"), join(target, "pdf.min.mjs"));
-cpSync(join(source, "build", "pdf.worker.min.mjs"), join(target, "pdf.worker.min.mjs"));
+// Both realms need the legacy build's polyfills, including Map.getOrInsertComputed.
+for (const name of ["pdf.min.mjs", "pdf.worker.min.mjs"]) {
+  cpSync(join(source, "legacy", "build", name), join(target, name));
+}
 cpSync(join(source, "cmaps"), join(target, "cmaps"), { recursive: true });
 cpSync(join(source, "standard_fonts"), join(target, "standard_fonts"), { recursive: true });
 // v6 moved color management (qcms), JPEG2000 and JBIG2 decoding into wasm modules with their own
