@@ -19,6 +19,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   authentication token for every new Postgres connection, so the URL carries no password; the
   region comes from the RDS host name or `AWS_REGION`. See [Run on AWS with IAM
   identities](SELFHOST.md#run-on-aws-with-iam-identities).
+- Start comments beside the preview and reply from a discussion card. The
+  original quote, sharing context and draft stay with the conversation.
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.

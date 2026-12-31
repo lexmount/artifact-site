@@ -1,5 +1,6 @@
 import type { Messages } from "@/lib/i18n";
 export const comments: Messages = {
+  "Reply to {name}": "回复{name}",
   "All authorized discussions": "所有已授权讨论",
   "Each reply stays in its original discussion.": "每条回复仍保留在原讨论区。",
   "Artifact discussion": "作品评论",

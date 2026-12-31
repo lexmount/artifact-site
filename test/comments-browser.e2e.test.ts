@@ -113,7 +113,10 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.waitForNetworkIdle({idleTime:200,concurrency:2});
     expect(await page.$('.update-intent')).toBeNull();
     await page.goto(`${url}/`);
-    await page.click('.update-existing-link');
+    await page.waitForSelector('button[aria-label="More upload options"]');
+    await page.click('button[aria-label="More upload options"]');
+    await page.click('.more-menu a[href$="/me?intent=update"]');
+    await page.waitForFunction(() => location.pathname.endsWith("/me"));
     await page.waitForNetworkIdle({idleTime:200,concurrency:2});
     expect(await page.$('.update-intent')).toBeNull();
     // Learning via the same event as the coachmark also dismisses the banner.
@@ -445,6 +448,8 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.click(".comment-overflow summary");
     await page.click(".comment-original-context summary");
     expect(await page.$eval(".comment-original-context", el => el.textContent)).toContain("Quarterly artifact review");
+    // The new thread can render before the post-save refresh releases the composer.
+    await page.waitForSelector('button[aria-label="Add comment"]:not(:disabled)');
     await page.click('button[aria-label="Add comment"]');
     frame = page.frames().find(f => f.url().includes("/api/preview/"))!;
     await frame.waitForFunction(()=>document.documentElement.dataset.artifactCommentSelect === "true");
@@ -489,8 +494,14 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     }
     await page.select(".comment-source-filter select", "all");
     await page.waitForFunction(() => document.querySelector(".comment-panel")?.textContent?.includes("Clarify this heading"));
-    await chooseThread("Clarify this heading"); await click("Reply");
-    await page.waitForSelector("textarea");await page.type("textarea","Owner reply from main viewer");
+    await page.waitForSelector(".comment-card .comment-quick-reply");
+    await page.evaluate(() => {
+      const card = Array.from(document.querySelectorAll(".comment-card")).find(el => el.textContent?.includes("Clarify this heading"));
+      card!.querySelector<HTMLButtonElement>(".comment-quick-reply")!.click();
+    });
+    await page.waitForSelector(".comment-panel textarea");
+    expect(await page.$eval("textarea", el => el === document.activeElement)).toBe(true);
+    await page.type("textarea","Owner reply from main viewer");
     await page.evaluate(()=>history.replaceState(null,"",location.pathname));await page.reload();await page.waitForSelector("textarea");
     expect(await page.$eval("textarea",el=>(el as HTMLTextAreaElement).value)).toBe("Owner reply from main viewer");
     await click("Send");await page.waitForFunction(()=>!document.querySelector(".comment-composer"));
@@ -1164,7 +1175,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     expect(await page.$(".comment-error")).toBeNull();
   });
 
-  it("uses a compact floating composer or the existing sidebar without duplicate editors", async () => {
+  it("starts a draft in the side panel and keeps one editor when switching to compact mode", async () => {
     const site=(await createSite({mode:"paste",html:'<h1 style="margin:180px 100px">Select this feedback context</h1>'},{ownerId})).site;
     await page.goto(url!+`/s/${site.slug}`);
     await page.waitForSelector('button[aria-label="Add comment"]');
@@ -1175,6 +1186,11 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       await frame!.click("[data-comment-selection]");await page.waitForSelector("textarea");
     };
     await select();
+    await page.waitForSelector(".comment-panel .comment-composer-inline textarea", { visible: true });
+    expect(await page.$$(".comment-composer")).toHaveLength(1);
+    expect(await page.$eval("textarea", el => el === document.activeElement)).toBe(true);
+    await page.click('button[aria-label="Comments"]');
+    await page.waitForSelector(".comment-composer-floating textarea");
     expect(await page.$(".comment-panel")).toBeNull();
     expect(await page.$$(".comment-composer")).toHaveLength(1);
     expect(await page.$(".comment-composer-floating")).not.toBeNull();
@@ -1203,6 +1219,8 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.evaluate(()=>{const node=document.querySelector<HTMLElement>(".comment-workspace")!;node.style.removeProperty("--comment-viewport-height");node.style.removeProperty("--comment-keyboard-inset");});
     await click("Discard draft");
     await select();
+    await page.click('button[aria-label="Comments"]');
+    await page.waitForSelector(".comment-composer-floating textarea");
     const shareId=createId("shr"), pickerToken=createId("share");
     await createShare({id:shareId,siteId:site.id,token:pickerToken,tokenHash:hashToken(pickerToken),policy:"public",mode:"comment",passcodeHash:null,label:"评审分享链接名称很长用于窄屏验收".repeat(8)+"LongUnbrokenDestinationName".repeat(8),createdBy:ownerId,createdAnonId:null,expiresAt:null,versionId:null});
     await page.evaluate(slug=>window.dispatchEvent(new CustomEvent("artifact:shares-changed",{detail:{slug}})),site.slug);
