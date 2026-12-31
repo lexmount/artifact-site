@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/artifact-site-banner.png">
-    <img src="assets/artifact-site-banner.png" alt="artifact-site：给 AI 生成的网页和文档一个集中管理、分享和持续更新的地方，部署在你自己的服务器上。开源、自托管、适配 agent。" width="1000">
+    <img src="assets/artifact-site-banner.png" alt="artifact-site — 发布、评审与修订" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <a href="../README.md">English</a> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**网页和文档发一次，之后改多少版，都可以用同一个链接。**
+# 从初稿到定稿，始终用同一个链接
 
-artifact-site 是一个可以自己部署的作品空间。把你或 AI Agent 做好的数据看板、静态网站或 PDF 拖进来，评审人就能在图表旁留下批注。你可以让 Agent 对照原版和讨论修改报告，团队再打开原链接就能看到新版。
+**artifact-site** 是一个可以自己部署的网页和文档协作空间。把你或 AI Agent 做好的报告发出来，评审人直接圈出有问题的数字。Agent 能读到原文和讨论，改好后把新版发回原链接。
 
 [试用云端版](https://yours.lexmount.com/artifact-site) · [本地运行](#本地运行) · [接入 Agent](#接入-agent) · [团队部署](#团队部署) · [路线图](#近期更新与后续计划)
 
-云端版的匿名上传会在几天后过期。需要保留作品时，请先登录再上传。
+<p align="center"><img src="assets/review.zh-CN.gif" alt="评审人选中报名人数 42 并留言，Agent 修订为 43 后，仍能在版本菜单里打开两版报告。" width="900"></p>
 
-<p align="center"><img src="assets/demo.zh-CN.gif" alt="上传数据看板，打开预览，从分享设置中复制链接" width="820"></p>
+<p align="center"><em>徒步社漏算了一位报名者。总数从 42 改成 43，原来的批注仍留在第一版。</em></p>
+
+## 发附件、部署静态站，还是用 artifact-site？
+
+| 分享方式 | 适合的场景 | 报告里有个数字要改，接下来怎么办？ |
+| --- | --- | --- |
+| **artifact-site** | 多人评审、持续修订 | 直接选中数字讨论，改好后更新原链接。固定版本链接仍能查看初稿。 |
+| PDF 或 ZIP 附件 | 一次性交付 | 在回复里引用原数字，保留旧附件，再发一份修订稿。 |
+| 静态网站 | 发布构建好的站点 | 发网址和截图说明位置，重新部署网站。保留上次构建的文件方便对照。 |
 
 ## 本地运行
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-打开 **[http://127.0.0.1:4300](http://127.0.0.1:4300)**，拖入一个文件。手头没有样例的话，运行下面的命令，再上传生成的 `report.html`。
+打开 **[http://127.0.0.1:4300](http://127.0.0.1:4300)**，从刚克隆的仓库中拖入[徒步社季报](examples/trail-club.zh-CN.html)，确认上传。示例只需一个 HTML 文件，数据均为虚构。
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>季度报告</title><h1>新增注册 42 人</h1>' > report.html
-```
+试着重现动图里的修改。选中 **42** 留下批注，把 HTML 中 9 月的数字和条形图数值从 18 改成 19，总数从 42 改成 43。在同一份作品里上传新版本，重新打开原链接，再从版本菜单切回第一版。
 
-把 `42` 改成 `43`，在**同一份作品里上传新版本**。重新打开原链接查看变化，再到版本历史里找到初稿。
+<p align="center"><img src="assets/demo.zh-CN.gif" alt="上传后作品默认私有。在分享设置中选择「任何人」，保持「展示到发现页」关闭，再复制链接。" width="820"></p>
 
 示例配置只监听本机。能访问服务的人都可以上传，新作品默认私有。邀请他人前请先设置访问权限。运行 `make down` 可以停止服务并保留数据。 [浏览器要求](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+云端版的匿名上传会在几天后过期。需要保留作品时，请先登录再上传。
 
 ## 可以发布什么
 
@@ -76,7 +82,7 @@ echo '<!doctype html><meta charset="utf-8"><title>季度报告</title><h1>新增
 
 | 想让对方做什么 | 推荐做法 |
 | --- | --- |
-| 每次打开都看最新版 | 分享主链接 `/s/SLUG`。选择「不公开列出」（`unlisted`）后，拿到链接的人可以访问。选择「公开」（`public`）后，还可以通过公开列表发现它。 |
+| 每次打开都看最新版 | 分享主链接 `/s/SLUG`。在「分享设置」中选择「任何人」，拿到链接的人即可访问（`unlisted`）。开启「展示到发现页」后，作品也会出现在公开列表里（`public`）。 |
 | 只评审发出的那一版 | 创建固定到该版本的独立评论链接。每条独立链接都有自己的讨论区。主链接改回私有后，仍需单独撤销独立链接。 |
 | 修改期间仍能找到已确认的版本 | 把已确认的版本标为[正式版](OFFICIAL-VERSIONS.md)。最新版、固定链接和访问权限都不会因此改变。 |
 | 撤回一次更新 | 从历史记录中回滚。系统会把旧内容保存为新的当前版本。 |
@@ -93,20 +99,21 @@ echo '<!doctype html><meta charset="utf-8"><title>季度报告</title><h1>新增
 - **MCP**　把 `https://reports.example.org/mcp` 换成自己的地址。远程客户端可使用 OAuth 或个人令牌。启用[内嵌预览](MCP.md#inline-previews)后，兼容的客户端可以直接显示作品。CLI 也提供[本地 stdio 转接](MCP.md#local-mcp-stdio)。
 - **CLI**　下例需要 Node 24+ 和启用了 OIDC 登录的服务。请把示例域名换成你的服务地址。
 
+接入后，把你发布的示例链接和这段话一起发给 Agent。
+
+> 读一下这份报告里关于 9 月报名人数的批注。核对数字，改好条形图和总人数，再发布到原链接。如果期间有人上传了新版，先停下来告诉我改了什么。
+
+下例用的是静态项目的构建目录 `dist/`。发布单页时，把目录换成 HTML 文件路径即可。
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "山野徒步社 · 第三季度"
 ```
 
 CLI 和 MCP 默认私有发布。要允许拿到主链接的人查看作品，可运行 `artifact-site visibility SLUG unlisted`，或通过 `artifact_site_set_visibility` 将可见性设为 `unlisted`。
 
-<details>
-<summary>观看 Agent 发布文件夹的演示</summary>
-
-<p align="center"><img src="assets/agent.zh-CN.gif" alt="编程 Agent 用 CLI 发布构建目录并返回链接" width="820"></p>
-
-</details>
+<p align="center"><img src="assets/agent.zh-CN.gif" alt="用 CLI 私有发布文件夹，再单独设置主链接的访问权限。" width="800"></p>
 
 根据反馈修改时，把 `SLUG` 换成作品标识，把 `THREAD` 换成列表中的讨论 ID。第一条命令默认列出当前版本未解决的讨论。要查看固定链接和旧版本下的反馈，作品管理员可在列表命令中加上 `--aggregate --all-versions`。
 

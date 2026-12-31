@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/artifact-site-banner.png">
-    <img src="assets/artifact-site-banner.png" alt="artifact-site — Ein gemeinsamer Ort für KI-generierte Seiten und Dokumente, auf Ihrem eigenen Server. Open Source, selbst gehostet, bereit für Agenten." width="1000">
+    <img src="assets/artifact-site-banner.png" alt="artifact-site — Veröffentlichen, prüfen, überarbeiten" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <a href="../README.md">English</a> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**Veröffentlichen Sie eine Seite oder ein Dokument einmal. Der Link bleibt bei jeder Überarbeitung gleich.**
+# Ein Link vom Entwurf bis zur Freigabe
 
-Mit artifact-site verwalten Sie die Ergebnisse Ihrer Arbeit und die Ihrer KI-Agenten auf einem eigenen Server. Laden Sie ein Dashboard, eine statische Website oder ein PDF hoch. Wer den Bericht prüft, kann direkt am Diagramm einen Kommentar hinterlassen. Geben Sie einem Agenten die Diskussion und die ursprüngliche Version zur Überarbeitung. Ihr Team findet die neue Fassung unter derselben Adresse.
+Mit **artifact-site** teilen Sie Seiten und Dokumente auf Ihrem eigenen Server, ob selbst erstellt oder mit KI generiert. Wer eine falsche Zahl entdeckt, kann sie direkt im Bericht kommentieren. Ein Agent kann den Kommentar im Original nachlesen und die Korrektur unter demselben Link veröffentlichen.
 
 [Cloud-Version ausprobieren](https://yours.lexmount.com/artifact-site) · [Lokal starten](#lokal-starten) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
 
-Anonyme Uploads in der Cloud verfallen nach einigen Tagen. Melden Sie sich vor dem Hochladen an, um Ihre Arbeit zu behalten.
+<p align="center"><img src="assets/review.gif" alt="Nach einem Kommentar zur Zahl 42 korrigiert ein Agent die Anmeldezahl auf 43. Beide Fassungen sind im Versionsmenü verfügbar." width="900"></p>
 
-<p align="center"><img src="assets/demo.gif" alt="Ein Dashboard hochladen, die Vorschau öffnen und den Link aus den Freigabeeinstellungen kopieren" width="820"></p>
+<p align="center"><em>Dem Wanderverein fehlte eine Anmeldung. Aus 42 werden 43, der Kommentar bleibt beim ersten Entwurf.</em></p>
+
+## Welche Art der Freigabe passt?
+
+| Weg | Geeignet für | Wenn sich eine Zahl ändert |
+| --- | --- | --- |
+| **artifact-site** | Prüfung im Team | Zahl markieren, besprechen und am selben Link ändern. Ein fester Link zeigt weiter die erste Fassung. |
+| PDF oder ZIP | Eine Kopie senden | Zahl in der Antwort zitieren, alte Datei behalten und neue Kopie senden. |
+| Statische Website | Einen Build zeigen | URL und Bild senden, dann die Seite neu ausliefern. Alten Build zum Vergleich behalten. |
 
 ## Lokal starten
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-Öffnen Sie **[http://127.0.0.1:4300](http://127.0.0.1:4300)** und ziehen Sie eine Datei auf die Seite. Zum Ausprobieren können Sie mit diesem Befehl eine Datei erstellen und anschließend `report.html` hochladen.
+Öffnen Sie **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Ziehen Sie den [Bericht des Wandervereins](examples/trail-club.html) aus dem geklonten Repository ins Fenster und bestätigen Sie den Upload. Die HTML-Datei enthält fiktive Beispieldaten.
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>Quartalsbericht</title><h1>42 Anmeldungen</h1>' > report.html
-```
+Markieren und kommentieren Sie die **42** wie in der Demo. Ändern Sie im HTML die Zahl und den Balken für September von 18 auf 19 und die Summe von 42 auf 43. Laden Sie die neue Version auf dieselbe Site hoch. Öffnen Sie den ursprünglichen Link und wechseln Sie im Versionsmenü zurück zu v1.
 
-Ändern Sie `42` in `43` und laden Sie die Datei **als neue Version derselben Site** hoch. Öffnen Sie den ursprünglichen Link erneut und suchen Sie dann im Versionsverlauf nach dem ersten Entwurf.
+<p align="center"><img src="assets/demo.gif" alt="Privat hochladen, Anyone auswählen, öffentliche Auflistung deaktiviert lassen und den Link kopieren" width="820"></p>
 
 Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. Wer ihn erreicht, darf veröffentlichen. Neue Sites sind standardmäßig privat. Regeln Sie den Zugriff, bevor Sie andere einladen. `make down` stoppt die Dienste und erhält die Daten. [Unterstützte Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+Anonyme Uploads in der Cloud verfallen nach einigen Tagen. Melden Sie sich vor dem Hochladen an, um Ihre Arbeit zu behalten.
 
 ## Unterstützte Inhalte
 
@@ -76,7 +82,7 @@ Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach 
 
 | Ziel | Vorgehen |
 | --- | --- |
-| Immer den neuesten Stand öffnen | Teilen Sie den Hauptlink `/s/SLUG`. Mit `unlisted` erhält jeder mit dem Link Zugriff. Mit `public` ist die Site zusätzlich öffentlich auffindbar. |
+| Immer den neuesten Stand öffnen | Teilen Sie den Hauptlink `/s/SLUG`. Unter **Sharing** erlaubt **Anyone** den Zugriff per Link (`unlisted`). **List in Discover** zeigt die Site auch im öffentlichen Verzeichnis (`public`). |
 | Genau den verschickten Entwurf prüfen | Erstellen Sie einen separaten Kommentarlink für diese Version. Jeder separate Link hat eine eigene Diskussion. Widerrufen Sie ihn gesondert, auch wenn Sie den Hauptlink auf privat stellen. |
 | Die freigegebene Fassung während weiterer Änderungen finden | Kennzeichnen Sie die Fassung als [offizielle Version](OFFICIAL-VERSIONS.md). Die neueste Version, feste Links und Zugriffsrechte bleiben unverändert. |
 | Eine Änderung zurücknehmen | Stellen Sie den früheren Inhalt über den Versionsverlauf wieder her. Er wird zur neuen aktuellen Version. |
@@ -93,20 +99,21 @@ Geben Sie dem Agenten eine erreichbare Serveradresse. Ein externer Agent erreich
 - **MCP** — Ersetzen Sie in `https://reports.example.org/mcp` den Hostnamen. Remote-Clients können OAuth oder ein persönliches Token verwenden. Kompatible Clients unterstützen die optionale [eingebettete Vorschau](MCP.md#inline-previews). Die CLI bietet auch eine [lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio).
 - **CLI** — Das Beispiel benötigt Node ab Version 24 und die Adresse eines Servers mit OIDC-Anmeldung.
 
+Senden Sie dem Agenten nach der Einrichtung den Link zu Ihrem Beispiel und die folgende Bitte.
+
+> Lies den Kommentar zu den Anmeldungen im September. Prüfe die Zahl, korrigiere den Balken und die Summe und veröffentliche den Bericht unter demselben Link. Falls jemand inzwischen eine neue Version hochgeladen hat, halte an und zeige mir die Änderungen.
+
+Im Beispiel dient der Build-Ordner `dist/` als Quelle. Für eine einzelne Seite geben Sie den Pfad zur HTML-Datei an.
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "Trail Club · Q3"
 ```
 
 CLI und MCP veröffentlichen standardmäßig privat. Damit alle mit dem Hauptlink die Site sehen können, verwenden Sie `artifact-site visibility SLUG unlisted` oder setzen Sie die Sichtbarkeit über `artifact_site_set_visibility` auf `unlisted`.
 
-<details>
-<summary>Einem Agenten beim Veröffentlichen eines Ordners zusehen</summary>
-
-<p align="center"><img src="assets/agent.gif" alt="Ein Programmieragent veröffentlicht einen Build-Ordner über die CLI und gibt einen Link zurück" width="820"></p>
-
-</details>
+<p align="center"><img src="assets/agent.gif" alt="Die CLI lädt einen Ordner privat hoch und gibt danach den Hauptlink frei." width="800"></p>
 
 Ersetzen Sie `SLUG` durch die Kennung der Site und `THREAD` durch die ID einer Diskussion aus der Liste. Der erste Befehl zeigt standardmäßig offene Diskussionen zur aktuellen Version an. Wer die Site verwaltet, kann mit `--aggregate --all-versions` beim Listenbefehl auch Rückmeldungen zu festen Links und älteren Versionen abrufen.
 

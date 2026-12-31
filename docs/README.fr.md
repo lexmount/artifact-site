@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/artifact-site-banner.png">
-    <img src="assets/artifact-site-banner.png" alt="artifact-site — Un espace commun pour les pages et documents générés par l'IA, sur votre propre serveur. Open source, auto-hébergé, prêt pour les agents." width="1000">
+    <img src="assets/artifact-site-banner.png" alt="artifact-site — Publier, relire, corriger" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <a href="../README.md">English</a> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**Publiez une page ou un document une fois, puis gardez le même lien au fil des révisions.**
+# Un seul lien du brouillon à la version finale
 
-artifact-site est un espace de travail auto-hébergé pour vos créations et celles de vos agents d’IA. Déposez un tableau de bord, un site statique ou un PDF. Une personne peut commenter un graphique à l’endroit précis qui l’intéresse. Confiez ensuite la discussion et la version d’origine à un agent pour corriger le rapport. Votre équipe retrouvera la nouvelle version à la même adresse.
+Avec **artifact-site**, partagez sur votre serveur les pages et les documents que vous créez avec ou sans agent IA. Une erreur dans un graphique ? Sélectionnez le chiffre pour le commenter. Un agent peut relire la discussion dans son contexte et publier la correction à la même adresse.
 
 [Essayer la version cloud](https://yours.lexmount.com/artifact-site) · [Démarrer en local](#démarrer-en-local) · [Connecter un agent](#connecter-un-agent) · [Déployer pour une équipe](#déployer-pour-une-équipe) · [Feuille de route](#nouveautés-et-perspectives)
 
-Les fichiers déposés anonymement sur la version cloud expirent après quelques jours. Connectez-vous avant le dépôt pour conserver votre travail.
+<p align="center"><img src="assets/review.gif" alt="Une personne commente le nombre 42. Un agent le corrige en 43 et les deux versions restent accessibles dans le menu." width="900"></p>
 
-<p align="center"><img src="assets/demo.gif" alt="Dépôt d’un tableau de bord, ouverture de l’aperçu et copie du lien dans les paramètres de partage" width="820"></p>
+<p align="center"><em>Le club de randonnée avait oublié une inscription. Le total passe de 42 à 43 et le commentaire reste associé à la première version.</em></p>
+
+## Quel mode de partage choisir ?
+
+| Support | Usage | Si un chiffre change |
+| --- | --- | --- |
+| **artifact-site** | Relecture en équipe | Sélectionnez le chiffre, discutez-en et corrigez le rapport à la même URL. Un lien fixe conserve la version initiale. |
+| PDF ou ZIP | Envoi d’une copie | Citez le chiffre en réponse, gardez le premier fichier et envoyez la copie corrigée. |
+| Site statique | Mise en ligne | Envoyez le lien et une capture, puis redéployez. Gardez les anciens fichiers pour comparer. |
 
 ## Démarrer en local
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-Ouvrez **[http://127.0.0.1:4300](http://127.0.0.1:4300)** et déposez un fichier. Pour essayer avec un exemple, exécutez cette commande puis déposez `report.html`.
+Ouvrez **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Glissez le [rapport du club de randonnée](examples/trail-club.html) depuis le dépôt cloné et confirmez l’envoi. Ce fichier HTML autonome contient des données fictives.
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>Rapport trimestriel</title><h1>42 inscriptions</h1>' > report.html
-```
+Comme dans la démo, sélectionnez **42** et laissez un commentaire. Dans le HTML, faites passer le chiffre et la barre de septembre de 18 à 19, puis le total de 42 à 43. Envoyez une nouvelle version sur le même site. Rouvrez le lien initial pour retrouver la v1 dans le menu des versions.
 
-Remplacez `42` par `43` et déposez **une nouvelle version sur le même site**. Rouvrez le lien initial pour voir la modification, puis retrouvez la première ébauche dans l’historique.
+<p align="center"><img src="assets/demo.gif" alt="Envoi privé, sélection de l’option Anyone et copie du lien sans inscription au catalogue public" width="820"></p>
 
 La configuration fournie limite l’accès à cet ordinateur. Toute personne pouvant joindre le service peut publier. Les nouveaux sites sont privés par défaut. Réglez les accès avant d’inviter votre équipe. `make down` arrête les services et conserve les données. [Navigateurs compatibles](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+Les fichiers déposés anonymement sur la version cloud expirent après quelques jours. Connectez-vous avant le dépôt pour conserver votre travail.
 
 ## Contenus pris en charge
 
@@ -76,7 +82,7 @@ Si les chiffres d’un rapport trimestriel évoluent encore, choisissez le lien 
 
 | Objectif | Marche à suivre |
 | --- | --- |
-| Toujours ouvrir la dernière version | Partagez le lien principal `/s/SLUG`. Le mode `unlisted` donne accès aux personnes qui ont le lien. Le mode `public` permet aussi de découvrir le site dans les listes publiques. |
+| Toujours ouvrir la dernière version | Partagez le lien principal `/s/SLUG`. Dans **Sharing**, choisissez **Anyone** pour autoriser l’accès par lien (`unlisted`). Activez **List in Discover** pour référencer aussi le site dans le catalogue public (`public`). |
 | Relire précisément la version envoyée | Créez un lien de commentaire indépendant fixé sur cette version. Chaque lien indépendant a sa propre discussion. Révoquez-le séparément, même si vous rendez le lien principal privé. |
 | Retrouver la version validée pendant les révisions | Désignez la [version officielle](OFFICIAL-VERSIONS.md). La dernière version, les liens fixes et les autorisations restent inchangés. |
 | Annuler une mise à jour | Restaurez une version depuis l’historique. L’ancien contenu devient la nouvelle version courante. |
@@ -93,20 +99,21 @@ Utilisez une adresse accessible à l’agent. Un agent distant ne peut pas attei
 - **MCP** — Remplacez le nom d’hôte dans `https://reports.example.org/mcp`. Les clients distants peuvent utiliser OAuth ou un jeton personnel. Les clients compatibles peuvent afficher des [aperçus intégrés](MCP.md#inline-previews) si cette option est activée. La CLI fournit aussi un [relais stdio local](MCP.md#local-mcp-stdio).
 - **CLI** — Cet exemple suppose Node 24 ou plus récent et un serveur avec connexion OIDC. Remplacez l’adresse par celle de votre serveur.
 
+Une fois la connexion établie, envoyez ce message à l’agent avec le lien de votre exemple.
+
+> Lis le commentaire sur les inscriptions de septembre dans ce rapport. Vérifie le chiffre, corrige la barre et le total, puis publie le rapport à la même adresse. Si quelqu’un a publié une autre version entre-temps, arrête-toi et montre-moi ce qui a changé.
+
+Cet exemple utilise le dossier `dist/` issu de la compilation. Pour une page unique, indiquez le chemin du fichier HTML.
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "Trail Club · Q3"
 ```
 
 La CLI et MCP publient en privé par défaut. Pour donner accès à toute personne disposant du lien principal, utilisez `artifact-site visibility SLUG unlisted` ou réglez la visibilité sur `unlisted` avec `artifact_site_set_visibility`.
 
-<details>
-<summary>Voir un agent publier un dossier</summary>
-
-<p align="center"><img src="assets/agent.gif" alt="Un agent de programmation publie un dossier de fichiers compilés avec la CLI et renvoie le lien" width="820"></p>
-
-</details>
+<p align="center"><img src="assets/agent.gif" alt="Publication privée d’un dossier avec la CLI, puis autorisation d’accès par le lien principal." width="800"></p>
 
 Pour travailler à partir des retours, remplacez `SLUG` par l’identifiant du site et `THREAD` par celui d’une discussion de la liste. Par défaut, la première commande affiche les discussions ouvertes sur la version courante. Les gestionnaires du site peuvent ajouter `--aggregate --all-versions` à la commande de liste pour inclure les retours des liens fixes et des versions antérieures.
 

@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/artifact-site-banner.png">
-    <img src="docs/assets/artifact-site-banner.png" alt="artifact-site — A shared home for AI-generated pages and documents, on your own server. Open source, self-hosted, agent-ready." width="1000">
+    <img src="docs/assets/artifact-site-banner.png" alt="artifact-site — Publish, review, revise" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <strong>English</strong> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**Publish a page or document once. Keep the same link as you revise it.**
+# One link from first draft to final report
 
-artifact-site is a self-hosted workspace for the pages and documents you create with AI agents or your own tools. Drop in a dashboard, a static site or a PDF. A reviewer can comment directly on a chart. Give an agent the discussion and the original version, then publish the revised report at the same address.
+**artifact-site** is a self-hosted workspace for the pages and documents you make with AI agents or your own tools. Publish a dashboard, mark a number right on the chart and let an agent read the discussion before updating the same link.
 
 [Try the hosted version](https://yours.lexmount.com/artifact-site) · [Run locally](#run-locally) · [Connect an agent](#connect-an-agent) · [Deploy for a team](#deploy-for-a-team) · [Roadmap](#whats-available-and-whats-next)
 
-Anonymous uploads on the hosted service expire after a few days. Sign in before uploading to keep your work.
+<p align="center"><img src="docs/assets/review.gif" alt="A reviewer selects 42 signups. An agent publishes the correction to 43, and the version menu still offers both drafts." width="900"></p>
 
-<p align="center"><img src="docs/assets/demo.gif" alt="Uploading a dashboard, opening its preview and copying the link from Sharing" width="820"></p>
+<p align="center"><em>The hiking club missed one signup. The total changes from 42 to 43. The original comment stays on v1.</em></p>
+
+## Which sharing workflow fits?
+
+| Share via | Best for | When a number changes |
+| --- | --- | --- |
+| **artifact-site** | Review as a team | Select the number, discuss it and publish a fix at the same URL. A pinned link keeps the original. |
+| PDF or ZIP | Send a copy | Quote the number in a reply. Keep the first file and send a new copy. |
+| Static site | Deploy a build | Send a link and screenshot, then redeploy. Keep the old build for reference. |
 
 ## Run locally
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-Open **[http://127.0.0.1:4300](http://127.0.0.1:4300)** and drop in a file. If you need a sample, run this command and upload `report.html`.
+Open **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Drag in the [Trail Club report](docs/examples/trail-club.html) from your clone and confirm the upload. The sample is a single HTML file with fictional data.
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>Report</title><h1>42 signups</h1>' > report.html
-```
+Try the correction in the demo. Select **42** and leave a comment. Change the September count and bar from 18 to 19 and the total from 42 to 43 in the HTML. Upload a new version on the same site. Open the original link and use the version menu to revisit v1.
 
-Change `42` to `43` and upload a new version **on the same site**. Reopen the original link, then check version history for the first draft.
+<p align="center"><img src="docs/assets/demo.gif" alt="Publish privately, choose Anyone in Sharing, leave discovery off and copy the link" width="820"></p>
 
 The example configuration listens on this computer only. Anyone who can reach it can publish, and new sites are private by default. Set up access before inviting others. `make down` stops the services and keeps the data. [Browser support](CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+Anonymous uploads on the hosted service expire after a few days. Sign in before uploading to keep your work.
 
 ## What you can publish
 
@@ -76,7 +82,7 @@ Suppose the numbers in a quarterly report are still changing. Choose the link ac
 
 | Reader's goal | What to do |
 | --- | --- |
-| Always open the latest report | Share the main link, `/s/SLUG`. **Unlisted** allows link access. **Public** also allows discovery. |
+| Always open the latest report | Share the main link `/s/SLUG`. In **Sharing**, choose **Anyone** for link access (`unlisted`). Turn on **List in Discover** for public listings (`public`). |
 | Review exactly the draft you sent | Create an independent comment link pinned to that version. Each independent link has its own discussion. Revoke it separately, even if you make the main link private. |
 | Find the approved report while work continues | Mark the snapshot as [official](docs/OFFICIAL-VERSIONS.md). This leaves the latest version, pinned links and permissions unchanged. |
 | Undo an update | Roll back from history. The earlier content becomes a new current version. |
@@ -93,20 +99,21 @@ Give the agent a server address it can reach. A remote agent cannot reach your l
 - **MCP** — Connect to `https://reports.example.org/mcp` using your own hostname. Remote clients can use OAuth or a personal token. Compatible clients can show [inline previews](docs/MCP.md#inline-previews) when enabled. The CLI also provides a [local stdio relay](docs/MCP.md#local-mcp-stdio).
 - **CLI** — Use Node 24+ and the address of a deployment with OIDC sign-in for the example below.
 
+Once connected, try this request with the link to your copy of the sample.
+
+> Read the comment about September on this report. Check the count, update the bar and the total, then publish to the same link. If someone has uploaded a newer version, stop and show me what changed.
+
+Use the `dist/` folder from a static build. For a single page, pass its HTML file instead.
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "Trail Club · Q3"
 ```
 
 CLI and MCP publish privately by default. To let anyone with the main link view the site, use `artifact-site visibility SLUG unlisted` or set visibility to `unlisted` with `artifact_site_set_visibility`.
 
-<details>
-<summary>Watch an agent publish a folder</summary>
-
-<p align="center"><img src="docs/assets/agent.gif" alt="A coding agent publishing a build folder with the CLI and returning a link" width="820"></p>
-
-</details>
+<p align="center"><img src="docs/assets/agent.gif" alt="A CLI session publishes a folder privately, then enables link access with a separate visibility command" width="800"></p>
 
 To work from feedback, replace `SLUG` with the site identifier and `THREAD` with an ID from the list. The first command lists open discussions on the current version by default. Site managers can add `--aggregate --all-versions` to the list command to include feedback from pinned links and earlier drafts.
 

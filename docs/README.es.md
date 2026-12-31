@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/artifact-site-banner.png">
-    <img src="assets/artifact-site-banner.png" alt="artifact-site — Un hogar compartido para páginas y documentos generados por IA, en tu propio servidor. Código abierto, autoalojado, listo para agentes." width="1000">
+    <img src="assets/artifact-site-banner.png" alt="artifact-site — Publicar, revisar y corregir" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <a href="../README.md">English</a> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**Publica una página o un documento una vez y conserva el mismo enlace en cada revisión.**
+# Un solo enlace del borrador a la versión final
 
-artifact-site es un espacio de trabajo que alojas en tu servidor para reunir tus creaciones y las de tus agentes de IA. Sube un panel de datos, un sitio estático o un PDF. Quien revise el informe puede señalar un gráfico y dejar un comentario. Dale al agente la conversación y la versión original para que prepare los cambios. El equipo encontrará la nueva versión en la misma dirección.
+Con **artifact-site** compartes en tu servidor páginas y documentos creados por ti o por tus agentes de IA. Si detectas un error en un gráfico, selecciona la cifra y coméntala. Un agente puede leer la conversación en su contexto y publicar la corrección en la misma dirección.
 
 [Probar la versión en la nube](https://yours.lexmount.com/artifact-site) · [Ejecutar en local](#ejecutar-en-local) · [Conectar un agente](#conectar-un-agente) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
 
-Las subidas anónimas a la nube caducan al cabo de unos días. Inicia sesión antes de subir el contenido para conservarlo.
+<p align="center"><img src="assets/review.gif" alt="Una persona comenta la cifra 42. Un agente la corrige a 43 y el menú conserva ambas versiones." width="900"></p>
 
-<p align="center"><img src="assets/demo.gif" alt="Subir un panel, abrir la vista previa y copiar el enlace desde las opciones para compartir" width="820"></p>
+<p align="center"><em>Al club de senderismo le faltaba una inscripción. El total pasa de 42 a 43 y el comentario permanece en la primera versión.</em></p>
+
+## ¿Qué forma de compartir te conviene?
+
+| Medio | Uso ideal | Si cambia una cifra |
+| --- | --- | --- |
+| **artifact-site** | Revisión en equipo | Marca la cifra, coméntala y corrige el informe en la misma URL. Un enlace fijo conserva el original. |
+| PDF o ZIP | Envío de una copia | Cita la cifra en la respuesta, guarda el archivo original y envía una copia corregida. |
+| Sitio estático | Publicar un sitio | Envía la URL y una captura, y vuelve a desplegar el sitio. Guarda la versión anterior para comparar. |
 
 ## Ejecutar en local
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-Abre **[http://127.0.0.1:4300](http://127.0.0.1:4300)** y arrastra un archivo a la página. Si necesitas un ejemplo, ejecuta este comando y sube `report.html`.
+Abre **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Arrastra el [informe del club de senderismo](examples/trail-club.html) desde el repositorio clonado y confirma la subida. Es un único archivo HTML con datos ficticios.
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>Informe trimestral</title><h1>42 registros</h1>' > report.html
-```
+Como en la demo, selecciona **42** y deja un comentario. En el HTML, cambia de 18 a 19 el número y el valor de la barra de septiembre, y de 42 a 43 el total. Sube una versión nueva al mismo sitio. Vuelve a abrir el enlace original y busca la v1 en el menú de versiones.
 
-Cambia `42` por `43` y sube **una nueva versión al mismo sitio**. Vuelve a abrir el enlace original para ver el cambio y busca el primer borrador en el historial de versiones.
+<p align="center"><img src="assets/demo.gif" alt="Subida privada, selección de Anyone y copia del enlace sin incluir el sitio en el catálogo público" width="820"></p>
 
 Con la configuración de ejemplo solo se puede acceder desde este equipo. Cualquiera que tenga acceso al servicio puede publicar y los sitios nuevos son privados de forma predeterminada. Configura los permisos antes de invitar a otras personas. `make down` detiene los servicios y conserva los datos. [Navegadores compatibles](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+Las subidas anónimas a la nube caducan al cabo de unos días. Inicia sesión antes de subir el contenido para conservarlo.
 
 ## Qué puedes publicar
 
@@ -76,7 +82,7 @@ Si las cifras de un informe trimestral aún cambian, elige el enlace en función
 
 | Objetivo | Qué hacer |
 | --- | --- |
-| Abrir siempre la versión más reciente | Comparte el enlace principal `/s/SLUG`. Con `unlisted` puede acceder quien tenga el enlace. Con `public` el sitio también aparece en los listados públicos. |
+| Abrir siempre la versión más reciente | Comparte el enlace principal `/s/SLUG`. En **Sharing**, elige **Anyone** para permitir el acceso mediante enlace (`unlisted`). Activa **List in Discover** para añadir el sitio al catálogo público (`public`). |
 | Revisar exactamente el borrador enviado | Crea un enlace independiente de comentarios fijado a esa versión. Cada enlace independiente tiene su propia conversación. Revócalo por separado, incluso si vuelves a hacer privado el enlace principal. |
 | Consultar la versión aprobada mientras continúa el trabajo | Marca la [versión oficial](OFFICIAL-VERSIONS.md). Se mantienen la versión más reciente, los enlaces fijos y los permisos. |
 | Deshacer una actualización | Restaura una versión desde el historial. El contenido anterior pasa a ser la nueva versión actual. |
@@ -93,20 +99,21 @@ Usa una dirección de servidor a la que el agente pueda acceder. Un agente remot
 - **MCP** — Sustituye el nombre del servidor en `https://reports.example.org/mcp`. Los clientes remotos pueden usar OAuth o un token personal. Los clientes compatibles muestran [vistas previas integradas](MCP.md#inline-previews) si se activa la opción. La CLI ofrece también un [puente local mediante stdio](MCP.md#local-mcp-stdio).
 - **CLI** — El ejemplo requiere Node 24 o posterior y la dirección de un servidor con inicio de sesión por OIDC.
 
+Una vez conectado, envía al agente el enlace de tu ejemplo junto con este mensaje.
+
+> Lee el comentario sobre las inscripciones de septiembre en este informe. Comprueba la cifra, corrige la barra y el total y publica en el mismo enlace. Si alguien ha subido una versión nueva mientras tanto, detente y muéstrame qué ha cambiado.
+
+El ejemplo usa la carpeta `dist/` de un proyecto ya compilado. Para una sola página, indica la ruta del archivo HTML.
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "Trail Club · Q3"
 ```
 
 La CLI y MCP publican en privado por defecto. Para que cualquier persona con el enlace principal pueda ver el sitio, usa `artifact-site visibility SLUG unlisted` o establece la visibilidad en `unlisted` con `artifact_site_set_visibility`.
 
-<details>
-<summary>Ver cómo un agente publica una carpeta</summary>
-
-<p align="center"><img src="assets/agent.gif" alt="Un agente de programación publica una carpeta compilada desde la CLI y devuelve el enlace" width="820"></p>
-
-</details>
+<p align="center"><img src="assets/agent.gif" alt="La CLI publica una carpeta en privado y después habilita el acceso con el enlace principal." width="800"></p>
 
 Para trabajar a partir de los comentarios, sustituye `SLUG` por el identificador del sitio y `THREAD` por el de una conversación de la lista. El primer comando muestra por defecto las conversaciones abiertas en la versión actual. Quien administre el sitio puede añadir `--aggregate --all-versions` al comando de listado para incluir comentarios de enlaces fijos y versiones anteriores.
 

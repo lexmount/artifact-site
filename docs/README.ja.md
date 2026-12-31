@@ -2,11 +2,9 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/artifact-site-banner-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/artifact-site-banner.png">
-    <img src="assets/artifact-site-banner.png" alt="artifact-site — AI が生成したページやドキュメントを、自分のサーバー上でまとめて管理する場所。オープンソース、セルフホスト、エージェント対応。" width="1000">
+    <img src="assets/artifact-site-banner.png" alt="artifact-site — 公開、レビュー、改訂" width="1000">
   </picture>
 </p>
-
-<h1 align="center">artifact-site</h1>
 
 <p align="center">
   <a href="../README.md">English</a> |
@@ -26,15 +24,23 @@
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
 
-**ページや文書を一度公開すれば、改訂を重ねても同じリンクを使えます。**
+# 初稿から完成版まで、リンクはひとつ
 
-artifact-site は、自分や AI エージェントが作った成果物を自分のサーバーで管理できるワークスペースです。ダッシュボード、静的サイト、PDF をアップロードすると、レビュー担当者はグラフを指してコメントできます。エージェントに元の版と議論を渡して修正を依頼すれば、チームは元のリンクから改訂版を開けます。
+**artifact-site** は、自分や AI エージェントが作ったページや文書を自分のサーバーで共有できるワークスペースです。レポートの気になる数字を選んでコメントすると、エージェントは元の記述と議論を確認して、同じリンクに改訂版を公開できます。
 
 [クラウド版を試す](https://yours.lexmount.com/artifact-site) · [ローカルで起動](#ローカルで起動する) · [エージェントを接続](#エージェントを接続する) · [チームで運用](#チームで運用する) · [ロードマップ](#最近の変更と今後の予定)
 
-クラウド版に匿名でアップロードしたファイルは数日で期限切れになります。残したい場合はログインしてからアップロードしてください。
+<p align="center"><img src="assets/review.gif" alt="申込者数の 42 を選んでコメントし、エージェントが 43 に修正した後に版の一覧を開く様子" width="900"></p>
 
-<p align="center"><img src="assets/demo.gif" alt="ダッシュボードをアップロードし、プレビューを確認して共有設定からリンクをコピーする様子" width="820"></p>
+<p align="center"><em>ハイキングの申込者が一人抜けていました。合計は 42 人から 43 人に変わり、元のコメントは初稿に残ります。</em></p>
+
+## どの共有方法が向いている？
+
+| 共有方法 | 向いている用途 | 数値を訂正するとき |
+| --- | --- | --- |
+| **artifact-site** | チームでのレビュー | 数字を選んで議論し、同じ URL で更新。固定リンクから元の版も確認できます。 |
+| PDF や ZIP の添付 | 一度きりの納品 | 返信で数字を引用し、元のファイルを残して修正版を再送します。 |
+| 静的サイト | ビルドしたサイトの公開 | URL と画面の画像で場所を伝えて再デプロイします。以前のビルドを保管します。 |
 
 ## ローカルで起動する
 
@@ -47,15 +53,15 @@ cp .env.example .env
 make build up
 ```
 
-**[http://127.0.0.1:4300](http://127.0.0.1:4300)** を開いてファイルをドロップします。サンプルが必要なら、次のコマンドで `report.html` を作成してアップロードしてください。
+**[http://127.0.0.1:4300](http://127.0.0.1:4300)** を開き、クローンしたリポジトリから[ハイキングクラブのレポート](examples/trail-club.html)をドラッグしてアップロードします。架空のデータを使った単一の HTML ファイルです。
 
-```bash
-echo '<!doctype html><meta charset="utf-8"><title>四半期レポート</title><h1>新規登録 42 件</h1>' > report.html
-```
+デモと同じように **42** を選択してコメントします。HTML で 9 月の数字と棒グラフの値を 18 から 19 に、合計を 42 から 43 に変更します。同じサイトに新しい版をアップロードし、元のリンクから版のメニューを開いて初稿も確認してください。
 
-`42` を `43` に書き換え、**同じサイトに新しい版としてアップロード**します。元のリンクをもう一度開いて変更を確認し、バージョン履歴から初版を開いてみましょう。
+<p align="center"><img src="assets/demo.gif" alt="非公開でアップロードし、Anyone を選び、公開一覧に載せずにリンクをコピーする様子" width="820"></p>
 
 設定例ではこのコンピューターからのみ接続できます。サービスに接続できる人は誰でもアップロードでき、新規サイトの初期設定は非公開です。ほかの人を招く前にアクセス権を設定してください。`make down` でデータを残したままサービスを停止できます。 [対応ブラウザー](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
+
+クラウド版に匿名でアップロードしたファイルは数日で期限切れになります。残したい場合はログインしてからアップロードしてください。
 
 ## 公開できるもの
 
@@ -76,7 +82,7 @@ Web プロジェクトは事前に静的ファイルにビルドしてくださ�
 
 | 読者の目的 | 操作 |
 | --- | --- |
-| 常に最新版を開く | メインリンク `/s/SLUG` を共有します。`unlisted` ではリンクを知っている人が閲覧でき、`public` では公開一覧にも表示されます。 |
+| 常に最新版を開く | メインリンク `/s/SLUG` を共有します。**Sharing** で **Anyone** を選ぶとリンクを知る人が閲覧でき（`unlisted`）、**List in Discover** を有効にすると公開一覧にも載ります（`public`）。 |
 | 受け取った時点の原稿をレビューする | その版に固定したコメント用の独立リンクを作ります。議論はリンクごとに分かれます。メインリンクを非公開に戻しても、独立リンクは個別に取り消す必要があります。 |
 | 作業中でも承認済みの版を参照する | 対象を[正式版](OFFICIAL-VERSIONS.md)に指定します。最新版、固定リンク、アクセス権は変わりません。 |
 | 更新を取り消す | 履歴からロールバックします。過去の内容が新しい最新版になります。 |
@@ -93,20 +99,21 @@ Web プロジェクトは事前に静的ファイルにビルドしてくださ�
 - **MCP**　`https://reports.example.org/mcp` のホスト名を自分のものに置き換えます。リモート接続には OAuth または個人トークンを使えます。対応クライアントでは[埋め込みプレビュー](MCP.md#inline-previews)を有効にできます。CLI には[ローカルの stdio 中継機能](MCP.md#local-mcp-stdio)もあります。
 - **CLI**　次の例には Node 24 以上と OIDC ログインを有効にしたサーバーが必要です。アドレスを置き換えてください。
 
+接続後、公開したサンプルへのリンクと一緒に、次の依頼をエージェントに送ってみてください。
+
+> このレポートで 9 月の申込者数についてのコメントを読んでください。数字を確認し、棒グラフと合計を修正して同じリンクで公開してください。途中で誰かが更新した場合は、作業を止めて変更点を教えてください。
+
+例ではビルド済みの `dist/` を使います。単一ページの場合は HTML ファイルのパスを指定します。
+
 ```bash
 npm install -g @artifact-site/cli
 artifact-site login --base https://reports.example.org
-artifact-site publish dist/ --title "Quarterly report"
+artifact-site publish dist/ --title "Trail Club · Q3"
 ```
 
 CLI と MCP の既定の公開範囲は非公開です。メインリンクを知る人に閲覧を許可するには、`artifact-site visibility SLUG unlisted` を実行するか、`artifact_site_set_visibility` で `unlisted` を指定します。
 
-<details>
-<summary>エージェントがフォルダーを公開する様子を見る</summary>
-
-<p align="center"><img src="assets/agent.gif" alt="コーディングエージェントが CLI でビルド済みフォルダーを公開し、リンクを返す様子" width="820"></p>
-
-</details>
+<p align="center"><img src="assets/agent.gif" alt="CLI でフォルダーを非公開でアップロードしてからリンクのアクセス権を変更する様子" width="800"></p>
 
 フィードバックを反映するには、`SLUG` をサイトの識別子、`THREAD` を一覧にあるスレッド ID に置き換えます。最初のコマンドは既定で現在の版の未解決スレッドを表示します。サイト管理者は一覧コマンドに `--aggregate --all-versions` を追加すれば、固定リンクや過去の版に寄せられたコメントも確認できます。
 
