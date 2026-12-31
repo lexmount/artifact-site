@@ -194,6 +194,10 @@ function SharePanelContent({ slug, visibility: initialVisibility, onOpenChange, 
         </fieldset>}
       </div>
       {tab === "main" && <footer className="sharing-copy">
+        {ready && data && !busy && <p className="copy-audience">
+          <Link2 size={14} aria-hidden="true" />{t("Main link access")}
+          <strong>{t(MAIN_ACCESS_LABELS[accessAudience(data.policy)])}</strong>
+        </p>}
         <div className="sharing-copy-row">
           <div className="sharing-links-help">
             <button className="sharing-links-entry" disabled={!ready || busy} onClick={openLinks}><span>{t("Independent sharing links")}{data && data.links > 0 ? ` (${data.links})` : ""}</span><ChevronRight size={15}/></button>

@@ -1067,8 +1067,17 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
 .fs-bar .controls { gap: 10px; }
 .fs-bar .btn { padding: 8px 14px; font-size: 14px; }
 .fs-bar .btn.sm { padding: 8px 12px; }
-.fs-bar .device-switch { border: 1px solid var(--line); }
-.fs-bar .device-switch button { padding: 8px 11px; }
+.fs-bar .device-switch { border: 1px solid var(--line); padding: 2px; gap: 2px; border-radius: 22px; background: var(--bg); }
+.fs-bar .device-switch button { border: 0; border-radius: 20px; padding: 8px 10px; color: var(--muted); }
+.fs-bar .device-switch button:hover { background: var(--hover); }
+.fs-bar .device-switch button:focus-visible { outline-offset: -2px; }
+.fs-bar .controls > .btn, .fs-bar .official-version-trigger { border-radius: 20px; }
+.fs-bar .header-title-edit { min-width: 0; }
+.fs-stage-wrap:has(.fs-stage) { background-color: var(--hover); }
+.fs-viewer:not([data-device="desktop"]) .fs-stage { box-shadow: 0 4px 22px rgb(23 26 23 / .10); }
+@media (prefers-reduced-motion: reduce) {
+  .fs-viewer .fs-stage { transition: none; }
+}
 .fs-bar .device-switch button[aria-pressed="true"] { background: var(--green); color: var(--ink); }
 .fs-bar .share-hint { display: inline-flex; align-items: center; gap: 4px; max-width: 280px; color: var(--muted); font: 500 12px/1.3 var(--font-ui); }
 .controls-sep { height: 20px; }
@@ -1113,6 +1122,20 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
 .vp-primary-text span { font-size: 13px; }
 .ver-row { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--bg); }
 .ver-row-head { gap: 8px; }
+.history-drawer .drawer-body > * { flex: none; }
+.history-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.history-filter input { flex: 1 1 124px; min-width: 0; color: var(--ink); border: 1px solid var(--line); background: var(--paper); border-radius: 20px; padding: 8px 12px; }
+.history-filter button { white-space: normal; }
+.history-drawer .ver-row { border-radius: 16px; padding: 16px; }
+.history-drawer .ver-row-head, .history-drawer .ver-row-meta { flex-wrap: wrap; }
+.history-drawer .ver-row-actions .btn { white-space: normal; }
+.history-drawer .ver-row.is-current { background: var(--hover); border-color: var(--focus); box-shadow: none; }
+.history-drawer .ver-num { font: 650 16px var(--font-mono); }
+.history-drawer .ver-current-pill { margin-left: auto; }
+@media (max-width: 480px) {
+  .history-drawer .drawer-body { padding: 12px; gap: 12px; }
+  .history-drawer .ver-row { padding: 12px; }
+}
 .ver-num { font: 600 14px/1 var(--font-ui); }
 .ver-row-meta { font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
 .ver-current-pill { border: 0; border-radius: 6px; padding: 4px 9px; background: var(--green); color: var(--ink); font: 500 12px/1 var(--font-ui); letter-spacing: 0; text-transform: none; }
@@ -2302,7 +2325,16 @@ fieldset.share-link-controls { border: 0; padding: 0; margin: 12px 0 0; min-widt
 .sharing-dialog.is-main .sharing-option { display: flex; gap: 6px; }
 .sharing-dialog.is-main .sharing-toggle-row { display: flex; flex: 1; justify-content: space-between; font-size: 13px; min-height: 40px; }
 .sharing-dialog.is-main .sharing-copy { padding: 12px 24px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--hover) 25%, var(--bg)); }
-.sharing-dialog.is-main .sharing-copy-button { min-height: 40px; }
+.sharing-dialog.is-main .sharing-copy-button { min-height: 40px; border-radius: 22px; }
+.sharing-dialog.is-main .sharing-copy .copy-audience {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); margin: 0 0 8px; font-size: 12px;
+}
+.copy-audience strong { color: var(--ink); overflow-wrap: anywhere; }
+.sharing-dialog.is-main .sharing-audience-label { border-radius: 14px; }
+.sharing-dialog.is-main .sharing-options { border-top: 1px solid var(--line); padding-top: 10px; }
+@media (max-height: 500px) {
+  .sharing-dialog.is-main .sharing-copy .copy-audience { display: none; }
+}
 .sharing-dialog.is-main .sharing-status { min-height: 24px; margin: 0; padding-block: 3px; }
 .sharing-confirmation .sharing-discovery { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
 .scope-dialog.sharing-access-confirmation { width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; border: 0; border-radius: 14px; }

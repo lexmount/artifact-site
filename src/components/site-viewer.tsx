@@ -518,8 +518,21 @@ export default function SiteViewer(props: {
               {DEVICES.map((d) => {
                 const Icon = d.icon;
                 return (
-                  <button key={d.id} type="button" aria-pressed={device === d.id} aria-label={t(d.label)} title={t(d.label)} onClick={() => setDevice(d.id)}>
-                    <Icon size={15} />
+                  <button key={d.id} type="button" aria-pressed={device === d.id} aria-label={t(d.label)} title={t(d.label)}
+                    onClick={() => setDevice(d.id)}
+                    onKeyDown={event => {
+                      const i = DEVICES.indexOf(d);
+                      const n = DEVICES.length;
+                      const next = event.key === "ArrowRight" ? (i + 1) % n
+                        : event.key === "ArrowLeft" ? (i + n - 1) % n
+                        : event.key === "Home" ? 0 : event.key === "End" ? n - 1 : null;
+                      if (next === null || event.altKey || event.metaKey || event.ctrlKey) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setDevice(DEVICES[next].id);
+                      event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+                    }}>
+                    <Icon size={16} aria-hidden="true" />
                   </button>
                 );
               })}
