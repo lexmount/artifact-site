@@ -177,7 +177,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
       expect(await page.$eval('.sharing-links-entry', el => (el as HTMLButtonElement).disabled)).toBe(false);
       await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } }));
       await page.click('.sharing-copy-button');
-      await page.waitForFunction(() => document.querySelector('.sharing-copy p')?.textContent?.includes('Link copied'));
+      await page.waitForFunction(() => document.querySelector('.sharing-copy [role=status]')?.textContent?.includes('Link copied'));
     } finally { await context.close(); }
   });
 
@@ -231,8 +231,10 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
       expect(await page.$eval(".sharing-audiences input[type=radio]:checked", el => (el as HTMLInputElement).value)).toBe("private");
       expect(await page.$eval(".sharing-main-policy input[type=checkbox]", el => (el as HTMLInputElement).checked)).toBe(true);
       expect(await page.$eval(".sharing-dialog", el => el.parentElement === document.body && el.matches(":modal"))).toBe(true);
+      expect(await page.$eval(".copy-audience strong", el => el.textContent)).toBe("Private");
       await page.click(".sharing-copy-button");
-      await page.waitForFunction(() => document.querySelector(".sharing-copy p")?.textContent?.includes("Link copied"));
+      await page.waitForFunction(() => document.querySelector(".sharing-copy [role=status]")?.textContent?.includes("Link copied"));
+      expect(await page.$eval(".copy-audience strong", el => el.textContent)).toBe("Private");
       expect(await page.evaluate(() => document.documentElement.dataset.copiedUrl)).toBe(`${base}/s/${slug}`);
       expect((await (await api("sharing")).json()).visibility).toBe("private");
       expect((await (await api("shares")).json()).shares).toHaveLength(0);
@@ -683,7 +685,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
       await page.waitForSelector('.sharing-copy-button:not([disabled])');
       await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async () => {}}}));
       await page.click('.sharing-copy-button');
-      await page.waitForFunction(() => document.querySelector('.sharing-copy p')?.textContent?.includes('Link copied'));
+      await page.waitForFunction(() => document.querySelector('.sharing-copy [role=status]')?.textContent?.includes('Link copied'));
       expect(await page.$eval('.sharing-status',el=>el.textContent)).toBe('Sharing settings updated');
       await page.click('.sharing-links-entry');
       await page.waitForSelector(`#share-card-${link.share.id}`);
