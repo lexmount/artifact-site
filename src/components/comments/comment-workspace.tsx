@@ -90,7 +90,7 @@ export interface CommentWorkspaceProps {
   onStartSelection?: () => void;
   onTextSelectionChange?: (enabled: boolean, label: string) => void;
   selectionPosition?: {x:number;y:number} | null;
-  selectedAnchor?: CommentAnchor | null;
+  subscribeToSelection?: (handler: (anchor: CommentAnchor) => void) => () => void;
   selectionActive?: boolean;
   onCancelSelection?: () => void;
   onLocateThread?: (detail: CommentThreadDetail) => void;
@@ -155,7 +155,7 @@ function CommentWorkspaceSession(
     filePath,
     shareToken,
     onMarkersChange,
-    selectedAnchor,
+    subscribeToSelection,
     initialThreadId,
     onLocateThread,
     onDraftChange,
@@ -966,6 +966,8 @@ function CommentWorkspaceSession(
       if (!canCreate || props.historical || busy || attachmentPending) return;
       const targetScope = pendingCreationScope.current ?? defaultCreateScope();
       pendingCreationScope.current = null;
+      // Start beside the preview. The rail can still undock the same draft.
+      setOpen(true);
       setComposer({ kind: "create", anchor, targetScope });
       const saved = Object.values(storedDrafts()).find(
         (d) => d.kind === "create" && canShowCommentScope(d.scope, targetScope, false),
@@ -974,10 +976,8 @@ function CommentWorkspaceSession(
       requestId.current = null;
       setSelecting(false);
   });
-  useEffect(() => {
-    // A validated iframe selection is an external event.
-    if (selectedAnchor) acceptAnchor(selectedAnchor);
-  }, [selectedAnchor]);
+  // Only new, validated preview events should open a draft.
+  useEffect(() => subscribeToSelection?.(anchor => acceptAnchor(anchor)), [subscribeToSelection]);
   useEffect(() => {
     if (composer) editor.current?.focus();
   }, [composer, open]);
@@ -1299,6 +1299,7 @@ function CommentWorkspaceSession(
               pendingCreationScope.current = composer.targetScope ?? scope;
               setComposer(null);
               setSelecting(true);
+              if (window.matchMedia("(max-width: 899px)").matches) setOpen(false);
               props.onStartSelection?.();
             }}
           >
@@ -1475,6 +1476,7 @@ function CommentWorkspaceSession(
                 type="button"
                 data-tooltip
                 aria-label={t("Add comment")}
+                disabled={busy || attachmentPending}
                 onClick={() => begin()}
               >
                 <MessageCirclePlus size={20} />
@@ -1872,15 +1874,31 @@ function CommentWorkspaceSession(
             ) : (
               <div className="comment-threads">
                 {visibleRows.map((detail) => (
-                  <CommentSummary
-                    key={detail.thread.id}
-                    query={search}
-                    detail={detail}
-                    source={sourceLabel(detail)}
-                    userId={viewerUserId || undefined}
-                    unread={unread.unreadThreadIds.has(detail.thread.id)}
-                    onChoose={chooseSummary}
-                  />
+                  <div key={detail.thread.id} className="comment-card">
+                    <CommentSummary
+                      query={search}
+                      detail={detail}
+                      source={sourceLabel(detail)}
+                      userId={viewerUserId || undefined}
+                      unread={unread.unreadThreadIds.has(detail.thread.id)}
+                      onChoose={chooseSummary}
+                    />
+                    {detail.permissions.canReply && !composer && (
+                      <button
+                        type="button"
+                        className="comment-quick-reply"
+                        disabled={busy || attachmentPending}
+                        aria-label={t("Reply to {name}", { name: detail.messages.items[0]?.authorDisplayName || t("Participant") })}
+                        onClick={() => {
+                          choose(detail);
+                          begin({ kind: "reply", detail });
+                        }}
+                      >
+                        <MessageCircle size={14} aria-hidden="true" />
+                        {t("Reply")}
+                      </button>
+                    )}
+                  </div>
                 ))}
                 {!error && (!loading || loadedKey === viewKey) && access?.canRead && visibleRows.length === 0 && (
                   <div className="comment-empty">

@@ -280,7 +280,7 @@ function AnchoredWorkspaceContent(props: AnchoredWorkspaceProps) {
         onDismissInitialThread={() => { setInitialThreadId(undefined); bridge.clearActiveThread(); }}
         onTextSelectionChange={bridge.setTextSelection}
         onStartSelection={bridge.ready ? bridge.select : undefined}
-        selectedAnchor={bridge.selectedAnchor}
+        subscribeToSelection={bridge.subscribeToSelection}
         selectionPosition={bridge.selectionPosition}
         selectionActive={bridge.isSelecting}
         onCancelSelection={bridge.cancel}

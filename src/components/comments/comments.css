@@ -96,7 +96,42 @@
 .comment-filter-drawer { display: grid; gap: 12px; background: var(--hover); padding: 14px; border-radius: 8px; margin: 12px 0; font-size: 12px; }
 .comment-filter-drawer label { display: grid; gap: 5px; }
 .comment-filter-drawer select { width: 100%; padding: 7px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; }
-.comment-workspace .comment-summary { display: block; text-align: left; width: 100%; padding: 20px 0; border-bottom: 1px solid var(--line)!important; border-radius: 0!important; color: var(--ink); }
+.comment-workspace .comment-summary { display: block; text-align: left; width: 100%; padding: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.comment-panel .comment-threads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 1px; }
+.comment-card, .comment-panel .comment-conversation {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 2px 5px rgb(23 26 23 / .035);
+}
+.comment-card:focus-within, .comment-card:hover { border-color: var(--focus); }
+.comment-card .comment-summary:not(.btn) { border-radius: 15px; }
+.comment-card .comment-summary-quote { margin-left: 0; padding: 6px 10px; border-color: var(--focus); background: var(--hover); }
+.comment-card .comment-summary-body { margin-left: 0; }
+.comment-card .comment-summary-meta { margin-left: 0; }
+.comment-card .comment-summary .comment-unread-dot { right: 12px; }
+.comment-card .comment-author { padding-right: 10px; }
+.comment-card .comment-quick-reply:not(.btn) {
+  margin: 0 14px 12px; width: calc(100% - 28px); min-height: 34px; padding-inline: 12px;
+  justify-content: start; font-size: 13px; border: 1px solid var(--line); border-radius: 18px; color: var(--muted);
+}
+.comment-card .comment-quick-reply:not(.btn):hover { color: var(--ink); background: var(--green); }
+.comment-panel .comment-conversation { margin: 12px 0; padding: 14px; }
+.comment-panel .comment-conversation-toolbar { flex-wrap: wrap; }
+.comment-panel .comment-conversation .comment-message + .comment-message { padding-top: 12px; border-top: 1px solid var(--line); }
+.comment-panel .comment-thread-actions { margin: 18px 0 0; }
+.comment-panel .comment-thread-actions .btn, .comment-panel .comment-add, .comment-panel .btn.solid { border-radius: 24px; }
+.comment-panel .comment-panel-header { padding: 16px 16px 0; overflow-y: auto; max-height: 58%; }
+.comment-panel .comment-panel-content { padding: 0 14px; }
+.comment-panel .comment-scope-note { padding-left: 10px; border-left: 3px solid var(--green); margin-bottom: 10px; }
+.comment-panel .comment-composer-inline { margin: 10px; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.comment-panel[data-composing] .comment-composer-inline { border-top: 1px solid var(--line); max-height: calc(100% - 20px); }
+.comment-panel .comment-selection-summary { background: var(--hover); border-radius: 12px; }
+.comment-panel .comment-composer textarea { border-radius: 12px; }
+@media (max-width: 899px) {
+  .comment-panel .comment-quick-reply:not(.btn) { min-height: 44px; }
+  .comment-panel .comment-panel-header { max-height: 56%; }
+  .comment-panel .comment-panel-content { padding-inline: 10px; }
+  .comment-panel .comment-composer-inline { padding: 12px; }
+}
 .comment-summary:hover { background: var(--hover); }
 .comment-avatar { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--focus); background: var(--green); font-size: 13px; font-weight: 650; }
 .comment-author { gap: 8px; align-items: center; font-size: 12px; }
@@ -243,7 +278,7 @@
 
 .comment-panel[data-composing] > .comment-panel-header,
 .comment-panel[data-composing] > .comment-panel-content { display: none; }
-.comment-panel[data-composing] > .comment-composer-inline { border-top: 0; max-height: 100%; }
+
 .comment-destination-help { position: relative; display: inline-flex; }
 .comment-destination-help button { color: var(--muted); padding: 4px; }
 .comment-destination-help > span { display:none; position:absolute; bottom:calc(100% + 8px); left:-50px; width:250px; padding:10px 12px; border-radius:8px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.6; z-index:2; }
