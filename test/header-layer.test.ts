@@ -14,6 +14,7 @@ describe("header layering", () => {
     }));
     expect(declarations.get("position")).toBe("relative");
     expect(declarations.get("z-index")).toBe("20");
-    expect(css).toMatch(/\.hero-art video\s*\{[^}]*transform:/);
+    const landing = readFileSync(fileURLToPath(new URL("../src/components/home-landing.css", import.meta.url)), "utf8");
+    expect(landing).toMatch(/\.example-report\s*\{[^}]*transform:/);
   });
 });

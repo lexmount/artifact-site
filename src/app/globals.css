@@ -795,7 +795,7 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
 .site-header .brand img { width: 205px; height: 68px; object-fit: contain; object-position: left center; }
 .site-header nav { display: flex; align-items: center; gap: 6px; height: var(--header); }
 /* Balance the label around the link center while leaving room for the absolute loading indicator. */
-.site-header nav a { font-size: 14px; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border-radius: 7px; position: relative; white-space: nowrap; text-decoration: none; transition: background .15s; }
+.site-header nav a { font-size: 14px; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border-radius: 100px; position: relative; white-space: nowrap; text-decoration: none; transition: background .15s; }
 .site-header nav a:hover { background: var(--hover); text-decoration: none; }
 .site-header nav a.active, .site-header nav a.active:hover { background: var(--green); font-weight: 600; }
 .site-header nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -881,8 +881,6 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
 .hero-upload .paste-panel { margin-top: 4px; max-width: 520px; }
 .hero-upload .upload-error { margin: 10px 0 0; color: var(--critical); font-size: 13px; }
 .hero-upload .upload-progress { margin-top: 14px; max-width: 420px; }
-.hero-art { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.hero-art video { display: block; width: 100%; height: 370px; object-fit: contain; transform: scale(1.1); transform-origin: center; mask-image: radial-gradient(ellipse closest-side, #000 78%, transparent 100%); }
 /* Whole-window drop target (compact uploader). */
 .page-drop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(2px); }
 .page-drop-inner { display: grid; justify-items: center; gap: 8px; padding: 42px 56px; border: 1.5px dashed var(--ink); border-radius: 16px; background: var(--bg); font-size: 14px; color: var(--muted); }
@@ -1252,14 +1250,13 @@ a.admin-tile:hover strong { text-decoration: underline; text-underline-offset: 6
   .site-header .lang-switch button { min-width: 36px; padding-inline: 8px; }
   .site-header .nav-signin { padding: 8px; font-size: 13px; white-space: nowrap; }
   .site-header .header-section { order: 2; width: 100%; margin: 0; padding: 0; border: 0; }
-  .site-header nav { column-gap: 4px; }
+  .site-header nav { column-gap: 2px; }
+  .site-header nav a { padding-inline: clamp(5px, 1.8vw, 12px); font-size: clamp(12px, 3.4vw, 14px); }
   .avatar { width: 30px; height: 30px; }
   .page-main, .page-footer { width: calc(100% - 36px); }
   .hero { grid-template-columns: 1fr; padding: 42px 0 24px; gap: 16px; min-height: 0; }
   .hero h1 { font-size: 32px; }
   .hero .deck { font-size: 15px; }
-  .hero-art { width: 210px; justify-self: center; }
-  .hero-art video { height: auto; aspect-ratio: 1; }
   .hero-drop { flex-wrap: wrap; }
   .hero-drop .primary { font-size: 15px; }
   .command { padding: 12px; }
