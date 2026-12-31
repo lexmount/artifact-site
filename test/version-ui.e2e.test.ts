@@ -22,8 +22,23 @@ describe.skipIf(!base)("version UI deployed acceptance", () => {
       const versions=await page.evaluate(async s=>(await (await fetch(`/api/sites/${s}/versions`)).json()).versions,slug); expect(versions).toHaveLength(2); expect(versions.some((v:{id:string})=>v.id===created.versionId)).toBe(true);
       await text('Done'); await page.click('button[aria-label="Grid view"]'); await page.waitForSelector('.result-grid .more-button'); await page.click('.result-grid .more-button'); await text('Upload new version'); await page.waitForSelector('dialog[open]'); await text('Cancel');
       await page.goto(`${base}/s/${slug}`,{waitUntil:'networkidle2'}); expect(await page.$('.fs-bar .brand img')).not.toBeNull(); expect(await page.$('.share-hint')).toBeNull();
+      await page.focus('.device-switch button[aria-pressed="true"]');
+      await page.keyboard.press("ArrowRight");
+      await page.waitForSelector('.fs-viewer[data-device="tablet"]', { timeout: 3000 });
+      expect(await page.$eval(".device-switch button:focus", button => button.getAttribute("aria-pressed"))).toBe("true");
+      await page.keyboard.press("Home");
+      await page.waitForSelector('.fs-viewer[data-device="desktop"]');
       await page.click('.fs-bar button[aria-label="More"]'); await text('Upload new version'); await page.waitForSelector('dialog[open]'); await text('Cancel');
-      await page.click('.fs-bar button[aria-label="More"]'); await text('Version history'); await page.waitForSelector('.drawer'); await text('Upload new version'); await page.waitForSelector('dialog[open]');
+      await page.click('.fs-bar button[aria-label="More"]'); await text('Version history'); await page.waitForSelector('.drawer');
+      await page.waitForSelector('.history-filter input');
+      await page.$eval('.drawer', drawer => Promise.all(drawer.getAnimations().map(animation => animation.finished.then(() => undefined))));
+      await page.type('.history-filter input', 'v1');
+      expect(await page.$$eval('.drawer .ver-num', els => els.map(el => el.textContent))).toEqual(['v1']);
+      await page.type('.history-filter input', '8');
+      await page.waitForSelector('.history-no-match');
+      await page.click('.history-filter button');
+      expect(await page.$$('.drawer .ver-row')).toHaveLength(2);
+      await text('Upload new version'); await page.waitForSelector('dialog[open]');
       if(process.env.E2E_SCREENSHOT_DIR){mkdirSync(process.env.E2E_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.E2E_SCREENSHOT_DIR,'version-upload-desktop.png')});}
       await page.setViewport({width:390,height:844}); expect(await page.$eval('dialog',e=>e.getBoundingClientRect().width)).toBeLessThanOrEqual(390);
     } finally {

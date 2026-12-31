@@ -445,6 +445,10 @@ export const components: Messages = {
   "Forked": "另存",
   "Rolled back": "回滚",
   "Built": "构建",
+  "Find version by number": "按版本号查找",
+  "Version number": "版本号",
+  "No matching version.": "找不到这个版本。",
+  "Show all versions": "显示所有版本",
   "Version history": "版本历史",
   "Roll back to this version? A new version is added at the top of the history; neither the history nor the current content is lost.":
     "回滚到这个版本？会在历史顶部生成一个新版本，历史与当前内容都不会丢失。",
