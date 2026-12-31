@@ -45,6 +45,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   data persistence and comment inheritance instructions. Clean compiled output before packaging
   so removed commands cannot survive in the npm distribution.
 
+- Switch between cards and rows in Explore, navigate library tabs with the keyboard,
+  and return to all notifications from an empty unread list.
 - Wrap long file picker labels so the version upload dialog fits narrow screens.
 
 - Stop a lost idle Postgres connection from crashing the server. When Postgres ended an idle
