@@ -194,6 +194,10 @@ describe.skipIf(!base)("agent-first home", () => {
         await page.focus(selected);
         expect(await page.$eval(selected, el => getComputedStyle(el).outlineStyle)).toBe("solid");
         expect(await page.$('a[href$="/for-agents#cli"]')).not.toBeNull();
+        if (toggle && await toggle.isVisible()) {
+          await page.keyboard.press("Escape");
+          expect(await toggle.evaluate(el => document.activeElement === el && el.getAttribute("aria-expanded") === "false")).toBe(true);
+        }
         if (process.env.E2E_ARTIFACT_DIR && [1440, 390].includes(width)) {
           await page.click("h1");
           mkdirSync(process.env.E2E_ARTIFACT_DIR, { recursive: true });

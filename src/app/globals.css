@@ -822,7 +822,7 @@ input.field, textarea.field, .field input, .field textarea, .field select, .titl
   text-decoration: none;
   transition: background .15s;
 }
-.nav-toggle { display: none; }
+.nav-toggle, .nav-icon { display: none; }
 .site-header nav a:hover { background: var(--hover); text-decoration: none; }
 .site-header nav a.active, .site-header nav a.active:hover { background: var(--canvas); }
 .site-header nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -1354,6 +1354,26 @@ a.admin-tile:hover strong { text-decoration: underline; text-underline-offset: 6
     padding: 0;
   }
   .nav-toggle[aria-expanded="false"] + nav { display: none; }
+  .nav-toggle[aria-expanded="true"] + nav {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    border-top: 1px solid var(--line);
+    height: auto;
+    min-height: calc(100svh - 52px);
+    padding: 12px 4px;
+    gap: 4px;
+  }
+  .site-header #primary-navigation a {
+    flex: none;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    min-height: 52px;
+  }
+  .nav-icon { display: block; }
   .site-header nav { column-gap: 2px; }
   .site-header nav a { min-width: 0; flex: 1 0 auto; }
   .site-header .lang-switch button { min-width: 30px; padding-inline: 5px; }
