@@ -198,15 +198,32 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       const image=await uploadCommentAttachment(request(),site.slug,scope,new File([new Uint8Array(bytes)],`design-${i}.png`));
       await replyComment(request(),site.slug,root.detail.thread.id,{body:`Feedback ${i}\n`+"Detailed screenshot feedback. ".repeat(20),attachmentIds:[image.id],clientRequestId:crypto.randomUUID()});
     }
-    let requests=0;
-    const count=(r:import("puppeteer-core").HTTPRequest)=>{if(r.url().includes(`/comments/attachments/`) && r.method()==="GET")requests++;};
+    // The viewer also polls for changes. Measure idleness only for the requests under test.
+    type RequestEvent = import("puppeteer-core").HTTPRequest;
+    const pending = new Set<RequestEvent>();
+    let requests = 0, lastActivity = Date.now();
+    const count = (request: RequestEvent) => {
+      if (request.method() !== "GET" || !request.url().includes("/comments/attachments/")) return;
+      requests++;
+      pending.add(request);
+    };
+    const settled = (request: RequestEvent) => {
+      if (pending.delete(request)) lastActivity = Date.now();
+    };
+    const waitForImages = () => vi.waitFor(() => {
+      expect(pending.size).toBe(0);
+      expect(Date.now() - lastActivity).toBeGreaterThanOrEqual(200);
+    }, { timeout: 10000 });
     page.on("request",count);
+    page.on("requestfinished",settled);
+    page.on("requestfailed",settled);
     try {
       await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
       await page.goto(`${url}/s/${site.slug}#comment=${root.detail.thread.id}`);
       await page.waitForSelector('.comment-conversation .comment-image-slot');
       await settle();
-      await page.waitForNetworkIdle({idleTime:200});
+      lastActivity = Date.now();
+      await waitForImages();
       expect(requests).toBeLessThanOrEqual(2);
       await page.$eval('.comment-image-slot',el=>el.scrollIntoView({block:"center"}));
       await page.waitForSelector('.comment-image-preview');
@@ -215,11 +232,17 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       expect(await page.evaluate(()=>document.activeElement?.classList.contains("comment-image-preview"))).toBe(true);
       await page.$$eval('.comment-image-slot',els=>els.at(-1)!.scrollIntoView({block:"center"}));
       await page.waitForFunction(()=>!!document.querySelector('.comment-image-slot:last-child img[alt="design-11.png"]'));
-      await page.waitForNetworkIdle({idleTime:200});
+      lastActivity = Date.now();
+      await waitForImages();
       expect(requests).toBeLessThanOrEqual(4);
       await writeFile(resolve("output/acceptance/image-loading.json"),JSON.stringify({totalImages:12,requestsAfterFirstAndLastImage:requests},null,2));
       await page.screenshot({path:resolve("output/acceptance/lazy-images-mobile.png")});
-    } finally {page.off("request",count);await page.setViewport({width:1440,height:1000,isMobile:false,hasTouch:false});}
+    } finally {
+      page.off("request",count);
+      page.off("requestfinished",settled);
+      page.off("requestfailed",settled);
+      await page.setViewport({width:1440,height:1000,isMobile:false,hasTouch:false});
+    }
   });
 
   it("pages a large multi-version review without duplicates or moving the reader on refresh", async () => {
