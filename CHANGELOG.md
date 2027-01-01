@@ -5,6 +5,9 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Center the navigation, add a compact phone menu and use neutral selection
+  colours and clearer keyboard focus across the app.
+
 - Resume comment positioning when a background tab becomes visible, even if
   the preview was suspended while the page loaded.
 
@@ -22,6 +25,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   identities](SELFHOST.md#run-on-aws-with-iam-identities).
 - Start comments beside the preview and reply from a discussion card. The
   original quote, sharing context and draft stay with the conversation.
+- Organize the library around folders, search and a collapsible filter bar.
+  Select a page of results together and browse public work in a wider grid.
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.
