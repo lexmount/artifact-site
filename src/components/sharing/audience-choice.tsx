@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { Building2, Globe, KeyRound, LockKeyhole, UserRoundCheck, Minus } from "lucide-react";
 import { useT } from "@/components/locale-provider";
 import { MAIN_ACCESS_HINTS, MAIN_ACCESS_LABELS, type AccessAudience } from "./main-sharing-model";
-const icons = { private: LockKeyhole, login: UserRoundCheck, passcode: KeyRound, tenant: Building2, anyone: Globe, keep: Minus };
+export const audienceIcons = { private: LockKeyhole, login: UserRoundCheck, passcode: KeyRound, tenant: Building2, anyone: Globe, keep: Minus };
 /** The same audience card is used for individual settings and explicit batch edits. */
 export default function AudienceChoice({ id, audience, checked, onChange, organization, hint, children }: {
   id: string; audience: AccessAudience | "keep"; checked: boolean; onChange: () => void;
   organization?: string; hint?: string; children?: ReactNode;
 }) {
-  const t = useT(), Icon = icons[audience];
+  const t = useT(), Icon = audienceIcons[audience];
   return <div className={`sharing-audience-card${checked ? " is-selected" : ""}`}>
     <label className="sharing-audience-label" htmlFor={`${id}-${audience}`}>
       <Icon size={20} aria-hidden="true"/>

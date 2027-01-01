@@ -154,6 +154,7 @@ export const comments: Messages = {
   "Artifact actions": "产物操作",
   "Expand artifact actions": "展开产物操作",
   "Collapse artifact actions": "收起产物操作",
+  "Reply…": "回复…",
   "Comments": "评论",
   "Add comment": "添加评论",
   "Hide comment markers": "隐藏评论标记",

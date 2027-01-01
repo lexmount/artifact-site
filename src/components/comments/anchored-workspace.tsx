@@ -14,6 +14,7 @@ export interface AnchoredWorkspaceProps
     CommentWorkspaceProps,
     | "slug"
     | "scope"
+    | "toolbarSlot"
     | "filePath"
     | "shareToken"
     | "initialThreadId"

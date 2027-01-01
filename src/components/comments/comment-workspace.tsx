@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { replaceBrowserUrl } from "@/lib/browser-history";
 import { appPath } from "@/lib/app-path";
 import { MentionPicker } from "./mention-picker";
@@ -25,6 +26,7 @@ import {
 import { CommentToast, useCommentToast } from "./comment-toast";
 import {
   ArrowLeft,
+  Search,
   SlidersHorizontal,
   Check,
   ChevronLeft,
@@ -81,6 +83,7 @@ import {
 import "./comments.css";
 
 export interface CommentWorkspaceProps {
+  toolbarSlot?: HTMLElement | null;
   slug: string;
   scope: CommentScope;
   filePath: string;
@@ -183,9 +186,13 @@ function CommentWorkspaceSession(
   const [sort, setSort] = useState<"activity" | "newest" | "oldest">("activity");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [participatedOnly, setParticipatedOnly] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (searchOpen) searchBox.current?.focus(); }, [searchOpen]);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   useEffect(() => { const timer = setTimeout(() => setSearch(searchInput.trim()), 250); return () => clearTimeout(timer); }, [searchInput]);
+  const [expandedSheet, setExpandedSheet] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [updates, setUpdates] = useState(0);
   const [undo, setUndo] = useState<CommentThreadDetail | null>(null);
@@ -260,6 +267,11 @@ function CommentWorkspaceSession(
   const requestId = useRef<string | null>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const toolbarButton = useRef<HTMLButtonElement>(null);
+  function restoreActionFocus() {
+    const source = trigger.current ?? toolbarButton.current;
+    (source?.offsetParent ? source : workspaceRef.current)?.focus();
+  }
   const generation = useRef(0);
   const expanded = useRef({
     key: "",
@@ -1041,7 +1053,7 @@ function CommentWorkspaceSession(
     setConflict(null);
     setSelecting(false);
     props.onCancelSelection?.();
-    (trigger.current?.offsetParent ? trigger.current : workspaceRef.current)?.focus();
+    restoreActionFocus();
   }
   function discard() {
     pendingCreationScope.current = null;
@@ -1443,11 +1455,26 @@ function CommentWorkspaceSession(
           else {
             dismissInitial();
             setOpen(false);
-            (trigger.current?.offsetParent ? trigger.current : workspaceRef.current)?.focus();
+            restoreActionFocus();
           }
         }
       }}
     >
+      {props.toolbarSlot && canOfferComments && collapsed && createPortal(
+        <button type="button" className="btn icon-only viewer-comment-button" ref={toolbarButton}
+          title={t("Comments")} aria-label={t("Comments")} aria-expanded={open} aria-controls="artifact-comments"
+          disabled={attachmentPending} onClick={() => { if (open) dismissInitial(); setOpen(!open); }}>
+          <MessageCircle size={16} aria-hidden="true" />
+          {unread.hasUnread && <span className="comment-unread-dot" role="status" aria-label={t("Unread")} />}
+        </button>,
+        props.toolbarSlot,
+      )}
+      {props.toolbarSlot && collapsed && access?.canCreate && !props.historical && !open && !composer && !selecting && (
+        <button type="button" className="viewer-add-comment" onClick={() => begin()}
+          aria-label={t("Add comment")} title={t("Add comment")} disabled={busy || attachmentPending}>
+          <MessageCirclePlus size={24} aria-hidden="true" />
+        </button>
+      )}
       <div
         className="comment-rail"
         role="toolbar"
@@ -1586,6 +1613,12 @@ function CommentWorkspaceSession(
       )}
       {open && (
         <aside id="artifact-comments" className="comment-panel" data-composing={composer?.kind === "create" || undefined} aria-label={t("Comments")}>
+          {!selected && !composer && !filtersOpen && !searchOpen && (
+            <button type="button" className="discussion-size" aria-expanded={expandedSheet}
+              onClick={() => setExpandedSheet(value => !value)}>
+              {t(expandedSheet ? "Collapse" : "Expand")}
+            </button>
+          )}
           <div className="comment-panel-header">
             <p className="comment-scope-note">{t(aggregate ? "All authorized discussions" : scope.entry.kind === "main" ? "Artifact discussion" : "Independent discussion")}<br/><small>{t(aggregate ? "Each reply stays in its original discussion." : scope.entry.kind === "main" ? "Comments follow this artifact’s access settings." : "Comments here are separate from the artifact and other links.")}</small></p>
             <div className="comment-panel-heading">
@@ -1600,6 +1633,17 @@ function CommentWorkspaceSession(
                 </h2>
               )}
               <div className="comment-header-actions">
+                {!selected && <>
+                  <button type="button" className="discussion-search-toggle" data-tooltip
+                    aria-expanded={searchOpen} aria-label={t("Search comments and replies")}
+                    onClick={() => setSearchOpen(!searchOpen)}>
+                    <Search size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" data-tooltip aria-label={t("Filters")} aria-expanded={filtersOpen}
+                    onClick={() => setFiltersOpen(!filtersOpen)}>
+                    <SlidersHorizontal size={16} aria-hidden="true" />
+                  </button>
+                </>}
                 <button type="button" data-tooltip aria-label={t("Refresh comments")} onClick={() => void load()} disabled={loading}>
                   <RefreshCw size={18} />
                 </button>
@@ -1621,7 +1665,7 @@ function CommentWorkspaceSession(
                     stash();
                     dismissInitial();
                     setOpen(false);
-                    (trigger.current?.offsetParent ? trigger.current : workspaceRef.current)?.focus();
+                    restoreActionFocus();
                   }}
                 >
                   <X size={20} />
@@ -1630,12 +1674,7 @@ function CommentWorkspaceSession(
             </div>
             {!selected && (
               <>
-                <p className="comment-scope">
-                  {scope.entry.kind === "share"
-                    ? t("Only this share link · Selected version")
-                    : t("Replies stay in their original discussion.")}
-                </p>
-                <div className="comment-toolbar">
+                <div className="comment-toolbar" hidden={!filtersOpen}>
                   {overviewAllowed && (
                     <>
                       <select
@@ -1669,14 +1708,6 @@ function CommentWorkspaceSession(
                       </label>
                     </>
                   )}
-                  <button
-                    type="button"
-                    aria-label={t("Filters")}
-                    aria-expanded={filtersOpen}
-                    onClick={() => setFiltersOpen(!filtersOpen)}
-                  >
-                    <SlidersHorizontal size={17} /> {t("Filters")}
-                  </button>
                 </div>
                 {filtersOpen && (
                   <div className="comment-filter-drawer">
@@ -1725,7 +1756,7 @@ function CommentWorkspaceSession(
                   </div>
                 )}
                     {scope.entry.kind === "main" && access?.canManageSettings && mainPolicy && (
-                      <details className="comment-settings"><summary>{t("Comment permissions")}</summary><label>
+                      <details className="comment-settings" hidden={!filtersOpen}><summary>{t("Comment permissions")}</summary><label>
                         {t("Who can comment on the main link?")}
                         <select
                           value={mainPolicy}
@@ -1757,7 +1788,7 @@ function CommentWorkspaceSession(
                         </select>
                       </label></details>
                     )}
-                <div className="comment-search-field"><input className="comment-search" type="search" aria-label={t("Search comments and replies")} placeholder={t("Search comments and replies")} maxLength={200} value={searchInput} onChange={event => setSearchInput(event.target.value)} />
+                <div className="comment-search-field" hidden={!searchOpen}><input ref={searchBox} className="comment-search" type="search" aria-label={t("Search comments and replies")} placeholder={t("Search comments and replies")} maxLength={200} value={searchInput} onChange={event => setSearchInput(event.target.value)} />
                   {searchInput && <button type="button" aria-label={t("Clear search")} onClick={event => {setSearchInput("");setSearch("");event.currentTarget.parentElement?.querySelector("input")?.focus();}}><X size={16}/></button>}
                 </div>
                 {(search || status || authorFilter || shareFilter || source !== "all" || sort !== "activity" || versionFilter !== "current" || participatedOnly || unreadOnly) && <div className="comment-filter-summary">
@@ -1895,7 +1926,7 @@ function CommentWorkspaceSession(
                         }}
                       >
                         <MessageCircle size={14} aria-hidden="true" />
-                        {t("Reply")}
+                        {t("Reply…")}
                       </button>
                     )}
                   </div>

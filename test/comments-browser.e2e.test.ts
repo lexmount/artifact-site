@@ -1767,6 +1767,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       return {threadId:detail.thread.id,messageId:reply.id};
     },site);
     await page.click('button[aria-label="Comments"]');await page.waitForSelector('.comment-summary');
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) await page.click('.discussion-search-toggle');
     await page.type('.comment-search','Unique search needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique search needle'));
     const mutate=async(body:unknown,method="PATCH")=>page.evaluate(async({site,fixture,body,method})=>{
@@ -1783,6 +1784,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     const cleared=page.waitForResponse(response=>response.url().includes('/comments/aggregate?') && !new URL(response.url()).searchParams.has("q"));
     await page.$eval('.comment-search',el=>{const input=el as HTMLInputElement;const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!;set.call(input,"");input.dispatchEvent(new Event("input",{bubbles:true}));});
     await cleared;
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) await page.click('.discussion-search-toggle');
     await page.type('.comment-search','Unique search needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique search needle'));
     await page.click('.comment-summary');
@@ -1802,6 +1804,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.waitForSelector('.comment-conversation');
     await page.click('.comment-panel-heading button');
     await page.waitForFunction(expected=>(document.activeElement as HTMLElement)?.dataset.threadId===expected,{},id);
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) await page.click('.discussion-search-toggle');
     await page.type('.comment-search','unfindable-search-value');
     await page.waitForSelector('.comment-filter-summary');
     await page.waitForFunction(()=>document.querySelector('.comment-empty')?.textContent?.includes('Try another keyword'));
@@ -1826,12 +1829,14 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     },{site});
     await page.click('button[aria-label="Comments"]');
     await page.waitForSelector('.comment-summary');
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) await page.click('.discussion-search-toggle');
     await page.type('.comment-search','Unique reply needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique reply needle'));
     expect(await page.$eval('.comment-search-match mark',el=>el.textContent)).toBe('Unique reply needle');
     expect(await page.$eval('.comment-filter-summary',el=>el.textContent)).toContain('Unique reply needle');
     await page.click('button[aria-label="Clear search"]');
     expect(await page.$eval('.comment-search',el=>document.activeElement===el && (el as HTMLInputElement).value==='')).toBe(true);
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) await page.click('.discussion-search-toggle');
     await page.type('.comment-search','Unique reply needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match mark')?.textContent==='Unique reply needle');
 
