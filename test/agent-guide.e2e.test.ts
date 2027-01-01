@@ -58,6 +58,8 @@ describe.skipIf(!base)("agent connection guide", () => {
       const page = await browser.newPage(); await page.setViewport({ width: 390, height: 844 });
       await page.setExtraHTTPHeaders({ "accept-language": language });
       await page.goto(`${base}/for-agents`, { waitUntil: "networkidle0" });
+      expect(await page.$$eval(".connection-tabs button", buttons => buttons.map(button =>
+        (button as HTMLElement).innerText.trim()))).toEqual(["Agent", "CLI", "MCP"]);
       for (const mode of ["agent", "cli", "mcp"]) {
         await page.click(`#tab-${mode}`);
         await page.evaluate(() => document.querySelectorAll("details").forEach((el) => { el.open = true; }));

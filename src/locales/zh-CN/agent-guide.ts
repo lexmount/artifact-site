@@ -65,6 +65,8 @@ export const agentGuide: Messages = {
   "Start an upload": "开始上传",
   "Cancel an upload": "取消上传",
 
+  "CLI": "CLI",
+  "MCP": "MCP",
   "Hand to an agent": "交给 Agent",
   "Command-line CLI": "命令行 CLI",
   "MCP connection": "MCP 接入",

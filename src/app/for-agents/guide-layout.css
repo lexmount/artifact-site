@@ -34,7 +34,15 @@
 .publish-guide .command-large button { align-self: flex-end; background: var(--ink); border-radius: 999px; border: 0; }
 .publish-guide .steps li { grid-template-columns: 34px 1fr; gap: 4px 12px; align-items: start; margin: 0 0 32px; }
 .publish-guide .steps p { grid-column: 2; font-size: 15px; }
-.publish-guide .steps svg { color: #8674d3; width: 22px; }
+.publish-guide .guide-tab-short { display: none; }
+.publish-guide .steps { counter-reset: guide-step; }
+.publish-guide .steps li { counter-increment: guide-step; }
+.publish-guide .steps li::before {
+  content: counter(guide-step, decimal-leading-zero);
+  color: #7360b9;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
 .publish-guide .steps strong { font-size: 18px; font-weight: 500; }
 @media (min-width: 901px) {
   .publish-guide #agent:not([hidden]) { display: grid; grid-template-columns: 34% minmax(0, 1fr); column-gap: 6%; align-items: start; }
@@ -42,7 +50,13 @@
   .publish-guide #agent > :not(.steps) { grid-column: 2; }
 }
 @media (max-width: 700px) {
-  .publish-guide .connection-tabs button { font-size: 13px; padding-inline: 13px; }
-  .publish-guide .intro { font-size: 16px; }
+  .guide.publish-guide { padding-top: 16px; }
+  .publish-guide h1 { font-size: 28px; margin-bottom: 4px; }
+  .publish-guide .connection-tabs { justify-content: center; gap: 8px; padding-bottom: 16px; }
+  .publish-guide .connection-tabs button { flex: 0 1 88px; font-size: 14px; padding-inline: 12px; }
+  .publish-guide .guide-tab-label { display: none; }
+  .publish-guide .guide-tab-short { display: inline; }
+  .publish-guide .connection-guide [role="tabpanel"] { padding-block: 20px; }
+  .publish-guide .intro { font-size: 16px; margin-bottom: 12px; }
   .publish-guide .command-large { padding: 16px; }
 }
