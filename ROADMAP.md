@@ -13,11 +13,11 @@ of these would change how you use the project.
 
 | Task | What works today |
 | --- | --- |
-| Publish a report | Upload finished HTML, a static folder, an archive, a PDF or an Office file. Folder homepages open automatically when recognized. Office previews require Gotenberg. |
-| Review a draft | Use a version-pinned link for a separate discussion. Readers with permission can mark text, images or PDF regions, reply, attach screenshots and mention people. The inbox tracks replies and mentions. |
+| Publish a report | Use the homepage to upload files or copy instructions for your agent. Publish finished HTML, a static folder, an archive, a PDF or an Office file. Folder homepages open automatically when recognized. Office previews require Gotenberg. |
+| Review a draft | Use a version-pinned link for a separate discussion. Readers with permission can mark text, images or PDF regions, write in the sidebar and reply from a discussion card. The inbox tracks replies and mentions. |
 | Revise the same site | Use the [CLI](cli/README.md#revise-an-artifact-from-feedback) or [MCP](docs/MCP.md) to read feedback, inspect its original version and update the latest version. The MCP tool `artifact_site_comment_result` can link a result version to a thread without resolving it. |
-| Keep a reference copy | Mark a snapshot as [official](docs/OFFICIAL-VERSIONS.md) while newer drafts continue. Pinned links stay pinned. |
-| Find and open work | Search indexed text within your permissions. Compatible remote clients can display optional [MCP Apps previews](docs/MCP.md#inline-previews). |
+| Keep a reference copy | Look up a version by number or mark a snapshot as [official](docs/OFFICIAL-VERSIONS.md) while newer drafts continue. Pinned links stay pinned. |
+| Find and open work | Organize work in My artifacts and browse public listings in Explore. Use the API, CLI or MCP to search indexed text within your permissions. Compatible remote clients can display optional [MCP Apps previews](docs/MCP.md#inline-previews). |
 | Operate a deployment | Use PostgreSQL and local or S3-compatible storage. AWS deployments can use [IAM for S3 and RDS](SELFHOST.md#run-on-aws-with-iam-identities). |
 
 ## Next
@@ -29,11 +29,11 @@ versions. A site owner could then configure a webhook for comments, resolutions,
 published versions or changes to the official version. Delivery needs retries and
 a visible history so owners can tell whether a receiver processed an event.
 
-### Server-side search on the home page
+### Full-text search in the browser
 
-Bring the content search available to agents to the home and Explore search boxes.
-A query should find a phrase inside an accessible report even when the title omits
-that phrase. Keep the same visibility rules as the search API.
+Extend the title filters in My artifacts and Explore to search indexed text. A query
+should find a phrase inside an accessible report even when the title omits it.
+Keep the same visibility rules as the search API.
 
 ### Link previews and thumbnails
 
@@ -63,15 +63,10 @@ Explore a request for unresolved feedback that includes anchors, quotes, replies
 source versions. Let an editor associate an update with the threads it addresses
 while keeping each discussion's permissions and resolution state independent.
 
-### Tags and a team showcase
+### Tags for existing directories
 
-Allow publishers to tag a site and filter by tag. A team could curate a page of
-official versions and choose its audience without publishing every draft.
-
-### Analytics for owners
-
-Explore breakdowns by version, share link and day. Distinguish unique readers from
-opens, account for retention settings and document which data each view needs.
+Allow publishers to tag a site and filter by tag. Respect existing list permissions
+when offering suggestions or counts.
 
 ### Embedding
 
@@ -86,23 +81,8 @@ These proposals need feedback from publishers, reviewers and operators before sc
 | --- | --- |
 | Can large folders and archives upload faster? | Evaluate direct uploads to object storage, configurable object prefixes and browser-side ZIP processing. Keep the existing upload path available, support cancellation and clean up incomplete uploads. |
 | Can a reviewer take a rendered copy offline? | Explore optional PDF export for HTML reports and slides. Keep original downloads and source export permissions distinct. |
-| Which discussions should follow a revision? | Let reviewers revisit unresolved feedback alongside the new version. Retain the original anchor, author and share boundary. |
-| Should agents be able to reply in a thread? | Make authorship clear, require the appropriate permission and prevent duplicate replies on retry. Linking a result, replying and resolving are separate actions. |
 
 ## Later
-
-### Semantic search (hybrid, optional)
-
-Combine today's lexical search with an optional embedding index for current versions.
-For example, a query for “budget overrun” could also find a report titled “quota
-alerts”. Evaluate retrieval quality, indexing costs and optional summaries. Keep
-full-text search usable without a model endpoint.
-
-### A small runtime for artifacts — decision pending
-
-The current platform serves finished files. Consider whether a site-scoped key–value
-store or form submissions would justify the additional operational and permission
-model. Any such capability would need explicit opt-in, isolation and a deletion policy.
 
 ### A separate content origin
 

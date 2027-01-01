@@ -15,23 +15,25 @@
   <a href="README.es.md">Español</a>
 </p>
 
-# Webseiten und Berichte direkt im Team besprechen
+# Ein Link für alle Fassungen eines Berichts
 
-**artifact-site** bündelt interaktive Berichte, statische Websites und Dokumente aus verschiedenen Werkzeugen und KI-Agenten auf dem eigenen Server. Teilen Sie einen Link. Das Team markiert die fragliche Zahl auf der Seite. Sie oder Ihr Agent korrigieren sie, und die ursprüngliche Diskussion bleibt erhalten.
+Mit **artifact-site** veröffentlichen Sie interaktive HTML-Berichte, statische Websites und Dokumente auf Ihrem eigenen Server. Die Inhalte können von Ihnen oder Ihren KI-Agenten stammen. Wer eine falsche Zahl entdeckt, markiert sie auf der Seite, kommentiert sie in der Seitenleiste und kann später die zugehörige Korrektur prüfen.
 
-[Cloud-Version ausprobieren](https://yours.lexmount.com/artifact-site) · [Lokal starten](#lokal-starten) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
+[Lokal starten](#lokal-starten) · [Beispielbericht](examples/trail-club.html) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
 
-<p align="center"><img src="assets/review.gif" alt="Mia markiert 42. Im Auftrag des Autors veröffentlicht ein Agent die Korrektur auf 43 und verknüpft v2 mit der Diskussion zu v1." width="880"></p>
+<p align="center"><img src="assets/review.gif" alt="Mia markiert die 42 und kommentiert sie in der Seitenleiste. Derselbe Link öffnet v2 mit 43 Anmeldungen. Im ursprünglichen Thread auf v1 ist v2 vermerkt." width="880"></p>
 
-<p align="center"><em>Zwei angemeldete Personen, eine fehlende Anmeldung im Bericht. Mia kommentiert <strong>42</strong>. Der Autor beauftragt einen Agenten, per CLI die <strong>43</strong> zu veröffentlichen und v2 per MCP mit dem ursprünglichen Thread zu verknüpfen.</em></p>
+<p align="center"><em><strong>Eine Anmeldung fehlt.</strong> Mia markiert die <strong>42</strong> in v1. Der Autor korrigiert die Septemberzahl, veröffentlicht v2 mit <strong>43</strong> Anmeldungen per CLI unter derselben URL und verknüpft v2 per MCP mit der Diskussion. Der Kommentar bleibt bei v1.</em></p>
 
-## Wie lässt sich eine Korrektur prüfen?
+## Wie möchten Sie den Bericht teilen?
 
-| Freigabe | So prüft das Team die Änderung |
-| --- | --- |
-| **artifact-site** | Direkt auf der interaktiven Seite diskutieren. Der Hauptlink zeigt die Korrektur. Ein separater, fester Link behält den Entwurf mit eigener Diskussion. |
-| PDF oder ZIP als Anhang | Praktisch für die Offline-Übergabe. Eine PDF-Anmerkung oder Nachricht benennt die Stelle. Nach dem erneuten Versand die endgültige Datei abgleichen. |
-| Statisches Hosting | Passt zu einer vorhandenen Build-Pipeline. Die URL bleibt beim erneuten Deployment erhalten. Der Prüfverlauf hängt von den eingebundenen Werkzeugen ab. |
+| **artifact-site** | PDF- oder ZIP-Anhang | Statisches Hosting |
+| :--- | :--- | :--- |
+| **Bericht öffnen**<br>Interaktive Seite direkt im Browser nutzen | PDF lesen oder Dateien entpacken | Bereitgestellte Seite aufrufen |
+| **Fehler melden**<br>Text oder PDF-Bereich markieren und in der Seitenleiste antworten | Kopie kommentieren oder Stelle beschreiben | URL und Fundstelle separat senden |
+| **Korrektur veröffentlichen**<br>Hauptlink aktualisieren und Prüflink auf dem Entwurf belassen | Neue Datei verschicken | Unter derselben URL neu bereitstellen |
+| **Original prüfen**<br>Verknüpfte Korrektur im Thread von v1 nachsehen | Beide Dateien und den Austausch aufheben | Frühere Bereitstellung mit den Rückmeldungen abgleichen |
+| **Zugriff steuern**<br>Per Link ohne öffentlichen Eintrag teilen oder Einzellink widerrufen | Empfänger auswählen | Beim Hoster konfigurieren |
 
 ## Lokal starten
 
@@ -50,8 +52,6 @@ make build up
 
 Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. Wer ihn erreicht, darf veröffentlichen. Neue Sites sind standardmäßig privat. Regeln Sie den Zugriff, bevor Sie andere einladen. `make down` stoppt die Dienste und erhält die Daten. [Unterstützte Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
-Anonyme Uploads in der Cloud verfallen nach einigen Tagen. Melden Sie sich vor dem Hochladen an, um Ihre Arbeit zu behalten.
-
 ## Unterstützte Inhalte
 
 | Upload | Was sich öffnet |
@@ -69,7 +69,7 @@ Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive]
 
 ## Eine Version prüfen und die nächste veröffentlichen
 
-**Alternativ im Team prüfen.** Melden Sie sich auf einem entsprechend konfigurierten Server an und veröffentlichen Sie eine unveränderte Kopie. Eine zweite angemeldete Person mit Kommentarrecht markiert **42** über den Hauptlink und schreibt einen Kommentar. Lassen Sie v1 unverändert, bis Sie oder Ihr Agent diesen gelesen haben.
+**Gemeinsam ausprobieren.** Melden Sie sich auf einem Server mit eingerichteter Anmeldung an und laden Sie den ursprünglichen Bericht hoch. Geben Sie einer zweiten angemeldeten Person das Recht, Kommentare zu schreiben. Sie markiert **42**, wählt **Add comment** und schreibt in die Seitenleiste. Lesen Sie den Hinweis, bevor Sie v2 hochladen.
 
 <p align="center"><img src="assets/demo.gif" alt="Die private Seite bleibt gesperrt, bis der Autor den Zugriff per Link erlaubt. Sie erscheint weiterhin nicht im öffentlichen Verzeichnis." width="880"></p>
 
@@ -84,11 +84,15 @@ Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach 
 
 Wer kommentieren darf, kann Text auswählen, auf eine Stelle in einem Bild zeigen oder einen Bereich auf einer PDF-Seite markieren. Antworten, Erwähnungen und Benachrichtigungen im Posteingang helfen, die Diskussion zu verfolgen. [Kommentare](COMMENTS.md) behalten den Bezug zur ursprünglichen Version und Position.
 
-Ordnen Sie Inhalte in Ordnern. Das Verzeichnis durchsucht Titel. API, CLI und MCP durchsuchen indizierte Texte im Rahmen Ihrer Leserechte. Ein Kommentarlink allein gewährt weder Zugriff auf den Quellcode noch Bearbeitungsrechte.
+**Berichte wiederfinden.** Unter **My artifacts** organisieren Sie Berichte in Ordnern und ändern die Freigabe mehrerer Einträge auf einmal. **Explore** zeigt nur öffentlich gelistete Inhalte. Beide Ansichten bieten eine Titelsuche sowie Listen- und Rasterdarstellung.
+
+<p align="center"><img src="assets/library.gif" alt="Fünf Einträge unter My artifacts, drei unter Explore. Private Berichte und Berichte mit reiner Linkfreigabe fehlen im öffentlichen Verzeichnis." width="880"></p>
+
+API, CLI und MCP durchsuchen indizierte Texte im Rahmen Ihrer Leserechte. Ein Kommentarlink allein gewährt weder Zugriff auf den Quellcode noch Bearbeitungsrechte.
 
 ## Einen Agenten verbinden
 
-Geben Sie dem Agenten eine erreichbare Serveradresse. Ein externer Agent erreicht Ihren Rechner nicht über `127.0.0.1`.
+Verwenden Sie Ihren eigenen Agenten und eine Serveradresse, die er erreichen kann. Über `127.0.0.1` erreicht ein entfernter Agent Ihren Rechner nicht.
 
 - **Anleitung oder Skill** — Öffnen Sie `/for-agents` auf Ihrem Server. Der Agent kann `/for-agents.md` direkt lesen oder den [Agenten-Skill](AGENT-SKILLS.md) installieren.
 - **MCP** — Ersetzen Sie in `https://reports.example.org/mcp` den Hostnamen. Remote-Clients können OAuth oder ein persönliches Token verwenden. Kompatible Clients unterstützen die optionale [eingebettete Vorschau](MCP.md#inline-previews). Die CLI bietet auch eine [lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio).
@@ -98,7 +102,7 @@ Geben Sie einem MCP-Agenten mit Lesezugriff auf Diskussion und Quellcode sowie B
 
 > Prüfe den Kommentar zu September und vergleiche die kommentierte Version mit der aktuellen. Falls inzwischen eine neue Version vorliegt, halte an und zeige mir die Unterschiede. Sonst korrigiere Diagramm und Summe, veröffentliche unter derselben URL und verknüpfe die neue Version mit dem Thread. Lass ihn zur Prüfung offen.
 
-Das MCP-Werkzeug `artifact_site_comment_result` hält die zugehörige Version fest. Antworten und Abschließen sind separate Schritte.
+Ihr Agent kann die Rückmeldung lesen und die Korrektur mit `artifact_site_comment_result` verknüpfen. Dabei wird weder eine Antwort veröffentlicht noch der Thread geschlossen. Antworten schreiben Sie im Browser.
 
 **Arbeiten Sie lieber mit der CLI?** Führen Sie die Befehle im Hauptordner des Repositorys aus. Überspringen Sie die Veröffentlichung bei einem vorhandenen Bericht. Teilen Sie einen neuen Bericht und warten Sie vor der Abfrage auf Kommentare.
 
@@ -147,9 +151,9 @@ Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese a
 
 ## Aktueller Stand und Ausblick
 
-Diese Anleitung folgt dem Branch `main`. Vergleichen Sie Ihre Server- und CLI-Versionen mit dem [Änderungsprotokoll](../CHANGELOG.md). Neu sind unter anderem Startseiten für Ordner, optionale Vorschauen in MCP Apps und AWS IAM. Auch die PDF-Anzeige in älteren WebViews, Uploads auf schmalen Bildschirmen und die Positionierung von Kommentaren nach einem Tabwechsel wurden verbessert.
+Diese Anleitung bezieht sich auf `main`. Die Startseite bietet den Upload und eine kopierbare Anweisung für Ihren Agenten. Vor dem Kopieren des Links sehen Sie die Zugriffsrechte. Sie können nach Versionsnummer suchen und direkt auf der Diskussionskarte antworten. Prüfen Sie Ihre Version im [Änderungsprotokoll](../CHANGELOG.md).
 
-Die [Roadmap](../ROADMAP.md) beschreibt Vorschläge für große Uploads und die Prüfung mehrerer Versionen, etwa einen direkten Vergleich nebeneinander. Veröffentlichungstermine stehen noch nicht fest.
+Die [Roadmap](../ROADMAP.md) nennt Vorschläge wie den direkten Vergleich zweier Versionen und die Volltextsuche im Browser. Die Beispiele hier verwenden nur verfügbare Funktionen.
 
 ## Mitwirken
 

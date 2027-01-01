@@ -15,23 +15,25 @@
   <strong>Español</strong>
 </p>
 
-# Revisa las páginas y los informes de tus agentes con tu equipo
+# Un solo enlace para todas las versiones de un informe
 
-**artifact-site** reúne en tu servidor informes interactivos, sitios estáticos y documentos de distintas herramientas y agentes de IA. Comparte un enlace para que un compañero señale una cifra en la página. Puedes corregirla tú o pedírselo a un agente. La conversación queda en la versión original.
+Con **artifact-site** puedes alojar en tu servidor páginas HTML interactivas, sitios estáticos y documentos creados por ti o por tus agentes de IA. Quien revise el informe puede seleccionar una cifra, explicar el error en el panel lateral y consultar la corrección desde el comentario original.
 
-[Probar la versión en la nube](https://yours.lexmount.com/artifact-site) · [Ejecutar en local](#ejecutar-en-local) · [Conectar un agente](#conectar-un-agente) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
+[Ejecutar en local](#ejecutar-en-local) · [Informe de ejemplo](examples/trail-club.html) · [Conectar un agente](#conectar-un-agente) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
 
-<p align="center"><img src="assets/review.gif" alt="Mia selecciona 42. A petición del autor, un agente publica 43 en la misma dirección y vincula la v2 al hilo de la v1." width="880"></p>
+<p align="center"><img src="assets/review.gif" alt="Mia selecciona 42 y escribe en el panel lateral. El mismo enlace abre la v2 con 43 inscripciones. El hilo original de la v1 indica qué versión corrigió el total." width="880"></p>
 
-<p align="center"><em>Dos personas con sesión iniciada y una inscripción que faltaba. Mia comenta el <strong>42</strong>. El autor pide a un agente que publique <strong>43</strong> con la CLI y vincule la v2 al hilo original mediante MCP.</em></p>
+<p align="center"><em><strong>Faltaba una inscripción.</strong> Mia comenta el <strong>42</strong> de la v1. El autor corrige septiembre, publica la v2 con <strong>43</strong> inscripciones en la misma URL mediante la CLI y vincula la v2 al hilo mediante MCP. El comentario permanece en la v1.</em></p>
 
-## ¿Cómo se comprueba una cifra corregida?
+## ¿Cómo te conviene compartir el informe?
 
-| Forma de compartir | Cómo se comprueba el cambio |
-| --- | --- |
-| **artifact-site** | Comenta en la página interactiva. El enlace principal abre la revisión. Otro enlace puede quedar fijado al borrador con su propia conversación. |
-| PDF o ZIP adjunto | Útil para trabajar sin conexión. Anota el PDF o indica la ubicación por mensaje, vuelve a enviar el archivo y aclara cuál es la copia final. |
-| Alojamiento estático | Encaja con un proceso de compilación existente. Vuelve a desplegar en la misma URL. El historial de revisiones depende de las herramientas integradas. |
+| **artifact-site** | PDF o ZIP adjunto | Alojamiento estático |
+| :--- | :--- | :--- |
+| **Abrir el informe**<br>Usar la página interactiva en el navegador | Leer el PDF o descomprimir los archivos | Visitar la página publicada |
+| **Señalar un error**<br>Seleccionar texto o una zona del PDF y responder en el panel lateral | Anotar una copia o describir la ubicación | Enviar la URL y la ubicación por otro canal |
+| **Publicar la corrección**<br>Actualizar el enlace principal y conservar otro fijado al borrador | Enviar un archivo nuevo | Volver a desplegar en la misma URL |
+| **Consultar el original**<br>Ver la revisión vinculada al comentario de la v1 | Guardar las dos copias y la conversación | Consultar el despliegue anterior y los comentarios por separado |
+| **Controlar el acceso**<br>Compartir por enlace sin aparecer en el catálogo o revocar un enlace concreto | Elegir a los destinatarios | Configurar el acceso en el proveedor |
 
 ## Ejecutar en local
 
@@ -50,8 +52,6 @@ Abre **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Arrastra el [informe de
 
 Con la configuración de ejemplo solo se puede acceder desde este equipo. Cualquiera que tenga acceso al servicio puede publicar y los sitios nuevos son privados de forma predeterminada. Configura los permisos antes de invitar a otras personas. `make down` detiene los servicios y conserva los datos. [Navegadores compatibles](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
-Las subidas anónimas a la nube caducan al cabo de unos días. Inicia sesión antes de subir el contenido para conservarlo.
-
 ## Qué puedes publicar
 
 | Contenido | Qué se abre |
@@ -69,7 +69,7 @@ Las carpetas y los archivos comprimidos se reemplazan en su totalidad. El [lími
 
 ## Revisar una versión y publicar la siguiente
 
-**Para probar la revisión en equipo**, inicia sesión en un servidor con autenticación configurada y publica una copia intacta del ejemplo. Pide a otra persona con sesión iniciada y permiso para comentar que abra el enlace principal, seleccione **42** y deje un comentario. Mantén la v1 hasta que tú o tu agente lo hayáis leído.
+**Prueba la revisión con otra persona.** Inicia sesión en un servidor con autenticación y sube el informe original. Permite que otra persona con sesión iniciada comente. Pídele que seleccione **42**, pulse **Add comment** y escriba en el panel lateral. Lee el comentario antes de publicar la v2.
 
 <p align="center"><img src="assets/demo.gif" alt="El lector no puede abrir el informe privado. El autor permite el acceso por enlace y deja desactivada la aparición en el directorio público." width="880"></p>
 
@@ -84,11 +84,15 @@ Si las cifras de un informe trimestral aún cambian, elige el enlace en función
 
 Quienes tengan permiso para comentar pueden seleccionar texto, señalar un punto de una imagen o marcar una zona de una página PDF. Las respuestas, las menciones y las notificaciones en la bandeja de entrada permiten seguir la conversación. Los [comentarios](COMMENTS.md) conservan su versión y su ubicación originales.
 
-Organiza tu trabajo en carpetas. El directorio busca por título. Con la API, la CLI o MCP puedes buscar en el texto indexado al que tienes acceso. Un enlace para comentar por sí solo no da acceso al código fuente ni permiso para editar.
+**Encuentra tus informes.** En **My artifacts** puedes organizarlos en carpetas y cambiar los permisos de varios a la vez. **Explore** solo muestra el contenido incluido en el catálogo público. En ambas vistas puedes buscar por título y alternar entre lista y cuadrícula.
+
+<p align="center"><img src="assets/library.gif" alt="Hay cinco elementos en My artifacts y tres en Explore. Los informes privados y los accesibles solo por enlace no aparecen en el catálogo público." width="880"></p>
+
+Con la API, la CLI o MCP puedes buscar en el texto indexado al que tienes acceso. Un enlace para comentar por sí solo no da acceso al código fuente ni permiso para editar.
 
 ## Conectar un agente
 
-Usa una dirección de servidor a la que el agente pueda acceder. Un agente remoto no puede llegar a tu equipo mediante `127.0.0.1`.
+Usa tu propio agente y dale una dirección de servidor a la que pueda conectarse. Un cliente remoto no puede acceder a tu equipo a través de `127.0.0.1`.
 
 - **Guía o habilidad** — Abre `/for-agents` en tu servidor para ver las instrucciones. El agente puede leer `/for-agents.md` directamente o instalar la [habilidad para agentes](AGENT-SKILLS.md).
 - **MCP** — Sustituye el nombre del servidor en `https://reports.example.org/mcp`. Los clientes remotos pueden usar OAuth o un token personal. Los clientes compatibles muestran [vistas previas integradas](MCP.md#inline-previews) si se activa la opción. La CLI ofrece también un [puente local mediante stdio](MCP.md#local-mcp-stdio).
@@ -98,7 +102,7 @@ En el ejemplo de revisión, envía el enlace principal y esta petición a un age
 
 > Lee el comentario sobre septiembre y comprueba a qué versión corresponde. Si se ha publicado otra después, detente y muéstrame las diferencias. Si no, corrige el gráfico y el total, publica en la misma URL y vincula la nueva versión al hilo. Déjalo abierto para su revisión.
 
-La herramienta MCP `artifact_site_comment_result` registra qué versión contiene la corrección. Responder y cerrar el hilo son acciones independientes.
+Tu agente puede leer los comentarios y vincular la corrección con `artifact_site_comment_result`. Esta acción no publica una respuesta ni cierra el hilo. Responde desde la interfaz web.
 
 **¿Prefieres la CLI?** Ejecuta estos comandos desde la raíz del repositorio. Si ya publicaste el informe, omite el comando de publicación. Si acabas de crearlo, compártelo y espera a recibir comentarios antes de consultarlos.
 
@@ -147,9 +151,9 @@ Si alguien publicó mientras trabajabas, recupera la versión más reciente y co
 
 ## Novedades y próximos pasos
 
-Esta guía sigue la rama `main`. Compara las versiones del servidor y de la CLI que tienes instaladas con el [registro de cambios](../CHANGELOG.md). Las novedades incluyen la apertura automática de la página de inicio de una carpeta, vistas previas opcionales en MCP Apps y compatibilidad con AWS IAM. También se han mejorado la lectura de PDF en WebViews antiguas, las subidas en pantallas estrechas y la ubicación de los comentarios al volver a una pestaña.
+Esta guía sigue la rama `main`. La portada permite subir archivos o copiar instrucciones para tu agente. Puedes consultar el acceso antes de copiar un enlace, buscar una versión por número y responder desde la tarjeta de la conversación. Comprueba tu versión en el [registro de cambios](../CHANGELOG.md).
 
-La [hoja de ruta](../ROADMAP.md) recoge propuestas para subir archivos grandes y revisar varias versiones, incluida la comparación en paralelo. Estas propuestas aún no tienen fecha de publicación.
+La [hoja de ruta](../ROADMAP.md) incluye propuestas como comparar versiones en paralelo y buscar en el texto de los informes desde el navegador. Los ejemplos solo utilizan funciones ya disponibles.
 
 ## Contribuir
 

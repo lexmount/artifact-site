@@ -15,23 +15,25 @@
   <a href="README.es.md">Español</a>
 </p>
 
-# Annotez les rapports de vos agents directement dans le navigateur
+# Un seul lien pour toutes les versions d’un rapport
 
-**artifact-site** rassemble sur votre serveur les rapports interactifs, sites statiques et documents issus de vos outils et agents IA. Partagez un lien. Un collègue peut sélectionner un chiffre et vous pouvez le corriger ou confier la tâche à un agent. La discussion reste attachée à la version relue.
+Avec **artifact-site**, hébergez sur votre serveur les pages HTML interactives, sites statiques et documents produits par vos outils ou vos agents IA. Un lecteur peut sélectionner un chiffre, signaler une erreur dans le volet latéral et retrouver la version corrigée depuis son commentaire.
 
-[Essayer la version cloud](https://yours.lexmount.com/artifact-site) · [Démarrer en local](#démarrer-en-local) · [Connecter un agent](#connecter-un-agent) · [Déployer pour une équipe](#déployer-pour-une-équipe) · [Feuille de route](#nouveautés-et-perspectives)
+[Démarrer en local](#démarrer-en-local) · [Rapport d’exemple](examples/trail-club.html) · [Connecter un agent](#connecter-un-agent) · [Déployer pour une équipe](#déployer-pour-une-équipe) · [Feuille de route](#nouveautés-et-perspectives)
 
-<p align="center"><img src="assets/review.gif" alt="Mia sélectionne 42. À la demande de l’auteur, un agent publie 43 à la même adresse et associe la v2 au fil de la v1." width="880"></p>
+<p align="center"><img src="assets/review.gif" alt="Mia sélectionne 42 et écrit dans le volet latéral. Le même lien ouvre la v2 avec 43 inscriptions. Le fil de la v1 indique la version qui corrige le total." width="880"></p>
 
-<p align="center"><em>Deux personnes connectées, une inscription oubliée. Mia commente <strong>42</strong>. L’auteur demande à un agent de publier <strong>43</strong> avec la CLI, puis de rattacher la v2 à la discussion initiale via MCP.</em></p>
+<p align="center"><em><strong>Une inscription a été oubliée.</strong> Mia commente le <strong>42</strong> de la v1. L’auteur rectifie le chiffre de septembre, publie la v2 avec <strong>43</strong> inscriptions à la même adresse via la CLI, puis associe la v2 au fil via MCP. Le commentaire reste sur la v1.</em></p>
 
-## Comment vérifier un chiffre corrigé ?
+## Comment partager le rapport ?
 
-| Mode de partage | Vérification de la correction |
-| --- | --- |
-| **artifact-site** | Discutez directement sur la page interactive. Le lien principal affiche la nouvelle version. Un lien distinct peut rester fixé sur le brouillon avec sa propre discussion. |
-| PDF ou ZIP en pièce jointe | Pratique hors ligne. Annotez le PDF ou indiquez le passage dans un message, renvoyez le fichier et précisez quelle copie fait foi. |
-| Hébergement statique | Adapté à une chaîne de compilation existante. Redéployez à la même adresse. Le suivi des avis dépend des outils intégrés. |
+| **artifact-site** | PDF ou ZIP en pièce jointe | Hébergement statique |
+| :--- | :--- | :--- |
+| **Lire le rapport**<br>Interagir avec la page dans le navigateur | Lire le PDF ou décompresser les fichiers | Ouvrir la page déployée |
+| **Signaler une erreur**<br>Sélectionner du texte ou une zone du PDF et répondre dans le volet latéral | Annoter une copie ou décrire le passage | Envoyer séparément l’URL et l’emplacement |
+| **Publier la correction**<br>Actualiser le lien principal tout en gardant un lien fixé sur le brouillon | Renvoyer le fichier | Redéployer à la même adresse |
+| **Vérifier l’original**<br>Consulter la version associée au commentaire sur la v1 | Conserver les deux copies et les échanges | Comparer un ancien déploiement avec les retours recueillis |
+| **Gérer les accès**<br>Partager sans figurer dans le catalogue ou révoquer un lien précis | Choisir les destinataires | Configurer les droits chez l’hébergeur |
 
 ## Démarrer en local
 
@@ -50,8 +52,6 @@ Ouvrez **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Glissez le [rapport d
 
 La configuration fournie limite l’accès à cet ordinateur. Toute personne pouvant joindre le service peut publier. Les nouveaux sites sont privés par défaut. Réglez les accès avant d’inviter votre équipe. `make down` arrête les services et conserve les données. [Navigateurs compatibles](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
-Les fichiers déposés anonymement sur la version cloud expirent après quelques jours. Connectez-vous avant le dépôt pour conserver votre travail.
-
 ## Contenus pris en charge
 
 | Fichier ou dossier | Résultat à l’ouverture |
@@ -69,7 +69,7 @@ Remplacez les dossiers et les archives dans leur intégralité. La [limite par d
 
 ## Relire une version et publier la suivante
 
-**Pour essayer la relecture en équipe**, connectez-vous à un serveur où l’authentification est configurée et publiez une copie intacte du rapport. Demandez à une autre personne connectée et autorisée à commenter de sélectionner **42** sur la page principale et de laisser un avis. Gardez la v1 jusqu’à ce que vous ou votre agent ayez lu le commentaire.
+**Essayez à deux.** Connectez-vous à un serveur où l’authentification est configurée et déposez le rapport original. Autorisez une autre personne connectée à commenter. Demandez-lui de sélectionner **42**, de cliquer sur **Add comment** et d’écrire dans le volet latéral. Lisez son commentaire avant de publier la v2.
 
 <p align="center"><img src="assets/demo.gif" alt="Le lecteur ne peut pas ouvrir le rapport privé. L’auteur autorise l’accès par lien sans inscrire le rapport dans le catalogue public." width="880"></p>
 
@@ -84,11 +84,15 @@ Si les chiffres d’un rapport trimestriel évoluent encore, choisissez le lien 
 
 Les personnes autorisées à commenter peuvent sélectionner du texte, désigner un point sur une image ou délimiter une zone sur une page PDF. Réponses, mentions et notifications dans la boîte de réception permettent de suivre la discussion. Les [commentaires](COMMENTS.md) gardent leur version et leur emplacement d’origine.
 
-Classez vos travaux par dossier. Le répertoire cherche dans les titres. L’API, la CLI et MCP recherchent dans les textes indexés accessibles à votre compte. Un lien de commentaire seul ne donne accès ni au code source ni à la modification.
+**Retrouver vos rapports.** Dans **My artifacts**, classez vos rapports par dossier et modifiez le partage de plusieurs éléments à la fois. **Explore** affiche uniquement les contenus répertoriés publiquement. Dans les deux vues, recherchez par titre ou passez de la liste à la grille.
+
+<p align="center"><img src="assets/library.gif" alt="Sur cinq éléments dans My artifacts, trois figurent dans Explore. Les rapports privés ou accessibles uniquement par lien restent hors du catalogue." width="880"></p>
+
+L’API, la CLI et MCP recherchent dans les textes indexés accessibles à votre compte. Un lien de commentaire seul ne donne accès ni au code source ni à la modification.
 
 ## Connecter un agent
 
-Utilisez une adresse accessible à l’agent. Un agent distant ne peut pas atteindre votre ordinateur via `127.0.0.1`.
+Donnez à votre propre agent une adresse de serveur accessible depuis son environnement. Un client distant ne peut pas joindre votre ordinateur via `127.0.0.1`.
 
 - **Guide ou compétence** — Ouvrez `/for-agents` sur votre serveur pour obtenir les instructions. L’agent peut lire `/for-agents.md` directement ou installer la [compétence pour agents](AGENT-SKILLS.md).
 - **MCP** — Remplacez le nom d’hôte dans `https://reports.example.org/mcp`. Les clients distants peuvent utiliser OAuth ou un jeton personnel. Les clients compatibles peuvent afficher des [aperçus intégrés](MCP.md#inline-previews) si cette option est activée. La CLI fournit aussi un [relais stdio local](MCP.md#local-mcp-stdio).
@@ -98,7 +102,7 @@ Pour la relecture en équipe, envoyez le lien principal et cette consigne à un 
 
 > Lis le commentaire sur les inscriptions de septembre et vérifie la version concernée. Si une nouvelle version a été publiée depuis, arrête-toi et montre-moi les différences. Sinon, corrige le graphique et le total, publie à la même adresse et associe la nouvelle version au fil. Laisse-le ouvert pour vérification.
 
-L’outil MCP `artifact_site_comment_result` indique dans quelle version la correction a été apportée. Répondre et clore le fil sont deux opérations distinctes.
+Votre agent peut lire les retours et associer la correction avec `artifact_site_comment_result`. Cette action ne publie aucune réponse et laisse le fil ouvert. Pour répondre, utilisez l’interface web.
 
 **Vous préférez la CLI ?** Exécutez ces commandes à la racine du dépôt. Si le rapport existe déjà, sautez la publication. Pour un nouveau rapport, partagez-le et attendez les retours avant de les consulter.
 
@@ -147,9 +151,9 @@ Si quelqu’un a publié entre-temps, récupérez la dernière version et fusion
 
 ## Nouveautés et perspectives
 
-Ce guide suit la branche `main`. Comparez les versions installées du serveur et de la CLI au [journal des modifications](../CHANGELOG.md). Les changements récents incluent l’ouverture automatique des pages d’accueil des dossiers, les aperçus facultatifs dans MCP Apps et la prise en charge d’AWS IAM. Ils améliorent aussi la lecture des PDF dans les anciennes WebViews, l’envoi sur petit écran et le positionnement des commentaires au retour dans un onglet.
+Ce guide suit la branche `main`. Depuis l’accueil, déposez un fichier ou copiez les instructions pour votre agent. Vérifiez les accès avant de copier un lien, recherchez une version par numéro et répondez directement sur la fiche de discussion. Consultez le [journal des modifications](../CHANGELOG.md) pour votre version.
 
-La [feuille de route](../ROADMAP.md) présente des pistes pour les envois volumineux et la relecture entre versions, dont la comparaison côte à côte. Aucune date de sortie n’est fixée pour ces propositions.
+La [feuille de route](../ROADMAP.md) présente des propositions comme la comparaison côte à côte et la recherche dans le texte des rapports depuis le navigateur. Les exemples utilisent les fonctions disponibles aujourd’hui.
 
 ## Contribuer
 

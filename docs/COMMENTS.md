@@ -4,6 +4,10 @@ Comments belong to the version and discussion in which they were written. Reader
 permission can select text, mark regions, reply with images, mention people and follow
 activity in their inbox. A later version can be linked to a thread without moving it.
 
+Select text in the preview and choose **Add comment** to write beside the page.
+Use **Reply** on a discussion card for a web reply. The MCP result tool links a
+revision to the original thread and leaves the discussion open.
+
 See the [CLI example](../cli/README.md#revise-an-artifact-from-feedback) and
 [MCP tools](MCP.md#comment-driven-revisions) for the current feedback workflow.
 The sections below record successive implementation stages. Limits described for a

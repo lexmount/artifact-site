@@ -15,23 +15,25 @@
   <a href="docs/README.es.md">Español</a>
 </p>
 
-# Share and review AI-generated pages and reports
+# One report link for every revision
 
-**artifact-site** is a self-hosted home for interactive reports, static sites and documents from any tool or AI agent. Send one link. A teammate can select a number on the page, and you or your agent can fix it without losing the original discussion.
+**artifact-site** lets you self-host interactive HTML, static sites and documents from your own tools or AI agents. A reviewer can select a number on the page, explain the error in the sidebar and see which revision fixed it.
 
-[Try the hosted version](https://yours.lexmount.com/artifact-site) · [Run locally](#run-locally) · [Connect an agent](#connect-an-agent) · [Deploy for a team](#deploy-for-a-team) · [Roadmap](#whats-available-and-whats-next)
+[Run locally](#run-locally) · [View sample HTML](docs/examples/trail-club.html) · [Connect an agent](#connect-an-agent) · [Deploy for a team](#deploy-for-a-team) · [Roadmap](#whats-available-and-whats-next)
 
-<p align="center"><img src="docs/assets/review.gif" alt="Mia selects 42 in the report. At the author's request an agent publishes 43 at the same URL. The v1 thread records the correction in v2." width="880"></p>
+<p align="center"><img src="docs/assets/review.gif" alt="Mia selects 42, types a comment in the sidebar and asks for a recount. The link opens v2 with 43, and the original v1 thread points to v2." width="880"></p>
 
-<p align="center"><em>Two signed-in accounts, one missed signup. The reviewer flags <strong>42</strong>. The author asks an agent to publish <strong>43</strong> with the CLI and record v2 on the original thread via MCP.</em></p>
+<p align="center"><em><strong>One missing signup.</strong> Mia flags <strong>42</strong> on v1. The author corrects September’s count, publishes <strong>43</strong> at the same URL using the CLI and explicitly links v2 to the original thread via MCP. The comment stays on v1.</em></p>
 
-## What happens when a number changes?
+## Which way should you share a report?
 
-| How you share | How reviewers check the correction |
-| --- | --- |
-| **artifact-site** | Review the live page in context. The main link opens the revision. A separate link can stay on the draft with its own discussion. |
-| PDF or ZIP attachment | A convenient offline copy. Mark up the PDF or describe the change, send a replacement and agree which file is final. |
-| Static hosting | A good fit for an existing build pipeline. Redeploy at the same URL. Review history depends on the tools you connect. |
+| **artifact-site** | PDF or ZIP attachment | Static hosting alone |
+| :--- | :--- | :--- |
+| **Open the report**<br>Run the interactive page in a browser | Read the PDF or unpack the files | Visit the deployed page |
+| **Point out a mistake**<br>Select text or mark a PDF region and reply in the sidebar | Annotate a copy or describe the location | Share the URL and location in a separate channel |
+| **Publish a correction**<br>Update the main link and keep a review link pinned to the draft | Send a replacement file | Redeploy to the same address |
+| **Check the original**<br>See which revision addressed the comment on v1 | Keep both copies and the conversation | Use a saved deployment and your feedback tool |
+| **Control access**<br>Choose link access, keep the report out of Explore or revoke a separate link | Control who receives each copy | Configure access with your host |
 
 ## Run locally
 
@@ -50,8 +52,6 @@ Open **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Drag in the [Trail Club
 
 The example configuration listens on this computer only. Anyone who can reach it can publish, and new sites are private by default. Set up access before inviting others. `make down` stops the services and keeps the data. [Browser support](CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
-Anonymous uploads on the hosted service expire after a few days. Sign in before uploading to keep your work.
-
 ## What you can publish
 
 | Upload | What opens |
@@ -69,7 +69,7 @@ Replace a folder or archive as a whole. The [default archive limit](SELFHOST.md#
 
 ## Review one version and publish the next
 
-**Try a team review instead.** On a server with sign-in configured, sign in and publish a fresh copy of the original report. Let a second signed-in reviewer with commenting permission select **42** on the main page and ask for a correction. Leave v1 in place until you or your agent has read the comment.
+**Try it with a reviewer.** Sign in on a server with accounts enabled. Upload the original report and grant a second signed-in user permission to comment. Ask them to select **42**, click **Add comment** and write in the sidebar. Read the feedback before uploading v2.
 
 <p align="center"><img src="docs/assets/demo.gif" alt="A reader cannot open the private report. The author allows anyone with the link to view it, leaves discovery off and the reader opens the report." width="880"></p>
 
@@ -84,11 +84,15 @@ Suppose the numbers in a quarterly report are still changing. Choose the link ac
 
 Reviewers with comment access can select text, point to an image or mark a region on a PDF page. Replies, mentions and inbox notifications keep the conversation together. [Comments](docs/COMMENTS.md) retain their original version and location.
 
-Organize work in folders. The directory searches titles. Use the API, CLI or MCP to search indexed text across work you can access. A comment link alone grants neither source access nor editing rights.
+**Find your work.** In **My artifacts**, organize reports in folders and change sharing for several items at once. **Explore** shows publicly listed work. Both views let you search titles and switch between a list and a grid.
+
+<p align="center"><img src="docs/assets/library.gif" alt="Five items in My artifacts, three listed in Explore. The private and link-only reports stay out of the public directory." width="880"></p>
+
+Use the API, CLI or MCP to search indexed text across work you can access. A comment link alone grants neither source access nor editing rights.
 
 ## Connect an agent
 
-Give the agent a server address it can reach. A remote agent cannot reach your laptop through `127.0.0.1`.
+Ask an agent you already use to work with the same report. Its server address must be reachable from the agent. A remote client cannot use your computer’s `127.0.0.1`.
 
 - **Guide or skill** — Open `/for-agents` on your server for setup instructions. An agent can read `/for-agents.md` directly or install the [agent skill](docs/AGENT-SKILLS.md).
 - **MCP** — Connect to `https://reports.example.org/mcp` using your own hostname. Remote clients can use OAuth or a personal token. Compatible clients can show [inline previews](docs/MCP.md#inline-previews) when enabled. The CLI also provides a [local stdio relay](docs/MCP.md#local-mcp-stdio).
@@ -98,7 +102,7 @@ For the signed-in example, give an authorized MCP agent the main link and this r
 
 > Read the comment about September and check it against the latest version. If someone has published since the review, stop and show me the differences. Otherwise update the chart and total, publish at the same URL and link the new version to the thread. Leave it open for review.
 
-The MCP tool `artifact_site_comment_result` records which version addressed the feedback. Replying and closing the thread are separate actions.
+Your own agent can read the feedback and use `artifact_site_comment_result` to link the revision. This records the result without posting a reply or closing the discussion. Reply in the web interface.
 
 **Prefer the CLI?** Run these commands from the repository root. Skip the publish command if you already have a report. For a new report, share it and collect feedback before listing comments.
 
@@ -147,9 +151,9 @@ If someone published in the meantime, fetch the latest version and reconcile the
 
 ## What's available and what's next
 
-This guide follows `main`. Check the [changelog](CHANGELOG.md) against your installed server and CLI versions. Recent changes include folder homepages, optional MCP Apps previews, AWS IAM support, PDF compatibility in older webviews, narrow-screen uploads and comment positioning after a tab resumes.
+This guide follows `main`. The current interface includes upload and agent shortcuts, an access summary next to **Copy link**, version lookup by number and replies on discussion cards. Check the [changelog](CHANGELOG.md) against your installed version.
 
-The [roadmap](ROADMAP.md) covers proposed improvements to large uploads and review across versions, including side-by-side comparisons. These are proposals with no release date.
+The [roadmap](ROADMAP.md) describes proposals such as side-by-side version comparison and searching report text from the browser. Neither is part of the walkthrough.
 
 ## Contributing
 
