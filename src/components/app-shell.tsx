@@ -5,6 +5,7 @@ import { appPath } from "@/lib/app-path";
 // language control, the source on GitHub and the account — and the page. Black on near-white, one hairline under the header, nothing else. The
 // viewer (/s, /v) keeps its own full-screen chrome because there the artifact is the page.
 import Link from "next/link";
+import { BookOpen, Compass, Folder, House, Shield, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import NavigationStatus from "@/components/navigation-status";
@@ -47,13 +48,13 @@ function ShellContent({ children, section }: { children: ReactNode; section?: "a
   // One cached fetch per page load, shared with the account button below.
   const { isAdmin, user, oidcEnabled } = useAuth();
 
-  const nav: { href: string; label: string; active: boolean }[] = [
-    { href: "/", label: t("Home"), active: path === "/" },
-    { href: "/explore", label: t("Explore"), active: path.startsWith("/explore") },
-    { href: "/me", label: t("My artifacts"), active: path.startsWith("/me") },
-    { href: "/for-agents", label: t("Agent guide"), active: path.startsWith("/for-agents") },
+  const nav: { href: string; label: string; icon: LucideIcon; active: boolean }[] = [
+    { href: "/", icon: House, label: t("Home"), active: path === "/" },
+    { href: "/explore", icon: Compass, label: t("Explore"), active: path.startsWith("/explore") },
+    { href: "/me", icon: Folder, label: t("My artifacts"), active: path.startsWith("/me") },
+    { href: "/for-agents", icon: BookOpen, label: t("Agent guide"), active: path.startsWith("/for-agents") },
   ];
-  if (isAdmin && section !== "admin") nav.push({ href: "/admin", label: t("Admin"), active: false });
+  if (isAdmin && section !== "admin") nav.push({ href: "/admin", icon: Shield, label: t("Admin"), active: false });
 
   return (
     <>
@@ -83,8 +84,11 @@ function ShellContent({ children, section }: { children: ReactNode; section?: "a
                 toggle.current?.focus();
               }
             }}>
-              {nav.map(({ href, label, active }) => (
-                <Link key={href} onClick={() => setExpanded(false)} href={href} className={[active && "active", href === "/admin" && user && oidcEnabled && "nav-admin-desktop"].filter(Boolean).join(" ") || undefined} aria-current={active ? "page" : undefined}>{label}<NavigationStatus /></Link>
+              {nav.map(({ href, label, active, icon: Icon }) => (
+                <Link key={href} onClick={() => setExpanded(false)} href={href} className={[active && "active", href === "/admin" && user && oidcEnabled && "nav-admin-desktop"].filter(Boolean).join(" ") || undefined} aria-current={active ? "page" : undefined}>
+                  <Icon className="nav-icon" size={20} aria-hidden="true" />
+                  {label}<NavigationStatus />
+                </Link>
               ))}
             </nav>
           </>
