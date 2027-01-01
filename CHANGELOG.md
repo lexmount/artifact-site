@@ -8,6 +8,9 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 - Resume comment positioning when a background tab becomes visible, even if
   the preview was suspended while the page loaded.
 
+- Publish from a redesigned home page with a local, interactive review example,
+  keyboard-friendly paste controls and a guide to sharing and fixed versions.
+
 - Support AWS identities instead of stored secrets. `ARTIFACT_S3_ACCESS_KEY_ID` and
   `ARTIFACT_S3_SECRET_ACCESS_KEY` are now optional: leave both empty and the S3 client uses the AWS
   default credential chain, so EKS Pod Identity, IRSA, ECS task roles and instance profiles work. A
@@ -16,6 +19,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   authentication token for every new Postgres connection, so the URL carries no password; the
   region comes from the RDS host name or `AWS_REGION`. See [Run on AWS with IAM
   identities](SELFHOST.md#run-on-aws-with-iam-identities).
+- Start comments beside the preview and reply from a discussion card. The
+  original quote, sharing context and draft stay with the conversation.
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.
@@ -26,6 +31,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   persistent “View files” escape and preserve the selected file or directory through
   refresh, history and passcode entry. A single enclosing folder is also recognized;
   packages with multiple roots or deeper sites still open their directory.
+- Switch preview sizes with the keyboard, find a revision by number and
+  check the main link's current audience next to the copy action.
 - Regenerate package directory pages from the version manifest using the current site title
   and viewer language, including old uploads. The stored platform directory HTML is no
   longer displayed; uploaded files and their original downloads remain unchanged.
@@ -38,6 +45,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   data persistence and comment inheritance instructions. Clean compiled output before packaging
   so removed commands cannot survive in the npm distribution.
 
+- Switch between cards and rows in Explore, navigate library tabs with the keyboard,
+  and return to all notifications from an empty unread list.
 - Wrap long file picker labels so the version upload dialog fits narrow screens.
 
 - Stop a lost idle Postgres connection from crashing the server. When Postgres ended an idle

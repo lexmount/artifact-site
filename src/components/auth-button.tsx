@@ -149,6 +149,9 @@ export default function AuthButton({ variant = "button" }: { variant?: "button" 
         <div className="auth-menu" role="menu">
           {/* The email is the one thing the collapsed chip cannot show, and it is what tells you
               WHICH account you are on when several exist. */}
+          {user.displayName && user.displayName !== user.email && (
+            <strong className="auth-menu-name" title={user.displayName}>{user.displayName}</strong>
+          )}
           {user.email && <p className="auth-menu-id" title={user.email}>{user.email}</p>}
           <Link className="auth-menu-item" role="menuitem" href="/me" onClick={closeMenu}>
             <User2 size={14} /> {t("My sites")}

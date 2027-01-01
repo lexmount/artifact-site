@@ -51,6 +51,7 @@ export default function VersionHistory({ slug, editToken, onBeforeRollback, onRo
   const locale = useLocale();
   const permissions = useSitePermissions(slug, initialPermissions);
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState("");
   const [versions, setVersions] = useState<VersionInfo[] | null>(null);
   const [officialRevision, setOfficialRevision] = useState<number>();
   const [canManageOfficial, setCanManageOfficial] = useState(false);
@@ -90,6 +91,7 @@ export default function VersionHistory({ slug, editToken, onBeforeRollback, onRo
   }
 
   function openDrawer() {
+    setFilter("");
     setOpen(true);
     void load();
   }
@@ -132,6 +134,10 @@ export default function VersionHistory({ slug, editToken, onBeforeRollback, onRo
   }
 
   const total = versions?.length ?? 0;
+  const wanted = filter.trim().toLowerCase().replace(/^v/, "");
+  // Resolve old records without a version number before filtering the list.
+  const rows = versions?.map((version, i) => ({ version, number: version.number ?? total - i }))
+    .filter(row => !wanted || String(row.number) === wanted);
   const host = drawerHost(typeof document === "undefined" ? null : document);
 
   return (
@@ -148,7 +154,7 @@ export default function VersionHistory({ slug, editToken, onBeforeRollback, onRo
 
       {open && host && createPortal(
         <div className="drawer-scrim" role="presentation" onClick={() => setOpen(false)}>
-          <aside className="drawer" role="dialog" aria-modal="true" aria-label={t("Version history")} onClick={(e) => e.stopPropagation()}>
+          <aside className="drawer history-drawer" role="dialog" aria-modal="true" aria-label={t("Version history")} onClick={(e) => e.stopPropagation()}>
             <header className="drawer-head">
               <b>{t("Version history")}</b>
               <button type="button" className="btn sm ghost" onClick={() => setOpen(false)} aria-label={t("Close")}>
@@ -159,16 +165,23 @@ export default function VersionHistory({ slug, editToken, onBeforeRollback, onRo
               {onUpload && permissions?.canEditContent && <button className="btn" onClick={() => { setOpen(false); onUpload(); }}>{t("Upload new version")}</button>}
               {loading && <p className="drawer-note"><Loader2 size={14} className="spin" /> {t("Loading…")}</p>}
               {error && <p className="drawer-error" role="alert">{error}</p>}
-              {versions?.map((v, i) => (
+              {total > 1 && <div className="history-filter">
+                <span>{t("{n} versions total", { n: total })}</span>
+                <input type="search" aria-label={t("Find version by number")} placeholder={t("Version number")}
+                  value={filter} onChange={event => setFilter(event.target.value)} />
+                {filter && <button type="button" className="btn sm" onClick={() => setFilter("")}>{t("Show all versions")}</button>}
+              </div>}
+              {total > 1 && !rows?.length && <p className="history-no-match" role="status">{t("No matching version.")}</p>}
+              {rows?.map(({version: v, number}) => (
                 <div key={v.id} className={`ver-row${v.current ? " is-current" : ""}`}>
                   <div className="ver-row-head">
-                    <span className="ver-num">v{v.number ?? total - i}</span>
+                    <span className="ver-num">v{number}</span>
                     <span className="kind-chip">{t(SOURCE_LABEL[v.source] ?? v.source)}</span>
                     {v.official && <span className="official-pill">{t("Official version")}</span>}
                     {v.current && <span className="ver-current-pill">{t("Current")}</span>}
                   </div>
                   <div className="ver-row-meta">
-                    <span>{relTime(v.createdAt, t, locale)}</span>
+                    <time dateTime={new Date(v.createdAt).toISOString()} title={new Date(v.createdAt).toLocaleString(locale)}>{relTime(v.createdAt, t, locale)}</time>
                     <span className="dot" aria-hidden="true" />
                     <span>{countText(t, v.fileCount, "{n} file", "{n} files")}</span>
                   </div>

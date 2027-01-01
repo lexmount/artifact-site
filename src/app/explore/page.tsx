@@ -34,7 +34,7 @@ export default async function ExplorePage({searchParams}: {searchParams:Promise<
       <div className="work-title">
         <h1>{t("Explore")}</h1>
       </div>
-      <p className="work-lede">{t("Every public site on this deployment, most recently updated first.")}</p>
+      <p className="work-lede">{t("Browse public work by title or last update.")}</p>
       <ExploreGrid sites={directory.sites} directory={directory} />
     </AppShell>
   );

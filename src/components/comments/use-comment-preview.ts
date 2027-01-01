@@ -28,6 +28,13 @@ export function useCommentPreview({ frameRef, scope, generation = 0, packagePath
   const pending = useRef<string | null>(null);
   const saved = useRef<{ markers: CommentMarker[]; visible: boolean }>({ markers: [], visible: false });
   const [selectionPosition, setSelectionPosition] = useState<{x:number;y:number} | null>(null);
+  const selectionHandler = useRef<((anchor: CommentAnchor) => void) | null>(null);
+  const subscribeToSelection = useCallback((handler: (anchor: CommentAnchor) => void) => {
+    selectionHandler.current = handler;
+    return () => {
+      if (selectionHandler.current === handler) selectionHandler.current = null;
+    };
+  }, []);
   const [selectedAnchor, setSelectedAnchor] = useState<CommentAnchor | null>(null);
   const [isSelecting, setIsSelecting] = useState(false);
   const [currentFilePath, setCurrentFilePath] = useState<string | null>(null);
@@ -71,7 +78,9 @@ export function useCommentPreview({ frameRef, scope, generation = 0, packagePath
       if (parsed.event.type === "selected" || parsed.event.type === "text-selected") { selecting.current = false; setIsSelecting(false); const rect = frame!.getBoundingClientRect();
         const point = parsed.event.position;
         setSelectionPosition(point ? {x:rect.left + Math.max(0,Math.min(rect.width,point.x * rect.width / (frame!.clientWidth || rect.width))),y:rect.top + Math.max(0,Math.min(rect.height,point.y * rect.height / (frame!.clientHeight || rect.height)))} : null);
-        setSelectedAnchor(parsed.event.anchor); }
+        setSelectedAnchor(parsed.event.anchor);
+        selectionHandler.current?.(parsed.event.anchor);
+      }
       if (parsed.event.type === "cancelled") { selecting.current = false; setIsSelecting(false); }
       if (parsed.event.type === "activated") setActiveThreadId(parsed.event.threadId);
       if (parsed.event.type === "located") { setLocationResult(parsed.event.outcome); pending.current = null; }
@@ -120,5 +129,5 @@ export function useCommentPreview({ frameRef, scope, generation = 0, packagePath
     textSelection.current = {enabled, label};
     send({type:"text-selection", enabled, label});
   }, [send]);
-  return { setTextSelection, clearActiveThread: () => setActiveThreadId(undefined), activeThreadId, selectionPosition, selectedAnchor, isSelecting, currentFilePath, ready: ready && readyScope === scopeKey, unavailable: unavailableScope === scopeKey, locationResult, navigate, select, cancel, locate, setMarkers };
+  return { setTextSelection, clearActiveThread: () => setActiveThreadId(undefined), activeThreadId, selectionPosition, selectedAnchor, subscribeToSelection, isSelecting, currentFilePath, ready: ready && readyScope === scopeKey, unavailable: unavailableScope === scopeKey, locationResult, navigate, select, cancel, locate, setMarkers };
 }

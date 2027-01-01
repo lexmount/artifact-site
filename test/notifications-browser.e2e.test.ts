@@ -170,6 +170,7 @@ describe.skipIf(!url)("notification browser acceptance", () => {
         isMobile: true,
         hasTouch: true,
       });
+      await page.waitForSelector(".notification-bell", { visible: true });
       await page.click(".notification-bell");
       await page.waitForSelector(".notification-row a");
       expect(
@@ -187,6 +188,13 @@ describe.skipIf(!url)("notification browser acceptance", () => {
       await page.screenshot({
         path: "output/acceptance/notification-mobile.png",
       });
+      await page.click('.notification-filters [role="group"] button:last-child');
+      await page.waitForSelector(".notification-empty .inbox-show-all");
+      await page.click(".inbox-show-all");
+      await page.waitForSelector(".notification-row a");
+      expect(await page.$eval('.notification-filters [role="group"] button:first-child',
+        el => el.getAttribute("aria-pressed") === "true" && el === document.activeElement,
+      )).toBe(true);
       await page.keyboard.press("Escape");
       await page.waitForSelector(".notification-drawer", { hidden: true });
       expect(

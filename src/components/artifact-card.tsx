@@ -14,7 +14,7 @@ export function kindLabel(kind: SiteSummary["kind"], t: (k: string) => string): 
   return kind === "single" ? t("Web page") : kind === "document" ? t("Document") : t("Site folder");
 }
 
-export default function ArtifactCard({ site, note, actions, href, preview, sharingStatus }: { site: SiteSummary; note?: string; actions?: ReactNode; href?: string; preview?: string; sharingStatus?: ReactNode }) {
+export default function ArtifactCard({ site, note, actions, href, preview, sharingStatus, compact }: { site: SiteSummary; compact?: boolean; note?: string; actions?: ReactNode; href?: string; preview?: string; sharingStatus?: ReactNode }) {
   const t = useT();
   const locale = useLocale();
   return (
@@ -22,7 +22,7 @@ export default function ArtifactCard({ site, note, actions, href, preview, shari
       <SiteLink slug={site.slug} href={href ?? `/s/${site.slug}`} className="artifact-card-link" aria-label={t("Open {title}", { title: site.title })}>
         <div className="preview">
           {/* Same posture as the home grid's thumbnails: no scripts, not focusable, display only. */}
-          {site.kind === "document" ? <ArtifactCover site={site} /> : <ProgressivePreview key={`${site.slug}:${site.updatedAt}:${preview ?? ""}`} site={site} src={preview ?? `/api/preview/${site.slug}?thumb=1`} />}
+          {compact || site.kind === "document" ? <ArtifactCover site={site} /> : <ProgressivePreview key={`${site.slug}:${site.updatedAt}:${preview ?? ""}`} site={site} src={preview ?? `/api/preview/${site.slug}?thumb=1`} />}
         </div>
         <p className="recent-title">{site.title}</p>
       </SiteLink>

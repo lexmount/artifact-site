@@ -18,6 +18,28 @@ describe.skipIf(!base)("agent-first home", () => {
   });
   afterAll(async () => { await browser?.close(); if (files) await rm(files, { recursive: true, force: true }); });
 
+  it("walks through a sample revision without publishing and returns focus after paste", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setViewport({ width: 360, height: 780 });
+      await page.goto(`${base}/?lang=en`, { waitUntil: "networkidle0" });
+      const steps = ".home-example button";
+      expect(await page.$$(steps)).toHaveLength(3);
+      const count = () => page.$eval(".home-example output", el => el.textContent);
+      expect(await count()).toBe("42");
+      await page.click(steps + ":last-child");
+      expect(await count()).toBe("43");
+      await page.click(steps + ":first-child");
+      expect(await count()).toBe("42");
+      const trigger = 'button[aria-label="More upload options"]';
+      await page.click(trigger);
+      await page.click('::-p-text(Paste HTML)');
+      await page.waitForFunction(() => document.activeElement?.id === "paste-html");
+      await page.click(".paste-panel .btn.ghost");
+      expect(await page.$eval(trigger, el => document.activeElement === el)).toBe(true);
+    } finally { await page.close(); }
+  }, 30_000);
+
   it("copies the same localized, deployment-aware prompt as the guide, with a manual fallback", async () => {
     for (const locale of ["en", "zh-CN"]) {
       const page = await browser.newPage();
