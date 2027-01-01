@@ -173,9 +173,14 @@ describe.skipIf(!base)("agent-first home", () => {
         await page.setViewport({ width, height: 900 });
         await page.goto(`${base}/?lang=${locale}`, { waitUntil: "networkidle0" });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const toggle = await page.$(".nav-toggle");
+        if (toggle && await toggle.isVisible()) {
+          expect(await toggle.evaluate(el => el.getAttribute("aria-expanded"))).toBe("false");
+          await toggle.click();
+        }
         const selected = '.site-header nav a[aria-current="page"]';
         const styles = await page.$eval(selected, el => ({ bg: getComputedStyle(el).backgroundColor, line: getComputedStyle(el).textDecorationLine, after: getComputedStyle(el, "::after").content }));
-        expect(styles.bg).toBe("rgb(228, 237, 200)");
+        expect(styles.bg).toBe("rgb(250, 249, 246)");
         expect(styles.line).toBe("none");
         expect(styles.after).toBe("none");
         await page.hover(selected);
@@ -183,7 +188,7 @@ describe.skipIf(!base)("agent-first home", () => {
         await page.hover('.site-header nav a[href$="/explore"]');
         await page.waitForFunction(() => {
           const link = document.querySelector('.site-header nav a[href$="/explore"]');
-          return link && getComputedStyle(link).backgroundColor === "rgb(243, 245, 239)";
+          return link && getComputedStyle(link).backgroundColor === "rgb(242, 240, 236)";
         });
         await page.keyboard.press("Tab");
         await page.focus(selected);
