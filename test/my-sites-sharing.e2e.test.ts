@@ -105,7 +105,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("My sites sharing a
     })).toBe(11);
     await page.click(".library-filter-button");
     await page.click(".library-select-all input");
-    expect(await page.$eval(".site-row .scope-row-select", boxes =>
+    expect(await page.$$eval(".site-row .scope-row-select", boxes =>
       boxes.length > 0 && boxes.every(box => (box as HTMLInputElement).checked))).toBe(true);
     await page.click(".library-select-all input");
     expect(await page.$(".site-row .scope-row-select:checked")).toBeNull();
