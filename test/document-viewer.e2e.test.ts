@@ -241,6 +241,90 @@ describe.skipIf(!baseUrl)("document viewer — real-browser E2E", () => {
     await healthy.close();
   }, 70_000);
 
+  it("keeps the visible page through phone rotation and opens Play on that page", async () => {
+    const page = await englishPage(browser);
+    try {
+      const form = new FormData();
+      form.set("mode", "file");
+      form.set("file", new File([buildPdf(2)], "two-pages.pdf"));
+      const response = await fetch(`${baseUrl}/api/sites`, { method: "POST", body: form });
+      expect(response.status).toBe(200);
+      const { slug: shortPdf } = await response.json();
+      const portrait = { width: 375, height: 740, isMobile: true, hasTouch: true };
+      await page.setViewport(portrait);
+      await page.goto(`${baseUrl}/s/${shortPdf}`, { waitUntil: "domcontentloaded" });
+      const frame = (await (await page.waitForSelector('iframe[src*="/api/preview/"]'))!.contentFrame())!;
+      await frame.waitForFunction(() => document.querySelectorAll(".textLayer").length === 2);
+
+      async function expectTouchScroll() {
+        const start = await frame.evaluate(() => scrollY);
+        await page.touchscreen.touchStart(180, 640);
+        for (let y = 620; y >= 160; y -= 20) {
+          await page.touchscreen.touchMove(180, y);
+          await new Promise(resolve => setTimeout(resolve, 16));
+        }
+        await page.touchscreen.touchEnd();
+        await frame.waitForFunction(before => scrollY > before + 100 &&
+          scrollY + innerHeight >= document.documentElement.scrollHeight - 1, { timeout: 5_000 }, start);
+      }
+
+      async function expectPageTwo(width: number) {
+        await frame.waitForFunction(w => innerWidth === w &&
+          Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas.pg")).every(canvas =>
+            canvas.clientWidth === w - 24 && canvas.width === Math.floor(canvas.clientWidth * Math.min(devicePixelRatio, 2))
+          ), { timeout: 10_000 }, width);
+        const visible = await frame.evaluate(() => {
+          const top = document.querySelector(".bar")!.getBoundingClientRect().bottom;
+          return Array.from(document.querySelectorAll("canvas.pg"), canvas => {
+            const r = canvas.getBoundingClientRect();
+            return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(top, r.top));
+          });
+        });
+        expect(visible[1], JSON.stringify(visible)).toBeGreaterThan(visible[0]);
+      }
+
+      await expectTouchScroll();
+      await expectPageTwo(portrait.width);
+      await page.setViewport({ ...portrait, width: 740, height: 375 });
+      await expectPageTwo(740);
+      await frame.click("#play");
+      await frame.waitForFunction(() => document.getElementById("shpg")!.textContent!.includes("/ 2"));
+      expect(await frame.$eval("#shpg", el => el.textContent)).toBe("2 / 2");
+      await frame.click("#shx");
+      await page.setViewport(portrait);
+      await expectPageTwo(portrait.width);
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+
+  it("starts Play on the larger visible page and preserves the split above the scale cap", async () => {
+    const page = await openViewer();
+    try {
+      await page.waitForFunction(() => document.querySelectorAll(".textLayer").length >= 2);
+      const second = 'canvas[data-page="2"]';
+      // Leave the bottom of page 1 in the top third of the viewport.
+      await page.$eval(second, el => {
+        window.scrollBy(0, el.getBoundingClientRect().top - 340);
+        // A resize can arrive before the queued scroll event. Force that ordering
+        // so the next real width change cannot reuse a stale page-one anchor.
+        window.dispatchEvent(new Event("resize"));
+      });
+      await page.waitForFunction(() => scrollY > 500);
+      for (const width of [1220, 1130, 1040, 970, 1280]) {
+        await page.setViewport({ width, height: 900 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const top = await page.$eval(second, el => el.getBoundingClientRect().top);
+        expect(Math.abs(top - 340)).toBeLessThan(2);
+      }
+      await page.click("#play");
+      await page.waitForFunction(() => document.getElementById("shpg")!.textContent!.includes("/ 120"));
+      expect(await page.$eval("#shpg", el => el.textContent)).toBe("2 / 120");
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+
   it("Play mode: one page per screen, arrows page through, Esc returns to the scroll view", async () => {
     const page = await openViewer();
     await until<Snapshot>(() => page.evaluate(CLASSIFY) as Promise<Snapshot>, (s) => s.painted.length > 0, 20_000);
