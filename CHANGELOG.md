@@ -5,6 +5,9 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Center the navigation, add a compact phone menu and use neutral selection
+  colours and clearer keyboard focus across the app.
+
 - Resume comment positioning when a background tab becomes visible, even if
   the preview was suspended while the page loaded.
 

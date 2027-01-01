@@ -233,6 +233,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)(
         await page.waitForFunction(src => !Array.from(document.querySelectorAll('.preview iframe')).some(e => e.getAttribute('src') === src), {timeout:15000}, slowSrc);
         await page.evaluate(() => document.querySelectorAll('.artifact-card')[9].scrollIntoView());
         await page.waitForSelector('[data-preview-state="loading"] iframe');
+        await page.click('.nav-toggle[aria-expanded="false"]');
         await page.click('.site-header a[href="/for-agents"]');
         await page.waitForSelector('.guide');
         expect(await page.$$('.preview iframe')).toHaveLength(0);
