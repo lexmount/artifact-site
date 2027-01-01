@@ -29,7 +29,7 @@ import { siteFetch } from "@/lib/share-context";
 import { useCallback, useEffect, useSyncExternalStore, useMemo, useRef, useState, type DragEvent, type SyntheticEvent } from "react";
 import Link from "next/link";
 import SiteLink from "@/components/site-link";
-import { Folder, Globe, Lock, Link2, LayoutGrid, List, Search, Pencil, Trash2, PanelsTopLeft, Share2, ChevronDown, Inbox, ArrowUpRight, FileUp, Copy, FolderInput, Loader2, RefreshCw } from "lucide-react";
+import { Funnel, Folder, Globe, Lock, Link2, LayoutGrid, List, Search, Pencil, Trash2, PanelsTopLeft, Share2, ChevronDown, Inbox, ArrowUpRight, FileUp, Copy, FolderInput, Loader2, RefreshCw } from "lucide-react";
 import type { SiteSummary } from "@/lib/types";
 import { loginHref, useAuth } from "@/lib/use-auth";
 import { useShelf, type ShelfOutcome } from "@/lib/folder-shelf";
@@ -173,6 +173,7 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [hint, setHint] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
   const [, setNonce] = useState(0);
   const tokens = useOwnedTokens(sites.map((s) => s.slug));
@@ -366,8 +367,15 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
     </label>;
   }
 
+  const identity = user && manage && (
+    <div className="library-identity">
+      <span aria-hidden="true">{Array.from(user.displayName || user.email || t("Me"))[0]}</span>
+      {t("Personal space")}
+    </div>
+  );
   const rail = (
     <aside className={`folder-rail${railOpen ? " is-open" : ""}`} id="folder-rail" aria-label={t("Folders")}>
+      {identity}
       <div className="rail-head">
         <span>{t("Folders")}</span>
         <button type="button" aria-label={t("New folder")} onClick={() => { setCreating(true); setDraft(""); }}>+</button>
@@ -388,13 +396,11 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
           </button>
         ))}
       </nav>
-      {creating ? (
+      {creating && (
         <form className="folder-form" onSubmit={submitNew}>
           <input className="folder-input" autoFocus value={draft} maxLength={40} placeholder={t("Folder name")} aria-label={t("New folder name")}
             onChange={(e) => setDraft(e.target.value)} onBlur={() => submitNew()} onKeyDown={(e) => { if (e.key === "Escape") { setCreating(false); setDraft(""); } }} />
         </form>
-      ) : (
-        <button className="folder-add" type="button" onClick={() => { setCreating(true); setDraft(""); }}>＋ {t("New folder")}</button>
       )}
       <div className="folder-hint">{t("Drag artifacts into a folder to organize them.")}<SharingHelp label={t("Folders")}>{t(shelf.mode === "account" ? "Folders organise documents. Sharing a folder also changes the visibility of the documents inside." : "Folders are for organising. They never change who can open a site.")}</SharingHelp></div>
       {dropTarget && <p className="folder-drop-hint" role="status">{t("Move to {name}", { name: state.folders.find(f => f.id === dropTarget)?.name ?? t("Unfiled") })}</p>}
@@ -435,6 +441,7 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
       }}/>}
       {moveDialog && <MoveSharingDialog key={`${user?.id}:${moveDialog.slugs.join(",")}`} initialPreview={moveDialog.initialPreview} slugs={moveDialog.slugs} folders={state.folders} initialFolderId={moveDialog.folderId} onClose={()=>setMoveDialog(null)} onSaved={refreshed}/>}
       {upload && <VersionUpload key={upload.slug} target={upload} onClose={() => setUpload(null)} onPublished={() => { learn("update"); onMutated?.(); router.refresh(); }} />}
+      {identity && <div className="mobile-identity">{identity}</div>}
       <button type="button" className="mobile-folders" aria-expanded={railOpen} aria-controls="folder-rail" onClick={() => setRailOpen((v) => !v)}>
         {t("Folders")} · {activeFolder ? activeFolder.name : active === FILTER_UNFILED ? t("Unfiled") : t("All sites")} ▾
       </button>
@@ -445,31 +452,43 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
           <div className="work-tools">
             <label className="searchbox">
               <Search size={16} aria-hidden="true" />
-              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder={t("Search site titles")} aria-label={t("Search my sites")} />
+              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder={t("Search works")} aria-label={t("Search my sites")} />
             </label>
-            <span className="work-sort"><select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t("Sort")}>
-              <option value="updated">{t("Recently updated")}</option>
-              <option value="title">{t("Title A–Z")}</option>
-            </select><ChevronDown size={14} aria-hidden="true" /></span>
+            <button type="button" className="library-filter-button" aria-expanded={showFilters}
+              aria-controls="library-filters" onClick={() => setShowFilters(open => !open)}>
+              <Funnel size={16} aria-hidden="true" /> {directory?.sharingCounts ? t("Filter and sort") : t("Sort")}
+              {(filteredSharing || sort !== "updated") && <span className="filter-indicator" aria-label={t("Filters active")} />}
+            </button>
             <div className="view-switch">
               <button type="button" aria-label={t("List view")} aria-pressed={view === "list"} onClick={() => setView("list")}><List size={16} /></button>
               <button type="button" aria-label={t("Grid view")} aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={16} /></button>
             </div>
           </div>
-          {directory?.sharingCounts && <div className="sharing-filters">
-            <div className="sharing-filter-group" role="group" aria-label={t("Sharing status")}>
-              {([ ["all", "All"], ["private", "Private"], ["shared", "Shared"] ] as const).map(([value, label]) =>
-                <button type="button" key={value} aria-pressed={sharingFilter === value} onClick={() => { setSelectedSlugs([]); navigation.change("sharing", value); }}>
-                  {t(label)} <span>{directory.sharingCounts![value]}</span>
-                </button>)}
-            </div>
-            <SharingHelp label={t("Sharing status")}>{t("Shared means others currently have access, not that a link has been sent.")}</SharingHelp>
-          </div>}
+          <div className="library-filters work-tools" id="library-filters" hidden={!showFilters}>
+            <span className="work-sort"><select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t("Sort")}>
+                <option value="updated">{t("Recently updated")}</option>
+                <option value="title">{t("Title A–Z")}</option>
+              </select><ChevronDown size={14} aria-hidden="true" /></span>
+            {directory?.sharingCounts && <div className="sharing-filters">
+              <div className="sharing-filter-group" role="group" aria-label={t("Sharing status")}>
+                {([ ["all", "All"], ["private", "Private"], ["shared", "Shared"] ] as const).map(([value, label]) =>
+                  <button type="button" key={value} aria-pressed={sharingFilter === value} onClick={() => { setSelectedSlugs([]); navigation.change("sharing", value); }}>
+                    {t(label)} <span>{directory.sharingCounts![value]}</span>
+                  </button>)}
+              </div>
+              <SharingHelp label={t("Sharing status")}>{t("Shared means others currently have access, not that a link has been sent.")}</SharingHelp>
+            </div>}
+          </div>
           {updateIntent && <div className="update-intent"><span>{t("Choose an artifact, then use its ⋯ menu to upload a new version.")}</span><button className="update-intent-dismiss" onClick={() => learn("update")}>{t("Got it")}</button></div>}
           {updateIntent && firstEditable && view === "list" && <Coachmark key={firstEditable.slug} name="update" selector='[data-update-hint="true"] .row-more' text={t("Use ⋯ → Upload new version for the artifact you want to update.")} />}
           <div className="folder-heading">
-            <h2 ref={folderHeading} tabIndex={-1}>{activeFolder ? activeFolder.name : active === FILTER_UNFILED ? t("Unfiled") : t("All sites")}</h2>
-            <span aria-live="polite">· {total}</span>
+            <h2 ref={folderHeading} tabIndex={-1}>{activeFolder ? activeFolder.name : active === FILTER_UNFILED ? t("Unfiled") : t("My works")}</h2>
+            <span className="sr-only" aria-live="polite">{total}</span>
+            <button className="folder-add" type="button" onClick={() => {
+              setRailOpen(true);
+              setCreating(true);
+              setDraft("");
+            }}>＋ {t("New folder")}</button>
             {active === FILTER_ALL && shelf.mode === "account" && manage && <div className="folder-heading-actions"><button type="button" className={`folder-icon-action collection-share-action${sharingSummary.allShared ? " is-shared" : ""}`} aria-label={t("Share all sites")} title={t("Share all sites")} onClick={() => setScopeDialog({folderId:null})}><Share2 size={18}/></button></div>}
             {activeFolder && <div className="folder-heading-actions" role="group" aria-label={t("Folder actions")}>
               {shelf.mode === "account" && <button type="button" className={`folder-icon-action${sharingSummary.sharedFolders.includes(activeFolder.id) ? " is-shared" : ""}`} aria-label={t("Share folder")} title={t("Share folder")} onClick={() => setScopeDialog({folderId: activeFolder.id})}><Link2 size={18} /></button>}
@@ -498,7 +517,15 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
             </div>)}</div>
           ) : (
             <div className={`site-list my-sites-list${directory?.sharingCounts ? " with-sharing-status" : ""}`}>
-              <div className="list-header"><span>{t("Site")}</span><span className="row-views">{t("Total opens")}</span><span className="row-visibility">{t("Who can open")}</span>{directory?.sharingCounts && <span className="row-sharing">{t("Sharing status")}</span>}<span className="row-versions">{t("Versions")}</span><span className="row-date">{t("Updated")}</span><span /></div>
+              <div className="list-header">
+                <span className="library-select-all">
+                  {shelf.mode === "account" && <input type="checkbox" aria-label={t("Select this page")}
+                    disabled={moving} checked={pageItems.length > 0 && selection.length === pageItems.length}
+                    ref={node => { if (node) node.indeterminate = selection.length > 0 && selection.length < pageItems.length; }}
+                    onChange={e => setSelectedSlugs(e.target.checked ? pageItems.map(item => item.slug) : [])} />}
+                  {t("Site")}
+                </span>
+                <span className="row-views">{t("Total opens")}</span><span className="row-visibility">{t("Who can open")}</span>{directory?.sharingCounts && <span className="row-sharing">{t("Sharing status")}</span>}<span className="row-versions">{t("Versions")}</span><span className="row-date">{t("Updated")}</span><span /></div>
               {pageItems.map((s) => (
                 <div className={`site-row${selection.includes(s.slug) ? " is-selected" : ""}${dragging.includes(s.slug) ? " is-dragging" : ""}`} draggable={!moving && !shelf.loading} onDragStart={e => startDrag(e, s.slug)} onDragEnd={endDrag} key={s.slug} data-slug={s.slug} data-update-hint={s.slug === firstEditable?.slug || undefined}>
                   <div className="site-name">

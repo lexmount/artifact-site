@@ -1,4 +1,6 @@
 "use client";
+
+import "./library-layout.css";
 import PackageJobs, { PackageTaskBadge } from "@/components/package-jobs";
 import { usePackageJobs } from "@/components/use-package-jobs";
 
@@ -130,26 +132,26 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
 
       {!loading && !user && (
         <>
-          <div className="work-title">
-            <h1>{t("My sites")}</h1>
-            <Link className="primary" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
-          </div>
-          <div className="work-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account views")}>
-            <button type="button" role="tab" id="me-tab-browser" aria-controls="me-panel" aria-selected={tab === "owned"} tabIndex={tab === "owned" ? 0 : -1} onClick={() => setPicked("owned")}>
-              {t("Created in this browser")} · {mine.length}
-            </button>
-            <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
-              {t("Recently viewed")} · {shelf.items.length}
-            </button>
-            <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
-              {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
-            </button>
-            <span className="work-tabs-tools">
+          <div className="library-bar">
+            <h1 className="sr-only">{t("My sites")}</h1>
+            <div className="work-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account views")}>
+              <button type="button" role="tab" id="me-tab-browser" aria-controls="me-panel" aria-selected={tab === "owned"} tabIndex={tab === "owned" ? 0 : -1} onClick={() => setPicked("owned")}>
+                {t("Created in this browser")} · {mine.length}
+              </button>
+              <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
+                {t("Recently viewed")}<span className="library-tab-count"> · {shelf.items.length}</span>
+              </button>
+              <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
+                {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
+              </button>
+            </div>
+            <div className="work-tabs-tools">
               {tab === "recent"
                 ? shelf.items.length > 0 && <button type="button" className="quiet" onClick={clearHistory}>{t("Clear history")}</button>
                 /* Identity is an addition, never a wall: the sign-in offer sits beside the list, and only where an IdP exists. */
                 : oidcEnabled && <a className="quiet" href={appPath(loginHref(typeof window === "undefined" ? "/me" : `/me${window.location.search}`))}>{t("Sign in to see your sites on every device")}</a>}
-            </span>
+              <Link className="library-upload" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
+            </div>
           </div>
           <div role="tabpanel" id="me-panel" aria-labelledby={tab === "uploads" ? "me-tab-uploads" : tab === "recent" ? "me-tab-recent" : "me-tab-browser"}>
             {/* No onMutated: the list is the server page's prop, and useSiteActions already calls router.refresh() after a delete or rename. */}
@@ -160,33 +162,33 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
 
       {user && (
         <>
-          <div className="work-title">
-            <h1>{t("My sites")}</h1>
-            <Link className="primary" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
-          </div>
-          <div className="work-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account views")}>
-            <button type="button" role="tab" id="me-tab-owned" aria-controls="me-panel" aria-selected={tab === "owned"} tabIndex={tab === "owned" ? 0 : -1} onClick={() => setPicked("owned")}>
-              {t("My works")}{directory?.query.scope === "owned" ? ` · ${directory.ownedTotal ?? directory.counts.all}` : ""}
-            </button>
-            <button type="button" role="tab" id="me-tab-collab" aria-controls="me-panel" aria-selected={tab === "collab"} tabIndex={tab === "collab" ? 0 : -1} onClick={() => setPicked("collab")}>
-              {t("I can edit")}{directory?.query.scope === "collab" ? ` · ${directory.ownedTotal ?? directory.counts.all}` : ""}
-            </button>
-            <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
-              {t("Recently viewed")} · {shelf.items.length}
-            </button>
-            <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
-              {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
-            </button>
-            <span className="work-tabs-tools">
+          <div className="library-bar">
+            <h1 className="sr-only">{t("My sites")}</h1>
+            <div className="work-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account views")}>
+              <button type="button" role="tab" id="me-tab-owned" aria-controls="me-panel" aria-selected={tab === "owned"} tabIndex={tab === "owned" ? 0 : -1} onClick={() => setPicked("owned")}>
+                {t("Library")}<span className="library-tab-count">{directory?.query.scope === "owned" ? ` · ${directory.ownedTotal ?? directory.counts.all}` : ""}</span>
+              </button>
+              <button type="button" role="tab" id="me-tab-collab" aria-controls="me-panel" aria-selected={tab === "collab"} tabIndex={tab === "collab" ? 0 : -1} onClick={() => setPicked("collab")}>
+                {t("I can edit")}<span className="library-tab-count">{directory?.query.scope === "collab" ? ` · ${directory.ownedTotal ?? directory.counts.all}` : ""}</span>
+              </button>
+              <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
+                {t("Recently viewed")}<span className="library-tab-count"> · {shelf.items.length}</span>
+              </button>
+              <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
+                {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
+              </button>
+            </div>
+            <div className="work-tabs-tools">
               {tab === "recent" && shelf.items.length > 0 && <button type="button" className="quiet" onClick={clearHistory}>{t("Clear history")}</button>}
               {/* Publish tokens are kept in the account tools menu. */}
-              <Link href="/me/sharing" className="quiet account-tool-button"><Settings2 size={15} aria-hidden="true" />{t("Sharing preferences")}</Link>
-              <MoreMenu label={t("Account tools")} buttonClassName="quiet account-tool-button" buttonContent={<><UserRound size={15} aria-hidden="true" />{t("Account tools")}<ChevronDown size={13} aria-hidden="true" /></>}>
+              <Link aria-label={t("Sharing preferences")} href="/me/sharing" className="quiet account-tool-button"><Settings2 size={15} aria-hidden="true" /><span>{t("Sharing preferences")}</span></Link>
+              <MoreMenu iconOnly label={t("Account tools")} buttonClassName="quiet account-tool-button" buttonContent={<><UserRound size={15} aria-hidden="true" /><span>{t("Account tools")}</span><ChevronDown size={13} aria-hidden="true" /></>}>
                 {auth.isAdmin ? <Link role="menuitem" className="menu-item" href="/admin/tenants">{t("Tenant management")}</Link> : tenantAccess.value && <Link role="menuitem" className="menu-item" href="/tenants">{t("Tenant settings")}</Link>}
                 <button type="button" role="menuitem" className="menu-item" data-active={tab === "tokens"} onClick={() => setPicked("tokens")}>{t("Publish tokens")}</button>
                 <button type="button" role="menuitem" className="menu-item" data-active={tab === "connections"} onClick={() => setPicked("connections")}>{t("Connected applications")}</button>
               </MoreMenu>
-            </span>
+              <Link className="library-upload" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
+            </div>
           </div>
 
           {([

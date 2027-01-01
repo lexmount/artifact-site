@@ -97,6 +97,18 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("My sites sharing a
     expect(await page.$(`${target("unfiled")} .lucide-inbox`)).not.toBeNull();
     expect(await page.$eval('.list-header .row-views', el => ({ whiteSpace: getComputedStyle(el).whiteSpace, fits: el.scrollWidth <= el.clientWidth }))).toEqual({ whiteSpace: "nowrap", fits: true });
     await screenshot("directory-desktop");
+    await page.click(".library-filter-button");
+    await page.waitForSelector("#library-filters select", { visible: true });
+    expect(await page.$eval("#library-filters .work-sort", el => {
+      const arrow = el.querySelector("svg")!.getBoundingClientRect();
+      return Math.round(el.getBoundingClientRect().right - arrow.right);
+    })).toBe(11);
+    await page.click(".library-filter-button");
+    await page.click(".library-select-all input");
+    expect(await page.$eval(".site-row .scope-row-select", boxes =>
+      boxes.length > 0 && boxes.every(box => (box as HTMLInputElement).checked))).toBe(true);
+    await page.click(".library-select-all input");
+    expect(await page.$(".site-row .scope-row-select:checked")).toBeNull();
     await openScope();
     expect(await page.$$eval('dialog .scope-policy-fields option', elements => elements.map(el => (el as HTMLOptionElement).value))).toEqual(["private", "tenant", "login", "anyone"]);
     await page.select('dialog select', 'login');
