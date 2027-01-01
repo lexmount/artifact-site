@@ -10,6 +10,7 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 - Publish from a redesigned home page with a local, interactive review example,
   keyboard-friendly paste controls and a guide to sharing and fixed versions.
+  The opening illustration adapts to phones and supports reduced motion.
 
 - Support AWS identities instead of stored secrets. `ARTIFACT_S3_ACCESS_KEY_ID` and
   `ARTIFACT_S3_SECRET_ACCESS_KEY` are now optional: leave both empty and the S3 client uses the AWS

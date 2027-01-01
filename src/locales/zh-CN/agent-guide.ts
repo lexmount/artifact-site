@@ -105,12 +105,11 @@ export const agentGuide: Messages = {
   "Roll back a site": "回滚作品",
   "Delete a site": "删除作品",
   "Let agents publish, find and update work": "让 Agent 发布、查找和更新作品",
-  "Choose one way to connect the tools you already use.": "选择一种接入方式，连接你正在使用的工具。",
   "Authentication and troubleshooting ↓": "认证与排错 ↓",
   "Authentication and troubleshooting": "认证与排错",
   "CLI and remote MCP use the same Bearer credentials and account permissions. Configure each client separately. Operator tokens have broad privileges; remote MCP requires authentication for every request.": "CLI 和远程 MCP 使用相同的 Bearer 凭据与账号权限，但需分别配置客户端。管理员 Token 权限较大；远程 MCP 的每次请求都需要认证。",
   "In CLI, an environment token overrides a saved token. Check the server address and stale ARTIFACT_SITE_TOKEN when authentication fails. CLI logout removes local credentials; revoke a personal token in My sites to stop its use by every client.": "CLI 中环境变量 Token 优先于已保存凭据。认证失败时请检查服务器地址和过期的 ARTIFACT_SITE_TOKEN。CLI logout 仅移除本地凭据；在「我的站点」撤销个人 Token 才会阻止所有客户端继续使用。",
   "A cloud agent cannot reach localhost on your computer. Use a server address reachable from the agent. The browser cannot detect whether the CLI is installed or connected on another machine.": "云端 agent 无法访问你电脑上的 localhost。请使用 agent 能访问的服务器地址。浏览器无法检测另一台机器是否安装或连接了 CLI。",
   "CLI and MCP create private artifacts by default. To share the main link, explicitly enable link access. Independent links are an advanced option; existing access rules stay unchanged.": "CLI 和 MCP 默认创建私有作品。需要分享主链接时，再主动开放链接访问。独立链接属于高级功能；历史访问规则保持不变。",
-  "CLI / MCP connection →": "CLI / MCP 接入 →"
+  "Connect via CLI or MCP →": "通过 CLI 或 MCP 接入 →"
 };

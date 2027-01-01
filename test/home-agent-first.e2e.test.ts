@@ -18,6 +18,33 @@ describe.skipIf(!base)("agent-first home", () => {
   });
   afterAll(async () => { await browser?.close(); if (files) await rm(files, { recursive: true, force: true }); });
 
+  it("keeps the four illustrations clear of the title and the publishing controls", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      for (const locale of ["en", "zh-CN"]) {
+        await page.goto(`${base}/?lang=${locale}`, { waitUntil: "networkidle0" });
+        for (const width of [1440, 1024, 768, 600, 390, 320]) {
+          await page.setViewport({ width, height: 900 });
+          const clear = await page.evaluate(() => {
+            const art = Array.from(document.querySelectorAll(".landing .studio-gallery > span"));
+            const text = document.querySelectorAll(".studio-subject > span, .studio-verb, .landing .deck, .home-copy-prompt, .inline-upload-actions");
+            const range = document.createRange();
+            return art.length === 4 && art.every(el => {
+              const tile = el.getBoundingClientRect();
+              return tile.width > 0 && Array.from(text).every(node => {
+                range.selectNodeContents(node);
+                return Array.from(range.getClientRects()).every(r =>
+                  !r.width || r.right <= tile.left || r.left >= tile.right || r.top >= tile.bottom || r.bottom <= tile.top);
+              });
+            });
+          });
+          expect(clear, `${locale} at ${width}px`).toBe(true);
+        }
+      }
+    } finally { await page.close(); }
+  }, 30000);
+
   it("walks through a sample revision without publishing and returns focus after paste", async () => {
     const page = await browser.newPage();
     try {
