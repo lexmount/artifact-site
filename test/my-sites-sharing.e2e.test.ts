@@ -216,6 +216,12 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("My sites sharing a
     expect(await page.$eval('dialog[open]', el => Math.abs(el.getBoundingClientRect().left - (innerWidth - el.getBoundingClientRect().right)))).toBeLessThan(2);
     await closeDialog();
     await directory('grid');
+    expect(await page.$eval(".my-sites-workspace .result-grid", grid =>
+      getComputedStyle(grid).gridTemplateColumns.split(" ").length)).toBe(2);
+    await page.tap(".library-actions .searchbox");
+    await page.waitForFunction(() => document.activeElement?.matches('.library-actions input[type="search"]'));
+    expect(await page.$eval(".library-actions input", input => input.getBoundingClientRect().width)).toBeGreaterThan(100);
+    await page.keyboard.press("Tab");
     await page.click('.mobile-folders');
     expect(await page.$(`${target('unfiled')} .lucide-inbox`)).not.toBeNull();
     await screenshot("directory-mobile");

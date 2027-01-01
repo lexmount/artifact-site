@@ -441,22 +441,23 @@ export default function MySites({ sites, onMutated, manage = true, directory, us
       }}/>}
       {moveDialog && <MoveSharingDialog key={`${user?.id}:${moveDialog.slugs.join(",")}`} initialPreview={moveDialog.initialPreview} slugs={moveDialog.slugs} folders={state.folders} initialFolderId={moveDialog.folderId} onClose={()=>setMoveDialog(null)} onSaved={refreshed}/>}
       {upload && <VersionUpload key={upload.slug} target={upload} onClose={() => setUpload(null)} onPublished={() => { learn("update"); onMutated?.(); router.refresh(); }} />}
-      {identity && <div className="mobile-identity">{identity}</div>}
-      <button type="button" className="mobile-folders" aria-expanded={railOpen} aria-controls="folder-rail" onClick={() => setRailOpen((v) => !v)}>
-        {t("Folders")} · {activeFolder ? activeFolder.name : active === FILTER_UNFILED ? t("Unfiled") : t("All sites")} ▾
-      </button>
       <div className={`work-layout my-sites-workspace${railOpen ? " folders-open" : ""}`}>
         {rail}
         <section className="work-content" aria-busy={navigation.pending || moving}>
           <div ref={dragImage} className="site-drag-image" aria-hidden="true"/>
-          <div className="work-tools">
+          <div className="work-tools library-actions">
+            <button type="button" className="mobile-folders" aria-expanded={railOpen} aria-controls="folder-rail" onClick={() => setRailOpen((v) => !v)}>
+              <span className="sr-only">{t("Folders")} · </span>
+              <span className="folder-current">{activeFolder ? activeFolder.name : active === FILTER_UNFILED ? t("Unfiled") : identity ? t("Personal space") : t("All sites")}</span>
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
             <label className="searchbox">
               <Search size={16} aria-hidden="true" />
               <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder={t("Search works")} aria-label={t("Search my sites")} />
             </label>
             <button type="button" className="library-filter-button" aria-expanded={showFilters}
               aria-controls="library-filters" onClick={() => setShowFilters(open => !open)}>
-              <Funnel size={16} aria-hidden="true" /> {directory?.sharingCounts ? t("Filter and sort") : t("Sort")}
+              <Funnel size={17} aria-hidden="true" /> <span className="filter-label">{directory?.sharingCounts ? t("Filter and sort") : t("Sort")}</span>
               {(filteredSharing || sort !== "updated") && <span className="filter-indicator" aria-label={t("Filters active")} />}
             </button>
             <div className="view-switch">

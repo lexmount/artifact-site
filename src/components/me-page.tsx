@@ -21,7 +21,7 @@ import DirectoryLoading from "@/components/directory-loading";
 import AppShell from "@/components/app-shell";
 import Link from "next/link";
 import { useCallback, useMemo, useEffect, useState, type KeyboardEvent } from "react";
-import { ArrowUp, Loader2, Settings2, UserRound, ChevronDown } from "lucide-react";
+import { ArrowUp, History, ListChecks, Loader2, Settings2, UserRound, ChevronDown } from "lucide-react";
 import PublishTokensCard from "@/components/publish-tokens";
 import ConnectedAppsCard from "@/components/connected-apps";
 import MySites from "@/components/my-sites";
@@ -139,10 +139,12 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
                 {t("Created in this browser")} · {mine.length}
               </button>
               <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
-                {t("Recently viewed")}<span className="library-tab-count"> · {shelf.items.length}</span>
+                <History className="library-history-icon" size={17} aria-hidden="true" />
+                <span className="library-history-label">{t("Recently viewed")}</span><span className="library-tab-count"> · {shelf.items.length}</span>
               </button>
               <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
-                {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
+                <ListChecks className="library-tasks-icon" size={18} aria-hidden="true" />
+                <span className="library-tasks-label">{t("Upload tasks")}</span> <PackageTaskBadge model={packageJobs} />
               </button>
             </div>
             <div className="work-tabs-tools">
@@ -150,7 +152,7 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
                 ? shelf.items.length > 0 && <button type="button" className="quiet" onClick={clearHistory}>{t("Clear history")}</button>
                 /* Identity is an addition, never a wall: the sign-in offer sits beside the list, and only where an IdP exists. */
                 : oidcEnabled && <a className="quiet" href={appPath(loginHref(typeof window === "undefined" ? "/me" : `/me${window.location.search}`))}>{t("Sign in to see your sites on every device")}</a>}
-              <Link className="library-upload" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
+              <Link className="library-upload" href="/"><ArrowUp size={18} aria-hidden="true" /> <span>{t("Upload")}</span></Link>
             </div>
           </div>
           <div role="tabpanel" id="me-panel" aria-labelledby={tab === "uploads" ? "me-tab-uploads" : tab === "recent" ? "me-tab-recent" : "me-tab-browser"}>
@@ -172,10 +174,12 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
                 {t("I can edit")}<span className="library-tab-count">{directory?.query.scope === "collab" ? ` · ${directory.ownedTotal ?? directory.counts.all}` : ""}</span>
               </button>
               <button type="button" role="tab" id="me-tab-recent" aria-controls="me-panel" aria-selected={tab === "recent"} tabIndex={tab === "recent" ? 0 : -1} onClick={() => setPicked("recent")}>
-                {t("Recently viewed")}<span className="library-tab-count"> · {shelf.items.length}</span>
+                <History className="library-history-icon" size={17} aria-hidden="true" />
+                <span className="library-history-label">{t("Recently viewed")}</span><span className="library-tab-count"> · {shelf.items.length}</span>
               </button>
               <button type="button" role="tab" id="me-tab-uploads" aria-controls="me-panel" aria-selected={tab === "uploads"} tabIndex={tab === "uploads" ? 0 : -1} onClick={() => setPicked("uploads")}>
-                {t("Upload tasks")} <PackageTaskBadge model={packageJobs} />
+                <ListChecks className="library-tasks-icon" size={18} aria-hidden="true" />
+                <span className="library-tasks-label">{t("Upload tasks")}</span> <PackageTaskBadge model={packageJobs} />
               </button>
             </div>
             <div className="work-tabs-tools">
@@ -187,7 +191,7 @@ function MePageContent({ allSites, directory, userId }: MePageProps) {
                 <button type="button" role="menuitem" className="menu-item" data-active={tab === "tokens"} onClick={() => setPicked("tokens")}>{t("Publish tokens")}</button>
                 <button type="button" role="menuitem" className="menu-item" data-active={tab === "connections"} onClick={() => setPicked("connections")}>{t("Connected applications")}</button>
               </MoreMenu>
-              <Link className="library-upload" href="/"><ArrowUp size={16} aria-hidden="true" /> {t("Upload")}</Link>
+              <Link className="library-upload" href="/"><ArrowUp size={18} aria-hidden="true" /> <span>{t("Upload")}</span></Link>
             </div>
           </div>
 
