@@ -15,25 +15,29 @@
   <a href="README.es.md">Español</a>
 </p>
 
-# Ein Link für alle Fassungen eines Berichts
+# Berichte veröffentlichen und direkt auf der Seite besprechen
 
-Mit **artifact-site** veröffentlichen Sie interaktive HTML-Berichte, statische Websites und Dokumente auf Ihrem eigenen Server. Die Inhalte können von Ihnen oder Ihren KI-Agenten stammen. Wer eine falsche Zahl entdeckt, markiert sie auf der Seite, kommentiert sie in der Seitenleiste und kann später die zugehörige Korrektur prüfen.
+Mit **artifact-site** teilen Sie interaktive HTML-Seiten, statische Websites und Dokumente auf Ihrem eigenen Server. Über einen Link können Leser die Seite ausprobieren und einzelne Stellen kommentieren. Sie oder Ihr KI-Agent veröffentlichen Korrekturen unter derselben URL.
 
 [Lokal starten](#lokal-starten) · [Beispielbericht](examples/trail-club.html) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
 
 <p align="center"><img src="assets/review.gif" alt="Mia markiert die 42 und kommentiert sie in der Seitenleiste. Derselbe Link öffnet v2 mit 43 Anmeldungen. Im ursprünglichen Thread auf v1 ist v2 vermerkt." width="880"></p>
 
-<p align="center"><em><strong>Eine Anmeldung fehlt.</strong> Mia markiert die <strong>42</strong> in v1. Der Autor korrigiert die Septemberzahl, veröffentlicht v2 mit <strong>43</strong> Anmeldungen per CLI unter derselben URL und verknüpft v2 per MCP mit der Diskussion. Der Kommentar bleibt bei v1.</em></p>
+<p align="center"><em><strong>Von 42 auf 43 Anmeldungen.</strong> Mia entdeckt eine fehlende Anmeldung im September. Der Autor veröffentlicht v2 per CLI und verknüpft sie per MCP mit <a href="assets/review-thread.png">Mias Kommentar zu v1</a>. Die Diskussion bleibt für Mias Prüfung offen.</em></p>
 
-## Wie möchten Sie den Bericht teilen?
+## Wie teilen Sie Ihre Arbeit am besten?
 
-| **artifact-site** | PDF- oder ZIP-Anhang | Statisches Hosting |
-| :--- | :--- | :--- |
-| **Bericht öffnen**<br>Interaktive Seite direkt im Browser nutzen | PDF lesen oder Dateien entpacken | Bereitgestellte Seite aufrufen |
-| **Fehler melden**<br>Text oder PDF-Bereich markieren und in der Seitenleiste antworten | Kopie kommentieren oder Stelle beschreiben | URL und Fundstelle separat senden |
-| **Korrektur veröffentlichen**<br>Hauptlink aktualisieren und Prüflink auf dem Entwurf belassen | Neue Datei verschicken | Unter derselben URL neu bereitstellen |
-| **Original prüfen**<br>Verknüpfte Korrektur im Thread von v1 nachsehen | Beide Dateien und den Austausch aufheben | Frühere Bereitstellung mit den Rückmeldungen abgleichen |
-| **Zugriff steuern**<br>Per Link ohne öffentlichen Eintrag teilen oder Einzellink widerrufen | Empfänger auswählen | Beim Hoster konfigurieren |
+Für eine Offline-Kopie eignet sich ein Anhang. Für eine fertige Website reicht statisches Hosting. Mit **artifact-site** können Leser direkt auf eine problematische Stelle hinweisen und die Korrektur überprüfen.
+
+| Aufgabe | **artifact-site** | PDF- oder ZIP-Anhang | Einfaches statisches Hosting |
+| --- | --- | --- | --- |
+| **Öffnen** | HTML im Browser nutzen oder PDF lesen | PDF öffnen oder ZIP entpacken | Website aufrufen |
+| **Kommentieren** | Text, Bild oder Bereich im PDF markieren | Kopie kommentieren | URL und Hinweis separat senden |
+| **Entwurf sichern** | Link auf eine Version mit eigener Diskussion festlegen | Originaldatei behalten | Eigene URL der Bereitstellung sichern, falls verfügbar |
+| **Überarbeiten** | Unter derselben URL aktualisieren und Korrektur mit Kommentar verknüpfen | Neue Kopie senden | Erneut bereitstellen und Leser informieren |
+| **Zurücksetzen** | Frühere Inhalte als neue Version wiederherstellen | Alte Kopie erneut senden | Frühere Bereitstellung laden oder neu bauen |
+| **Zugriff steuern** | Zugriff und öffentliche Listung getrennt regeln, einzelne Links widerrufen | Empfänger behalten ihre Kopien | Regeln des Hosters einrichten |
+| **Agenten einsetzen** | Per CLI oder MCP Kommentare lesen, Quellen exportieren und beim Aktualisieren die Version prüfen | Dateien und Hinweise übergeben | Werkzeuge für Bereitstellung und Feedback verbinden |
 
 ## Lokal starten
 
@@ -61,7 +65,7 @@ Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. 
 | PDF | Sie können blättern und Folien zeigen. Suche und Textauszug erfordern eine Textebene. Scans erhalten keine automatische OCR. |
 | Word oder PowerPoint | Das Original steht zum Download bereit. Aktivieren Sie Gotenberg für eine eingebettete PDF-Vorschau. |
 
-<p align="center"><img src="assets/pdf-review.png" alt="Eine Markierung im PDF hebt den Mai hervor. Die Frage dazu betrifft die neue Expressverbindung." width="880"></p>
+<p align="center"><img src="assets/pdf-review.png" alt="Der Balken für Mai im PDF ist markiert. Die Frage dazu lautet, ob die neue Expresslinie in diesem Monat gestartet ist." width="880"></p>
 
 Erstellen Sie vor dem Upload statische Dateien aus Ihren Webprojekten. Der Server führt weder Projekt-Builds noch Anwendungs-Backends aus. Die Vorschau läuft in einem isolierten iframe ohne Zugriff auf die Anmeldesitzung der Plattform. Externe APIs müssen ausdrücklich zugelassen werden. Weitere Informationen finden Sie im [Leitfaden zur Laufzeitumgebung](../src/content/publish-skill.md).
 
@@ -69,9 +73,11 @@ Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive]
 
 ## Eine Version prüfen und die nächste veröffentlichen
 
-**Gemeinsam ausprobieren.** Melden Sie sich auf einem Server mit eingerichteter Anmeldung an und laden Sie den ursprünglichen Bericht hoch. Geben Sie einer zweiten angemeldeten Person das Recht, Kommentare zu schreiben. Sie markiert **42**, wählt **Add comment** und schreibt in die Seitenleiste. Lesen Sie den Hinweis, bevor Sie v2 hochladen.
+**Teilen ohne öffentlichen Eintrag.** Prüfen Sie unter **Sharing**, wer den Bericht öffnen darf, bevor Sie den Link kopieren. Im Beispiel erhält der Leser Zugriff. Der Bericht erscheint weiterhin nicht unter **Explore**.
 
 <p align="center"><img src="assets/demo.gif" alt="Die private Seite bleibt gesperrt, bis der Autor den Zugriff per Link erlaubt. Sie erscheint weiterhin nicht im öffentlichen Verzeichnis." width="880"></p>
+
+**Gemeinsam ausprobieren.** Melden Sie sich auf einem Server mit eingerichteter Anmeldung an und laden Sie den ursprünglichen Bericht hoch. Geben Sie einer zweiten angemeldeten Person das Recht, Kommentare zu schreiben. Sie markiert **42**, wählt **Add comment** und schreibt in die Seitenleiste. Lesen Sie den Hinweis, bevor Sie v2 hochladen.
 
 Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach aus, welche Fassung die Empfänger sehen sollen.
 
@@ -84,9 +90,11 @@ Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach 
 
 Wer kommentieren darf, kann Text auswählen, auf eine Stelle in einem Bild zeigen oder einen Bereich auf einer PDF-Seite markieren. Antworten, Erwähnungen und Benachrichtigungen im Posteingang helfen, die Diskussion zu verfolgen. [Kommentare](COMMENTS.md) behalten den Bezug zur ursprünglichen Version und Position.
 
-**Berichte wiederfinden.** Unter **My artifacts** organisieren Sie Berichte in Ordnern und ändern die Freigabe mehrerer Einträge auf einmal. **Explore** zeigt nur öffentlich gelistete Inhalte. Beide Ansichten bieten eine Titelsuche sowie Listen- und Rasterdarstellung.
+**Fünf Einträge in der Bibliothek, drei unter Explore.** Filtern Sie in **My artifacts** über **Filter and sort** nach der privaten PDF-Datei. Entfernen Sie den Filter und wechseln Sie zur Rasteransicht. Unter **Explore** erscheinen nur die drei öffentlich gelisteten Seiten. Auch der nur per Link geteilte Bericht fehlt dort.
 
-<p align="center"><img src="assets/library.gif" alt="Fünf Einträge unter My artifacts, drei unter Explore. Private Berichte und Berichte mit reiner Linkfreigabe fehlen im öffentlichen Verzeichnis." width="880"></p>
+Beide Ansichten bieten eine Titelsuche. In der Bibliothek können Sie Ihre Arbeit in Ordnern organisieren und die Freigabe mehrerer Einträge auf einmal ändern.
+
+<p align="center"><img src="assets/library.gif" alt="Die private PDF-Datei herausfiltern, von der Liste zum Raster wechseln und die drei gelisteten Seiten unter Explore ansehen." width="880"></p>
 
 API, CLI und MCP durchsuchen indizierte Texte im Rahmen Ihrer Leserechte. Ein Kommentarlink allein gewährt weder Zugriff auf den Quellcode noch Bearbeitungsrechte.
 
@@ -128,7 +136,7 @@ Prüfen Sie zuerst, welche Fassung die kommentierende Person gesehen hat. Entpac
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
-<p align="center"><img src="assets/agent.gif" alt="CLI-Beispiel mit gekürzten Ausgaben und Beispiel-IDs. Kommentar lesen, Quelle exportieren und vor dem Veröffentlichen die Version prüfen." width="820"></p>
+<p align="center"><img src="assets/agent.gif" alt="CLI-Beispiel mit Platzhaltern und gekürzten Ausgaben. Kommentar lesen, Quelle exportieren, Version beim Aktualisieren prüfen und die neue Version per MCP mit dem Kommentar verknüpfen." width="820"></p>
 
 Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese ab und führen Sie die Änderungen zusammen. Prüfen Sie das Ergebnis über den Hauptlink. [CLI-Referenz](../cli/README.md) · [MCP-Werkzeuge](MCP.md)
 
@@ -151,7 +159,7 @@ Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese a
 
 ## Aktueller Stand und Ausblick
 
-Diese Anleitung bezieht sich auf `main`. Die Startseite bietet den Upload und eine kopierbare Anweisung für Ihren Agenten. Vor dem Kopieren des Links sehen Sie die Zugriffsrechte. Sie können nach Versionsnummer suchen und direkt auf der Diskussionskarte antworten. Prüfen Sie Ihre Version im [Änderungsprotokoll](../CHANGELOG.md).
+Diese Anleitung folgt `main`. Wählen Sie auf der [Startseite](assets/home.png) **Upload your work** oder **Copy prompt for agent**. In der Vorschau können Sie nach Versionsnummer suchen und direkt auf einer Diskussionskarte antworten. Prüfen Sie Ihre installierte Version im [Änderungsprotokoll](../CHANGELOG.md).
 
 Die [Roadmap](../ROADMAP.md) nennt Vorschläge wie den direkten Vergleich zweier Versionen und die Volltextsuche im Browser. Die Beispiele hier verwenden nur verfügbare Funktionen.
 

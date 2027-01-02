@@ -15,25 +15,29 @@
   <a href="README.es.md">Español</a>
 </p>
 
-# Un seul lien pour toutes les versions d’un rapport
+# Publiez un rapport et commentez-le sur la page
 
-Avec **artifact-site**, hébergez sur votre serveur les pages HTML interactives, sites statiques et documents produits par vos outils ou vos agents IA. Un lecteur peut sélectionner un chiffre, signaler une erreur dans le volet latéral et retrouver la version corrigée depuis son commentaire.
+Avec **artifact-site**, hébergez sur votre serveur des pages HTML interactives, des sites statiques et des documents. Un lien suffit pour tester la page et commenter un passage précis. Publiez la correction à la même adresse, vous-même ou avec votre agent IA.
 
 [Démarrer en local](#démarrer-en-local) · [Rapport d’exemple](examples/trail-club.html) · [Connecter un agent](#connecter-un-agent) · [Déployer pour une équipe](#déployer-pour-une-équipe) · [Feuille de route](#nouveautés-et-perspectives)
 
 <p align="center"><img src="assets/review.gif" alt="Mia sélectionne 42 et écrit dans le volet latéral. Le même lien ouvre la v2 avec 43 inscriptions. Le fil de la v1 indique la version qui corrige le total." width="880"></p>
 
-<p align="center"><em><strong>Une inscription a été oubliée.</strong> Mia commente le <strong>42</strong> de la v1. L’auteur rectifie le chiffre de septembre, publie la v2 avec <strong>43</strong> inscriptions à la même adresse via la CLI, puis associe la v2 au fil via MCP. Le commentaire reste sur la v1.</em></p>
+<p align="center"><em><strong>De 42 à 43 inscriptions.</strong> Mia repère un oubli en septembre. L’auteur publie la v2 via la CLI et l’associe via MCP au <a href="assets/review-thread.png">commentaire de Mia sur la v1</a>. Le fil reste ouvert pour qu’elle puisse vérifier la correction.</em></p>
 
-## Comment partager le rapport ?
+## Quel mode de partage choisir ?
 
-| **artifact-site** | PDF ou ZIP en pièce jointe | Hébergement statique |
-| :--- | :--- | :--- |
-| **Lire le rapport**<br>Interagir avec la page dans le navigateur | Lire le PDF ou décompresser les fichiers | Ouvrir la page déployée |
-| **Signaler une erreur**<br>Sélectionner du texte ou une zone du PDF et répondre dans le volet latéral | Annoter une copie ou décrire le passage | Envoyer séparément l’URL et l’emplacement |
-| **Publier la correction**<br>Actualiser le lien principal tout en gardant un lien fixé sur le brouillon | Renvoyer le fichier | Redéployer à la même adresse |
-| **Vérifier l’original**<br>Consulter la version associée au commentaire sur la v1 | Conserver les deux copies et les échanges | Comparer un ancien déploiement avec les retours recueillis |
-| **Gérer les accès**<br>Partager sans figurer dans le catalogue ou révoquer un lien précis | Choisir les destinataires | Configurer les droits chez l’hébergeur |
+Envoyez un fichier pour conserver une copie hors ligne. Un hébergement statique suffit pour présenter un site terminé. Choisissez **artifact-site** pour signaler un problème à un endroit précis et vérifier la correction.
+
+| Objectif | **artifact-site** | Pièce jointe PDF ou ZIP | Hébergement statique de base |
+| --- | --- | --- | --- |
+| **Consulter** | Utiliser la page ou lire le PDF dans le navigateur | Ouvrir le PDF ou extraire le ZIP | Visiter le site déployé |
+| **Commenter** | Sélectionner du texte, désigner une image ou encadrer une zone du PDF | Annoter une copie | Envoyer l’URL et décrire le problème |
+| **Figer une version** | Créer un lien dédié à cette version avec son propre fil | Garder le fichier initial | Conserver l’URL du déploiement si disponible |
+| **Corriger** | Garder la même URL et associer la révision au commentaire | Envoyer une nouvelle copie | Redéployer et prévenir les lecteurs |
+| **Restaurer** | Reprendre un ancien contenu dans une nouvelle version | Renvoyer une copie | Restaurer le déploiement ou reconstruire le site |
+| **Gérer l’accès** | Séparer accès et référencement public, révoquer les liens individuels | Les destinataires gardent leurs copies | Configurer les règles de l’hébergeur |
+| **Utiliser un agent** | Lire les retours, exporter les sources et vérifier la version à la mise à jour via la CLI ou MCP | Fournir les fichiers et les retours | Relier les outils de déploiement et de suivi |
 
 ## Démarrer en local
 
@@ -61,7 +65,7 @@ La configuration fournie limite l’accès à cet ordinateur. Toute personne pou
 | PDF | Un lecteur avec navigation par page et mode présentation. La recherche et l’extraction nécessitent une couche de texte. Les documents numérisés ne passent pas automatiquement par une reconnaissance optique. |
 | Word ou PowerPoint | Vous pouvez télécharger l’original. Activez Gotenberg pour afficher un aperçu PDF intégré. |
 
-<p align="center"><img src="assets/pdf-review.png" alt="Une personne encadre la barre de mai sur le PDF et demande si la nouvelle ligne express explique la hausse." width="880"></p>
+<p align="center"><img src="assets/pdf-review.png" alt="Une personne encadre la barre de mai dans le PDF et demande si la nouvelle ligne express a ouvert ce mois-là." width="880"></p>
 
 Générez les fichiers statiques de vos projets web avant l’envoi. Le serveur ne compile pas les projets et n’exécute pas de logique applicative côté serveur pour les pages déposées. Les aperçus fonctionnent dans une iframe isolée de la session de la plateforme. Les API externes doivent figurer dans une liste d’autorisation. Consultez les [limites d’exécution](../src/content/publish-skill.md).
 
@@ -69,9 +73,11 @@ Remplacez les dossiers et les archives dans leur intégralité. La [limite par d
 
 ## Relire une version et publier la suivante
 
-**Essayez à deux.** Connectez-vous à un serveur où l’authentification est configurée et déposez le rapport original. Autorisez une autre personne connectée à commenter. Demandez-lui de sélectionner **42**, de cliquer sur **Add comment** et d’écrire dans le volet latéral. Lisez son commentaire avant de publier la v2.
+**Partager sans figurer dans le catalogue.** Dans **Sharing**, vérifiez qui peut ouvrir le rapport avant de copier le lien. Ici, le lecteur obtient l’accès et le rapport reste absent du catalogue **Explore**.
 
 <p align="center"><img src="assets/demo.gif" alt="Le lecteur ne peut pas ouvrir le rapport privé. L’auteur autorise l’accès par lien sans inscrire le rapport dans le catalogue public." width="880"></p>
+
+**Essayez à deux.** Connectez-vous à un serveur où l’authentification est configurée et déposez le rapport original. Autorisez une autre personne connectée à commenter. Demandez-lui de sélectionner **42**, de cliquer sur **Add comment** et d’écrire dans le volet latéral. Lisez son commentaire avant de publier la v2.
 
 Si les chiffres d’un rapport trimestriel évoluent encore, choisissez le lien en fonction de la version que le destinataire doit voir.
 
@@ -84,9 +90,11 @@ Si les chiffres d’un rapport trimestriel évoluent encore, choisissez le lien 
 
 Les personnes autorisées à commenter peuvent sélectionner du texte, désigner un point sur une image ou délimiter une zone sur une page PDF. Réponses, mentions et notifications dans la boîte de réception permettent de suivre la discussion. Les [commentaires](COMMENTS.md) gardent leur version et leur emplacement d’origine.
 
-**Retrouver vos rapports.** Dans **My artifacts**, classez vos rapports par dossier et modifiez le partage de plusieurs éléments à la fois. **Explore** affiche uniquement les contenus répertoriés publiquement. Dans les deux vues, recherchez par titre ou passez de la liste à la grille.
+**Cinq éléments dans la bibliothèque, trois dans Explore.** Dans **My artifacts**, utilisez **Filter and sort** pour isoler le PDF privé. Retirez le filtre et passez à la grille. Seules les trois pages répertoriées figurent dans **Explore**. Le rapport partagé uniquement par lien en reste exclu.
 
-<p align="center"><img src="assets/library.gif" alt="Sur cinq éléments dans My artifacts, trois figurent dans Explore. Les rapports privés ou accessibles uniquement par lien restent hors du catalogue." width="880"></p>
+Les deux vues permettent la recherche par titre. La bibliothèque permet aussi de classer les éléments par dossier et de modifier le partage de plusieurs éléments à la fois.
+
+<p align="center"><img src="assets/library.gif" alt="Filtrer le PDF privé, passer de la liste à la grille et ouvrir Explore pour voir les trois pages répertoriées." width="880"></p>
 
 L’API, la CLI et MCP recherchent dans les textes indexés accessibles à votre compte. Un lien de commentaire seul ne donne accès ni au code source ni à la modification.
 
@@ -128,7 +136,7 @@ Vérifiez quelle version la personne a commentée. Décompressez le dernier expo
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
-<p align="center"><img src="assets/agent.gif" alt="Exemple de CLI avec des identifiants fictifs et des sorties abrégées. Lisez le commentaire, exportez la source et vérifiez la version avant de publier." width="820"></p>
+<p align="center"><img src="assets/agent.gif" alt="Exemple de CLI avec identifiants fictifs et sorties abrégées. Lire le commentaire, exporter la source, vérifier la version à la mise à jour, puis associer la révision au fil via MCP." width="820"></p>
 
 Si quelqu’un a publié entre-temps, récupérez la dernière version et fusionnez les modifications. Vérifiez le résultat en ouvrant le lien principal. [Référence CLI](../cli/README.md) · [Outils MCP](MCP.md)
 
@@ -151,7 +159,7 @@ Si quelqu’un a publié entre-temps, récupérez la dernière version et fusion
 
 ## Nouveautés et perspectives
 
-Ce guide suit la branche `main`. Depuis l’accueil, déposez un fichier ou copiez les instructions pour votre agent. Vérifiez les accès avant de copier un lien, recherchez une version par numéro et répondez directement sur la fiche de discussion. Consultez le [journal des modifications](../CHANGELOG.md) pour votre version.
+Ce guide suit `main`. Sur la [page d’accueil](assets/home.png), choisissez **Upload your work** ou **Copy prompt for agent**. Dans la visionneuse, recherchez une version par numéro ou répondez depuis la fiche de discussion. Consultez le [journal des modifications](../CHANGELOG.md) pour votre version.
 
 La [feuille de route](../ROADMAP.md) présente des propositions comme la comparaison côte à côte et la recherche dans le texte des rapports depuis le navigateur. Les exemples utilisent les fonctions disponibles aujourd’hui.
 

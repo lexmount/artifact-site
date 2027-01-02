@@ -15,25 +15,29 @@
   <a href="docs/README.es.md">Español</a>
 </p>
 
-# One report link for every revision
+# Publish a report. Review it right on the page.
 
-**artifact-site** lets you self-host interactive HTML, static sites and documents from your own tools or AI agents. A reviewer can select a number on the page, explain the error in the sidebar and see which revision fixed it.
+**artifact-site** lets you self-host interactive HTML, static sites and documents. Send one link. Readers can try the page, highlight a detail and discuss it in context. Publish a correction yourself or ask your AI agent to do it at the same URL.
 
 [Run locally](#run-locally) · [View sample HTML](docs/examples/trail-club.html) · [Connect an agent](#connect-an-agent) · [Deploy for a team](#deploy-for-a-team) · [Roadmap](#whats-available-and-whats-next)
 
 <p align="center"><img src="docs/assets/review.gif" alt="Mia selects 42, types a comment in the sidebar and asks for a recount. The link opens v2 with 43, and the original v1 thread points to v2." width="880"></p>
 
-<p align="center"><em><strong>One missing signup.</strong> Mia flags <strong>42</strong> on v1. The author corrects September’s count, publishes <strong>43</strong> at the same URL using the CLI and explicitly links v2 to the original thread via MCP. The comment stays on v1.</em></p>
+<p align="center"><em><strong>42 → 43 signups.</strong> Mia spots a missing signup in September. The author publishes v2 with the CLI and links it via MCP to <a href="docs/assets/review-thread.png">Mia’s comment on v1</a>. The thread stays open for her to check.</em></p>
 
-## Which way should you share a report?
+## How should you share your work?
 
-| **artifact-site** | PDF or ZIP attachment | Static hosting alone |
-| :--- | :--- | :--- |
-| **Open the report**<br>Run the interactive page in a browser | Read the PDF or unpack the files | Visit the deployed page |
-| **Point out a mistake**<br>Select text or mark a PDF region and reply in the sidebar | Annotate a copy or describe the location | Share the URL and location in a separate channel |
-| **Publish a correction**<br>Update the main link and keep a review link pinned to the draft | Send a replacement file | Redeploy to the same address |
-| **Check the original**<br>See which revision addressed the comment on v1 | Keep both copies and the conversation | Use a saved deployment and your feedback tool |
-| **Control access**<br>Choose link access, keep the report out of Explore or revoke a separate link | Control who receives each copy | Configure access with your host |
+Send a file for an offline copy. Use static hosting to serve a finished site. Use **artifact-site** to show exactly where an issue is and check the fix.
+
+| Task | **artifact-site** | PDF or ZIP attachment | Basic static hosting |
+| --- | --- | --- | --- |
+| **Open** | Run interactive HTML or read a PDF in the browser | Open a PDF or unpack a ZIP | Visit the deployed site |
+| **Give feedback** | Select text, point to an image or mark a PDF region | Annotate a copy | Send a URL and describe the issue |
+| **Keep a draft** | Pin a review link to one version with its own discussion | Keep the original file | Save a deployment URL if available |
+| **Revise** | Update the main URL and link the fix to a comment | Send another copy | Redeploy and follow up separately |
+| **Undo** | Restore an older version as a new revision | Redistribute a saved copy | Restore a deployment or rebuild |
+| **Control access** | Set link access, choose public listing separately and revoke individual links | Copies stay with recipients | Configure the host’s access policy |
+| **Agent** | Read feedback, export source and check the version on update via CLI or MCP | Supply the files and feedback | Connect deployment and feedback tools |
 
 ## Run locally
 
@@ -61,7 +65,7 @@ The example configuration listens on this computer only. Anyone who can reach it
 | PDF | A reader with page navigation and presentation mode. Search and text extraction depend on a text layer. Scans have no automatic OCR. |
 | Word or PowerPoint | The original is available for download. Enable Gotenberg for an inline PDF preview. |
 
-<p align="center"><img src="docs/assets/pdf-review.png" alt="A reviewer marks the May bar on a PDF chart and asks whether a new express service explains the rise." width="880"></p>
+<p align="center"><img src="docs/assets/pdf-review.png" alt="A reviewer marks the May bar on a PDF chart and asks whether the new express service started that month." width="880"></p>
 
 Build web projects into static files first. The server runs no project build or application backend. Previews run in a sandboxed iframe without the hosting session. External API access requires an allowlist. See the [runtime guide](src/content/publish-skill.md).
 
@@ -69,9 +73,11 @@ Replace a folder or archive as a whole. The [default archive limit](SELFHOST.md#
 
 ## Review one version and publish the next
 
-**Try it with a reviewer.** Sign in on a server with accounts enabled. Upload the original report and grant a second signed-in user permission to comment. Ask them to select **42**, click **Add comment** and write in the sidebar. Read the feedback before uploading v2.
+**Share without listing.** Open **Sharing** and check who can read the report before copying the link. In this example, the reader gains access while the report stays out of **Explore**.
 
 <p align="center"><img src="docs/assets/demo.gif" alt="A reader cannot open the private report. The author allows anyone with the link to view it, leaves discovery off and the reader opens the report." width="880"></p>
+
+**Try it with a reviewer.** Sign in on a server with accounts enabled. Upload the original report and grant a second signed-in user permission to comment. Ask them to select **42**, click **Add comment** and write in the sidebar. Read the feedback before uploading v2.
 
 Suppose the numbers in a quarterly report are still changing. Choose the link according to what the reader needs to see.
 
@@ -84,9 +90,11 @@ Suppose the numbers in a quarterly report are still changing. Choose the link ac
 
 Reviewers with comment access can select text, point to an image or mark a region on a PDF page. Replies, mentions and inbox notifications keep the conversation together. [Comments](docs/COMMENTS.md) retain their original version and location.
 
-**Find your work.** In **My artifacts**, organize reports in folders and change sharing for several items at once. **Explore** shows publicly listed work. Both views let you search titles and switch between a list and a grid.
+**Five works in the library, three in Explore.** In **My artifacts**, open **Filter and sort** to find the private PDF. Clear the filter and switch to the grid. Only the three publicly listed pages appear in **Explore**. The link-only report also stays out.
 
-<p align="center"><img src="docs/assets/library.gif" alt="Five items in My artifacts, three listed in Explore. The private and link-only reports stay out of the public directory." width="880"></p>
+Both views support title search. In your library, organize work in folders and change sharing for multiple items at once.
+
+<p align="center"><img src="docs/assets/library.gif" alt="Find the private PDF, switch from list to grid and open Explore to see the three listed pages." width="880"></p>
 
 Use the API, CLI or MCP to search indexed text across work you can access. A comment link alone grants neither source access nor editing rights.
 
@@ -128,7 +136,7 @@ Check the version the reviewer saw. Unpack the latest export into `revised/`, ma
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
-<p align="center"><img src="docs/assets/agent.gif" alt="CLI walkthrough with example IDs and abbreviated output. Read the comment, export the source and check the version before publishing." width="820"></p>
+<p align="center"><img src="docs/assets/agent.gif" alt="CLI example with placeholder IDs and abbreviated output. Read the comment, export the source and check the version on update. MCP links the revision to the thread." width="820"></p>
 
 If someone published in the meantime, fetch the latest version and reconcile the changes. Open the main link to verify the update. [CLI reference](cli/README.md) · [MCP tools](docs/MCP.md)
 
@@ -151,7 +159,7 @@ If someone published in the meantime, fetch the latest version and reconcile the
 
 ## What's available and what's next
 
-This guide follows `main`. The current interface includes upload and agent shortcuts, an access summary next to **Copy link**, version lookup by number and replies on discussion cards. Check the [changelog](CHANGELOG.md) against your installed version.
+This guide follows `main`. On the [home page](docs/assets/home.png), choose **Upload your work** or **Copy prompt for agent**. In the viewer, find a version by number or reply from a discussion card. Check the [changelog](CHANGELOG.md) for your installed release.
 
 The [roadmap](ROADMAP.md) describes proposals such as side-by-side version comparison and searching report text from the browser. Neither is part of the walkthrough.
 

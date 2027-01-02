@@ -15,25 +15,29 @@
   <strong>Español</strong>
 </p>
 
-# Un solo enlace para todas las versiones de un informe
+# Publica un informe y revísalo en la propia página
 
-Con **artifact-site** puedes alojar en tu servidor páginas HTML interactivas, sitios estáticos y documentos creados por ti o por tus agentes de IA. Quien revise el informe puede seleccionar una cifra, explicar el error en el panel lateral y consultar la corrección desde el comentario original.
+Con **artifact-site** puedes compartir páginas HTML interactivas, sitios estáticos y documentos desde tu propio servidor. Un enlace permite probar la página y comentar un detalle concreto. Publica la corrección en la misma URL por tu cuenta o con tu agente de IA.
 
 [Ejecutar en local](#ejecutar-en-local) · [Informe de ejemplo](examples/trail-club.html) · [Conectar un agente](#conectar-un-agente) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
 
 <p align="center"><img src="assets/review.gif" alt="Mia selecciona 42 y escribe en el panel lateral. El mismo enlace abre la v2 con 43 inscripciones. El hilo original de la v1 indica qué versión corrigió el total." width="880"></p>
 
-<p align="center"><em><strong>Faltaba una inscripción.</strong> Mia comenta el <strong>42</strong> de la v1. El autor corrige septiembre, publica la v2 con <strong>43</strong> inscripciones en la misma URL mediante la CLI y vincula la v2 al hilo mediante MCP. El comentario permanece en la v1.</em></p>
+<p align="center"><em><strong>De 42 a 43 inscripciones.</strong> Mia detecta que falta una inscripción de septiembre. El autor publica la v2 con la CLI y la vincula mediante MCP al <a href="assets/review-thread.png">comentario de Mia en la v1</a>. El hilo queda abierto para que ella compruebe el cambio.</em></p>
 
-## ¿Cómo te conviene compartir el informe?
+## ¿Cómo te conviene compartir tu trabajo?
 
-| **artifact-site** | PDF o ZIP adjunto | Alojamiento estático |
-| :--- | :--- | :--- |
-| **Abrir el informe**<br>Usar la página interactiva en el navegador | Leer el PDF o descomprimir los archivos | Visitar la página publicada |
-| **Señalar un error**<br>Seleccionar texto o una zona del PDF y responder en el panel lateral | Anotar una copia o describir la ubicación | Enviar la URL y la ubicación por otro canal |
-| **Publicar la corrección**<br>Actualizar el enlace principal y conservar otro fijado al borrador | Enviar un archivo nuevo | Volver a desplegar en la misma URL |
-| **Consultar el original**<br>Ver la revisión vinculada al comentario de la v1 | Guardar las dos copias y la conversación | Consultar el despliegue anterior y los comentarios por separado |
-| **Controlar el acceso**<br>Compartir por enlace sin aparecer en el catálogo o revocar un enlace concreto | Elegir a los destinatarios | Configurar el acceso en el proveedor |
+Envía un archivo si necesitas una copia sin conexión. Para mostrar un sitio terminado basta con un alojamiento estático. Elige **artifact-site** para señalar un problema en un lugar concreto y comprobar la corrección.
+
+| Tarea | **artifact-site** | PDF o ZIP adjunto | Alojamiento estático básico |
+| --- | --- | --- | --- |
+| **Abrir** | Usar la página interactiva o leer el PDF en el navegador | Abrir el PDF o descomprimir el ZIP | Visitar el sitio publicado |
+| **Comentar** | Seleccionar texto, señalar una imagen o marcar una zona del PDF | Anotar una copia | Enviar la URL y describir el problema |
+| **Fijar un borrador** | Crear un enlace a una versión con su propio hilo | Guardar el archivo original | Conservar la URL del despliegue si existe |
+| **Corregir** | Actualizar la misma URL y vincular la revisión al comentario | Enviar otra copia | Volver a desplegar y avisar por separado |
+| **Deshacer** | Recuperar el contenido anterior como una nueva versión | Reenviar una copia guardada | Restaurar el despliegue o volver a compilar |
+| **Controlar el acceso** | Configurar por separado el acceso y la aparición en el catálogo, y revocar enlaces individuales | Los destinatarios conservan sus copias | Configurar las reglas del proveedor |
+| **Usar un agente** | Leer comentarios, exportar el código y comprobar la versión al actualizar mediante CLI o MCP | Proporcionar archivos y comentarios | Conectar las herramientas de despliegue y revisión |
 
 ## Ejecutar en local
 
@@ -61,7 +65,7 @@ Con la configuración de ejemplo solo se puede acceder desde este equipo. Cualqu
 | PDF | Un lector con navegación por páginas y modo de presentación. La búsqueda y la extracción requieren una capa de texto. No se aplica OCR automáticamente a los documentos escaneados. |
 | Word o PowerPoint | Puedes descargar el original. Activa Gotenberg para obtener una vista previa integrada en PDF. |
 
-<p align="center"><img src="assets/pdf-review.png" alt="Una persona marca la barra de mayo en el PDF y pregunta si el nuevo servicio exprés explica la subida." width="880"></p>
+<p align="center"><img src="assets/pdf-review.png" alt="Una persona marca la barra de mayo en el PDF y pregunta si el nuevo servicio exprés empezó ese mes." width="880"></p>
 
 Genera los archivos estáticos de tus proyectos web antes de subirlos. El servidor no compila proyectos ni ejecuta el backend de las aplicaciones. Las vistas previas se abren en un iframe aislado de la sesión de la plataforma. Las API externas deben figurar en una lista de destinos permitidos. Consulta los [límites de ejecución](../src/content/publish-skill.md).
 
@@ -69,9 +73,11 @@ Las carpetas y los archivos comprimidos se reemplazan en su totalidad. El [lími
 
 ## Revisar una versión y publicar la siguiente
 
-**Prueba la revisión con otra persona.** Inicia sesión en un servidor con autenticación y sube el informe original. Permite que otra persona con sesión iniciada comente. Pídele que seleccione **42**, pulse **Add comment** y escriba en el panel lateral. Lee el comentario antes de publicar la v2.
+**Compartir sin aparecer en el catálogo.** En **Sharing**, comprueba quién puede abrir el informe antes de copiar el enlace. En el ejemplo, el lector obtiene acceso y el informe sigue fuera de **Explore**.
 
 <p align="center"><img src="assets/demo.gif" alt="El lector no puede abrir el informe privado. El autor permite el acceso por enlace y deja desactivada la aparición en el directorio público." width="880"></p>
+
+**Prueba la revisión con otra persona.** Inicia sesión en un servidor con autenticación y sube el informe original. Permite que otra persona con sesión iniciada comente. Pídele que seleccione **42**, pulse **Add comment** y escriba en el panel lateral. Lee el comentario antes de publicar la v2.
 
 Si las cifras de un informe trimestral aún cambian, elige el enlace en función de la versión que deba ver cada persona.
 
@@ -84,9 +90,11 @@ Si las cifras de un informe trimestral aún cambian, elige el enlace en función
 
 Quienes tengan permiso para comentar pueden seleccionar texto, señalar un punto de una imagen o marcar una zona de una página PDF. Las respuestas, las menciones y las notificaciones en la bandeja de entrada permiten seguir la conversación. Los [comentarios](COMMENTS.md) conservan su versión y su ubicación originales.
 
-**Encuentra tus informes.** En **My artifacts** puedes organizarlos en carpetas y cambiar los permisos de varios a la vez. **Explore** solo muestra el contenido incluido en el catálogo público. En ambas vistas puedes buscar por título y alternar entre lista y cuadrícula.
+**Cinco elementos en la biblioteca y tres en Explore.** En **My artifacts**, usa **Filter and sort** para localizar el PDF privado. Quita el filtro y pasa a la cuadrícula. Solo las tres páginas incluidas en el catálogo aparecen en **Explore**. El informe compartido solo por enlace también queda fuera.
 
-<p align="center"><img src="assets/library.gif" alt="Hay cinco elementos en My artifacts y tres en Explore. Los informes privados y los accesibles solo por enlace no aparecen en el catálogo público." width="880"></p>
+Ambas vistas permiten buscar por título. En la biblioteca puedes organizar las obras en carpetas y cambiar los permisos de varias a la vez.
+
+<p align="center"><img src="assets/library.gif" alt="Filtra el PDF privado, cambia de lista a cuadrícula y abre Explore para ver las tres páginas del catálogo." width="880"></p>
 
 Con la API, la CLI o MCP puedes buscar en el texto indexado al que tienes acceso. Un enlace para comentar por sí solo no da acceso al código fuente ni permiso para editar.
 
@@ -128,7 +136,7 @@ Comprueba qué versión vio la persona que dejó el comentario. Descomprime la �
 artifact-site update SLUG revised/ --expected-version BASELINE
 ```
 
-<p align="center"><img src="assets/agent.gif" alt="Ejemplo de CLI con identificadores ficticios y resultados abreviados. Lee el comentario, exporta el código y comprueba la versión antes de publicar." width="820"></p>
+<p align="center"><img src="assets/agent.gif" alt="Ejemplo de CLI con identificadores ficticios y salida abreviada. Lee el comentario, exporta el código, comprueba la versión al actualizar y vincula la revisión al hilo mediante MCP." width="820"></p>
 
 Si alguien publicó mientras trabajabas, recupera la versión más reciente y combina los cambios. Abre el enlace principal para verificar el resultado. [Referencia de la CLI](../cli/README.md) · [Herramientas MCP](MCP.md)
 
@@ -151,7 +159,7 @@ Si alguien publicó mientras trabajabas, recupera la versión más reciente y co
 
 ## Novedades y próximos pasos
 
-Esta guía sigue la rama `main`. La portada permite subir archivos o copiar instrucciones para tu agente. Puedes consultar el acceso antes de copiar un enlace, buscar una versión por número y responder desde la tarjeta de la conversación. Comprueba tu versión en el [registro de cambios](../CHANGELOG.md).
+Esta guía sigue la rama `main`. En la [página de inicio](assets/home.png), elige **Upload your work** o **Copy prompt for agent**. En el visor, busca una versión por número o responde desde la tarjeta de la conversación. Comprueba tu versión en el [registro de cambios](../CHANGELOG.md).
 
 La [hoja de ruta](../ROADMAP.md) incluye propuestas como comparar versiones en paralelo y buscar en el texto de los informes desde el navegador. Los ejemplos solo utilizan funciones ya disponibles.
 
