@@ -15,6 +15,7 @@ export default function HomeExample() {
   ];
 
   return <section className="home-example" aria-label={t("How it works")}>
+    <h2>{t("Why artifact-site?")}</h2>
     <div className="example-steps" role="group" aria-label={t("How it works")}>
       {stages.map(({ icon: Icon, name }, index) => (
         <button key={name} type="button" aria-pressed={step === index} onClick={() => setStep(index)}>

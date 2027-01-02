@@ -370,7 +370,7 @@ export default function Uploader({ compact = false, inline = false, footerAction
     return <div className="hero-upload inline-upload">
       <span ref={inlineActions} className="inline-upload-actions">
         <button data-analytics-button="upload" type="button" className="home-upload-trigger" onClick={() => fileInput.current?.click()} disabled={busy}>
-          <UploadCloud size={18} aria-hidden="true" /><span className="home-upload-label">{t("Upload a file")}</span>
+          <span className="home-upload-label">{t("Upload your work")}</span>
         </button>
         <MoreMenu label={t("More upload options")} iconOnly buttonClassName="home-upload-more" buttonContent={<ChevronDown size={14} aria-hidden="true" />} disabled={busy}>
           {uploadOptions}

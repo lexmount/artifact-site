@@ -5,8 +5,9 @@ import { appPath } from "@/lib/app-path";
 // language control, the source on GitHub and the account — and the page. Black on near-white, one hairline under the header, nothing else. The
 // viewer (/s, /v) keeps its own full-screen chrome because there the artifact is the page.
 import Link from "next/link";
+import { BookOpen, Compass, Folder, House, Shield, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import NavigationStatus from "@/components/navigation-status";
 import NotificationBell from "@/components/notifications/notification-center";
 import AuthButton from "@/components/auth-button";
@@ -20,7 +21,7 @@ const InsideShell = createContext(false);
 
 const REPO_URL = "https://github.com/lexmount/artifact-site";
 
-/** EN | 中文 as one capsule: the current language is the green half, the other is one click away. */
+/** EN | 中文 as one capsule: the current language is highlighted, the other is one click away. */
 function LanguageMenu() {
   const t = useT();
   const locale = useLocale();
@@ -42,22 +43,23 @@ export default function AppShell(props: { children: ReactNode; section?: "admin"
 function ShellContent({ children, section }: { children: ReactNode; section?: "admin" }) {
   const t = useT();
   const path = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   // One cached fetch per page load, shared with the account button below.
   const { isAdmin, user, oidcEnabled } = useAuth();
 
-  const nav: { href: string; label: string; active: boolean }[] = [
-    { href: "/", label: t("Home"), active: path === "/" },
-    { href: "/explore", label: t("Explore"), active: path.startsWith("/explore") },
-    { href: "/me", label: t("My artifacts"), active: path.startsWith("/me") },
-    { href: "/for-agents", label: t("Agent guide"), active: path.startsWith("/for-agents") },
+  const nav: { href: string; label: string; icon: LucideIcon; active: boolean }[] = [
+    { href: "/", icon: House, label: t("Home"), active: path === "/" },
+    { href: "/explore", icon: Compass, label: t("Explore"), active: path.startsWith("/explore") },
+    { href: "/me", icon: Folder, label: t("My artifacts"), active: path.startsWith("/me") },
+    { href: "/for-agents", icon: BookOpen, label: t("Agent guide"), active: path.startsWith("/for-agents") },
   ];
-  if (isAdmin && section !== "admin") nav.push({ href: "/admin", label: t("Admin"), active: false });
+  if (isAdmin && section !== "admin") nav.push({ href: "/admin", icon: Shield, label: t("Admin"), active: false });
 
   return (
     <>
       <header className="site-header">
         <Link className="brand" href="/" aria-label={t("artifact-site home")}>
-          {/* The wordmark is a bitmap for now (the designer's), at 2× the 205×68 slot. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- a static wordmark, served as is */}
           <img src={appPath("/brand/logo.png")} alt="artifact-site" width={205} height={68} />
         </Link>
@@ -69,11 +71,27 @@ function ShellContent({ children, section }: { children: ReactNode; section?: "a
             </nav>
           </>
         ) : (
-          <nav aria-label={t("Navigation")}>
-            {nav.map(({ href, label, active }) => (
-              <Link key={href} href={href} className={[active && "active", href === "/admin" && user && oidcEnabled && "nav-admin-desktop"].filter(Boolean).join(" ") || undefined} aria-current={active ? "page" : undefined}>{label}<NavigationStatus /></Link>
-            ))}
-          </nav>
+          <>
+            <button type="button" className="nav-toggle" ref={toggle} aria-expanded={expanded}
+              aria-controls="primary-navigation" aria-label={t("Navigation")} onClick={() => setExpanded(!expanded)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d={expanded ? "M5 5l14 14M5 19L19 5" : "M2 8h20M2 16h20"} />
+              </svg>
+            </button>
+            <nav id="primary-navigation" aria-label={t("Navigation")} onKeyDown={event => {
+              if (event.key === "Escape" && expanded) {
+                setExpanded(false);
+                toggle.current?.focus();
+              }
+            }}>
+              {nav.map(({ href, label, active, icon: Icon }) => (
+                <Link key={href} onClick={() => setExpanded(false)} href={href} className={[active && "active", href === "/admin" && user && oidcEnabled && "nav-admin-desktop"].filter(Boolean).join(" ") || undefined} aria-current={active ? "page" : undefined}>
+                  <Icon className="nav-icon" size={20} aria-hidden="true" />
+                  {label}<NavigationStatus />
+                </Link>
+              ))}
+            </nav>
+          </>
         )}
         <div className="header-actions">
           <LanguageMenu />

@@ -5,11 +5,15 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
 
 ## Unreleased
 
+- Center the navigation, add a compact phone menu and use neutral selection
+  colours and clearer keyboard focus across the app.
+
 - Resume comment positioning when a background tab becomes visible, even if
   the preview was suspended while the page loaded.
 
 - Publish from a redesigned home page with a local, interactive review example,
   keyboard-friendly paste controls and a guide to sharing and fixed versions.
+  The opening illustration adapts to phones and supports reduced motion.
 
 - Support AWS identities instead of stored secrets. `ARTIFACT_S3_ACCESS_KEY_ID` and
   `ARTIFACT_S3_SECRET_ACCESS_KEY` are now optional: leave both empty and the S3 client uses the AWS
@@ -21,6 +25,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   identities](SELFHOST.md#run-on-aws-with-iam-identities).
 - Start comments beside the preview and reply from a discussion card. The
   original quote, sharing context and draft stay with the conversation.
+- Organize the library around folders, search and a collapsible filter bar.
+  Select a page of results together and browse public work in a wider grid.
 - Add optional [MCP Apps previews](docs/MCP.md#inline-previews) for HTML sites, file
   directories, PDF and converted Word and PowerPoint documents. Set `ARTIFACT_MCP_APPS=on`
   and configure `ARTIFACT_PUBLIC_URL` to enable them for compatible remote clients.

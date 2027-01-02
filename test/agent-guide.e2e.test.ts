@@ -58,6 +58,8 @@ describe.skipIf(!base)("agent connection guide", () => {
       const page = await browser.newPage(); await page.setViewport({ width: 390, height: 844 });
       await page.setExtraHTTPHeaders({ "accept-language": language });
       await page.goto(`${base}/for-agents`, { waitUntil: "networkidle0" });
+      expect(await page.$$eval(".connection-tabs button", buttons => buttons.map(button =>
+        (button as HTMLElement).innerText.trim()))).toEqual(["Agent", "CLI", "MCP"]);
       for (const mode of ["agent", "cli", "mcp"]) {
         await page.click(`#tab-${mode}`);
         await page.evaluate(() => document.querySelectorAll("details").forEach((el) => { el.open = true; }));
@@ -65,7 +67,8 @@ describe.skipIf(!base)("agent connection guide", () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         expect(await page.$eval(`#${mode}`, (el) => el.getBoundingClientRect().width)).toBeGreaterThan(300);
       }
-      expect(await page.$eval("h1", (el) => el.textContent)).toContain(language === "zh-CN" ? "发布" : "publish");
+      expect(await page.$eval("h1", el => el.textContent)).toBe(language === "zh-CN" ? "Agent 指南" : "Agent guide");
+      expect(await page.$eval(".guide .intro", (el) => el.textContent)).toContain(language === "zh-CN" ? "发布" : "publish");
       await page.goto(`${base}/`, { waitUntil: "networkidle0" });
       expect(await page.$('a[href="/for-agents#cli"]')).not.toBeNull();
       await page.close();

@@ -3,10 +3,13 @@ import type { Messages } from "@/lib/i18n";
 /** Pages under src/app (home, not-found, /activate, /me, /for-agents, /publish-from-page, /s/[slug],
  *  /s/[slug]/edit, /v/[token]). Keys are the English source strings exactly as written in code. */
 export const pages: Messages = {
-  "You, your agent & your team.": "你、Agent 和伙伴们",
-  "One link to work together.": "一个链接，一起创作。",
-  "Publish a page, report or document.": "把网页、报告或文档分享出去。",
-  "Review it in context and keep the same link as it changes.": "在原文上讨论，每次更新沿用同一个链接。",
+  "You": "你",
+  "Agents": "智能体",
+  "Friends": "伙伴",
+  "create together": "一起创作",
+  "Publish pages, reports and documents.": "发布网页、报告和文档。",
+  "Get feedback and refine them with your agent.": "收集反馈，和智能体一起完善作品。",
+  "Why artifact-site?": "为什么选择 artifact-site？",
   "How it works": "使用示例",
   "Share a draft": "分享初稿",
   "Review a detail": "原文批注",
@@ -26,7 +29,7 @@ export const pages: Messages = {
   "Check sharing settings before sending the link. A private work needs an explicit grant. Reading a work does not grant editing access.": "发送链接前先检查分享设置。私有作品需要单独授权，能阅读作品并不代表可以编辑。",
   "Can I keep a review on one version?": "怎样只评审某一个版本？",
   "Create a fixed version link for that review. Its discussion stays separate when you update the main link.": "为这次评审创建固定版本链接。主链接更新后，该链接仍保留独立的讨论。",
-  "Upload a file": "上传文件",
+  "Upload your work": "上传作品",
   // Agent-first homepage and shared entry prompt.
   "Copy prompt for agent": "复制提示词给 Agent",
   "Copy, then paste into the agent you already use.": "复制后，粘贴给你正在使用的 Agent",

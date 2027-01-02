@@ -18,6 +18,33 @@ describe.skipIf(!base)("agent-first home", () => {
   });
   afterAll(async () => { await browser?.close(); if (files) await rm(files, { recursive: true, force: true }); });
 
+  it("keeps the four illustrations clear of the title and the publishing controls", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      for (const locale of ["en", "zh-CN"]) {
+        await page.goto(`${base}/?lang=${locale}`, { waitUntil: "networkidle0" });
+        for (const width of [1440, 1024, 768, 600, 390, 320]) {
+          await page.setViewport({ width, height: 900 });
+          const clear = await page.evaluate(() => {
+            const art = Array.from(document.querySelectorAll(".landing .studio-gallery > span"));
+            const text = document.querySelectorAll(".studio-subject > span, .studio-verb, .landing .deck, .home-copy-prompt, .inline-upload-actions");
+            const range = document.createRange();
+            return art.length === 4 && art.every(el => {
+              const tile = el.getBoundingClientRect();
+              return tile.width > 0 && Array.from(text).every(node => {
+                range.selectNodeContents(node);
+                return Array.from(range.getClientRects()).every(r =>
+                  !r.width || r.right <= tile.left || r.left >= tile.right || r.top >= tile.bottom || r.bottom <= tile.top);
+              });
+            });
+          });
+          expect(clear, `${locale} at ${width}px`).toBe(true);
+        }
+      }
+    } finally { await page.close(); }
+  }, 30000);
+
   it("walks through a sample revision without publishing and returns focus after paste", async () => {
     const page = await browser.newPage();
     try {
@@ -173,9 +200,14 @@ describe.skipIf(!base)("agent-first home", () => {
         await page.setViewport({ width, height: 900 });
         await page.goto(`${base}/?lang=${locale}`, { waitUntil: "networkidle0" });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const toggle = await page.$(".nav-toggle");
+        if (toggle && await toggle.isVisible()) {
+          expect(await toggle.evaluate(el => el.getAttribute("aria-expanded"))).toBe("false");
+          await toggle.click();
+        }
         const selected = '.site-header nav a[aria-current="page"]';
         const styles = await page.$eval(selected, el => ({ bg: getComputedStyle(el).backgroundColor, line: getComputedStyle(el).textDecorationLine, after: getComputedStyle(el, "::after").content }));
-        expect(styles.bg).toBe("rgb(228, 237, 200)");
+        expect(styles.bg).toBe("rgb(250, 249, 246)");
         expect(styles.line).toBe("none");
         expect(styles.after).toBe("none");
         await page.hover(selected);
@@ -183,12 +215,16 @@ describe.skipIf(!base)("agent-first home", () => {
         await page.hover('.site-header nav a[href$="/explore"]');
         await page.waitForFunction(() => {
           const link = document.querySelector('.site-header nav a[href$="/explore"]');
-          return link && getComputedStyle(link).backgroundColor === "rgb(243, 245, 239)";
+          return link && getComputedStyle(link).backgroundColor === "rgb(242, 240, 236)";
         });
         await page.keyboard.press("Tab");
         await page.focus(selected);
         expect(await page.$eval(selected, el => getComputedStyle(el).outlineStyle)).toBe("solid");
         expect(await page.$('a[href$="/for-agents#cli"]')).not.toBeNull();
+        if (toggle && await toggle.isVisible()) {
+          await page.keyboard.press("Escape");
+          expect(await toggle.evaluate(el => document.activeElement === el && el.getAttribute("aria-expanded") === "false")).toBe(true);
+        }
         if (process.env.E2E_ARTIFACT_DIR && [1440, 390].includes(width)) {
           await page.click("h1");
           mkdirSync(process.env.E2E_ARTIFACT_DIR, { recursive: true });

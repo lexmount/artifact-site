@@ -1,0 +1,55 @@
+/* Each tile crops a single quadrant of the same local sheet. Keep it out of hit testing. */
+.studio-gallery {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100vw, 1920px);
+  height: min(100%, 810px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.studio-gallery > span { position: absolute; }
+.studio-gallery i { display: block; height: 100%; overflow: hidden; }
+.studio-gallery i::before {
+  content: "";
+  display: block;
+  position: relative;
+  left: 50%;
+  top: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  background: var(--studio) var(--crop) / 202% auto;
+  transform: translate(-50%, -50%);
+}
+.studio-stone { --crop: 0 0; --handle: #9bbfae; left: 9.8%; top: 14%; width: 9%; aspect-ratio: 172/236; }
+.studio-portrait { --crop: 100% 0; right: 4.2%; top: 11%; width: 14.8%; aspect-ratio: 284/188; }
+.studio-portrait i::before { height: auto; width: 100%; }
+.studio-sky { --crop: 0 100%; left: 3.3%; bottom: 13%; width: 11.45%; aspect-ratio: 220/276; }
+.studio-arch { --crop: 100% 100%; --handle: #ded7fc; right: 9%; bottom: 21%; width: 9.17%; aspect-ratio: 176/228; }
+.studio-stone::after, .studio-arch::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  background: linear-gradient(var(--handle) 0 0) left top,
+              linear-gradient(var(--handle) 0 0) right top,
+              linear-gradient(var(--handle) 0 0) left bottom,
+              linear-gradient(var(--handle) 0 0) right bottom;
+  background-size: 7px 7px;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-gallery > span { animation: arrive .6s cubic-bezier(.18,.75,.2,1) backwards; }
+  .studio-gallery .studio-arch, .studio-gallery .studio-sky { animation-delay: .12s; }
+  .studio-spark svg { animation: turn 1.2s ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes turn { from { transform: rotate(-95deg); } }
+}
+.studio-gallery[data-pair] { height: clamp(200px, 20vw, 350px); }
+.studio-gallery[data-pair] .studio-stone { top: 16%; }
+.studio-gallery[data-pair] .studio-portrait { right: 10%; top: 38%; width: 11%; }
+.studio-gallery[data-pair] .studio-sky { left: 10%; bottom: 18%; width: 8%; }
+.studio-gallery[data-pair] .studio-arch { right: 12%; top: 14%; width: 6.5%; bottom: auto; }
+.page-main:has(.studio-gallery[data-pair]) { position: relative; display: flow-root; }
+@media (max-width: 900px) {
+  .studio-gallery[data-pair] { display: none; }
+}
