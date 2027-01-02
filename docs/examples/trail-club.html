@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trail Club · Q3</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fbfaf7;
+        color: #242039;
+        font:
+          16px "Avenir Next",
+          "PingFang SC",
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 70px;
+        padding: 0 5.5%;
+        font-weight: 700;
+        font-size: 21px;
+        letter-spacing: -0.6px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      small {
+        font:
+          600 13px Menlo,
+          "PingFang SC",
+          monospace;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      section {
+        height: clamp(230px, 30vw, 330px);
+        position: relative;
+        overflow: hidden;
+      }
+      .land {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      h1 {
+        position: relative;
+        font-size: clamp(42px, 6.3vw, 82px);
+        letter-spacing: -0.042em;
+        font-weight: 700;
+        line-height: 0.96;
+        margin: 0;
+        padding: 3.15% 0 0 5.5%;
+      }
+      footer {
+        display: flex;
+        gap: 5%;
+        align-items: center;
+        margin: 3.5% 5.5% 0;
+      }
+      .total {
+        width: 35%;
+      }
+      b {
+        font-size: clamp(64px, 9vw, 114px);
+        line-height: 1.06;
+        letter-spacing: -0.055em;
+      }
+      strong {
+        font-weight: 600;
+        font-size: clamp(16px, 2.2vw, 27px);
+        margin-left: 14px;
+      }
+      aside {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr 28px;
+        gap: 13px 18px;
+        align-items: center;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      i {
+        height: 17px;
+        border-radius: 3px;
+        background: #ece9f4;
+        overflow: hidden;
+      }
+      i:after {
+        content: "";
+        display: block;
+        height: 100%;
+        background: #776ad3;
+        width: calc(var(--n) * 5%);
+        border-radius: 3px;
+      }
+      i:last-of-type:after {
+        background: #f07449;
+      }
+      aside span {
+        text-align: right;
+      }
+      @media (max-width: 650px) {
+        header {
+          font-size: 18px;
+          height: 78px;
+          padding-top: 20px;
+        }
+        small {
+          font-size: 10px;
+        }
+        section {
+          height: 36vw;
+          min-height: 150px;
+        }
+        h1 {
+          font-size: 7vw;
+        }
+        footer {
+          margin-right: 38px;
+          align-items: stretch;
+          flex-direction: column;
+          gap: 18px;
+        }
+        .total {
+          width: auto;
+        }
+        b {
+          font-size: 60px;
+        }
+        aside {
+          gap: 8px 12px;
+        }
+        i {
+          height: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="39" height="30" viewBox="0 0 39 30">
+          <path d="M0 27 16 1 32 27H23L16 15 9 27Z" fill="#242039" />
+          <circle cx="31" cy="8" r="6" fill="#ff7548" /></svg
+        >Trail Club
+      </div>
+      <small>Q3 / Field report</small>
+    </header>
+    <section>
+      <svg
+        class="land"
+        viewBox="0 0 1100 340"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <path id="fir" d="M-1 1v-11h-11l8-13h-6l7-11h-4L0-50 7-34H3l7 11H4l8 13H1V1Z" />
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#ffe0c4" />
+            <stop offset=".6" stop-color="#e4dffc" />
+          </linearGradient>
+        </defs>
+        <rect width="1100" height="340" fill="url(#sky)" />
+        <circle cx="802" cy="122" r="83" fill="#ff7548" />
+        <path
+          fill="#fff5e8"
+          d="M635 70h119q-27-4-50-5-12-16-28-8-10-5-19 6zM905 100h155l-20-6q-22-28-51-11-18-4-28 9zM548 113h116l-43-6-26-9-20 9z"
+        />
+        <path
+          fill="#f6a180"
+          d="M0 217L200 180 288 205 413 169 462 171 568 114 616 146 659 128 756 178 879 127 979 167 1100 119V340H0Z"
+        />
+        <path
+          fill="#b2a1df"
+          d="M0 180L100 161 278 233 514 187 626 108 652 119 722 65 751 94 768 101 823 164 861 150 901 166 990 122 1100 206V340H0Z"
+        />
+        <path
+          fill="#fff5e8"
+          d="M644 125L722 65 751 94 768 101 809 149 762 126 745 105 739 117 718 100 692 128 692 111 667 126Z"
+        />
+        <path
+          fill="#6d63b2"
+          d="M351 242L581 195 618 180 660 166 721 80 703 135 690 168 702 165 739 127 789 183 920 132 978 79 1089 154 1100 145V340H0Z"
+        />
+        <path
+          fill="#38315f"
+          d="M0 171L132 226 295 215 421 236 567 208 676 239 777 201 909 182 1044 124 1100 115V340H0Z"
+        />
+        <path fill="#cbbcfa" d="M450 214Q546 184 732 225T1100 194V340H0Z" />
+        <path fill="#8575cb" d="M0 225Q215 160 500 228T1100 177V340H0Z" />
+        <use fill="#38315f" href="#fir" transform="translate(766,241) scale(0.48)" />
+        <use fill="#38315f" href="#fir" transform="translate(777,239.56) scale(0.598)" />
+        <use fill="#38315f" href="#fir" transform="translate(788,238.12) scale(0.715)" />
+        <use fill="#38315f" href="#fir" transform="translate(799,236.68) scale(0.833)" />
+        <use fill="#38315f" href="#fir" transform="translate(810,235.24) scale(0.951)" />
+        <use fill="#38315f" href="#fir" transform="translate(821,233.8) scale(0.539)" />
+        <use fill="#38315f" href="#fir" transform="translate(832,232.36) scale(0.656)" />
+        <use fill="#38315f" href="#fir" transform="translate(843,230.92) scale(0.774)" />
+        <use fill="#38315f" href="#fir" transform="translate(854,229.48) scale(0.892)" />
+        <use fill="#38315f" href="#fir" transform="translate(865,228.04) scale(0.48)" />
+        <use fill="#38315f" href="#fir" transform="translate(876,226.6) scale(0.598)" />
+        <use fill="#38315f" href="#fir" transform="translate(887,225.16) scale(0.715)" />
+        <use fill="#38315f" href="#fir" transform="translate(898,223.72) scale(0.833)" />
+        <use fill="#38315f" href="#fir" transform="translate(909,222.28) scale(0.951)" />
+        <use fill="#38315f" href="#fir" transform="translate(920,220.84) scale(0.539)" />
+        <use fill="#38315f" href="#fir" transform="translate(931,219.4) scale(0.656)" />
+        <use fill="#38315f" href="#fir" transform="translate(942,217.96) scale(0.774)" />
+        <use fill="#38315f" href="#fir" transform="translate(953,216.52) scale(0.892)" />
+        <use fill="#38315f" href="#fir" transform="translate(964,215.08) scale(0.48)" />
+        <use fill="#38315f" href="#fir" transform="translate(975,213.64) scale(0.598)" />
+        <use fill="#38315f" href="#fir" transform="translate(986,212.2) scale(0.715)" />
+        <use fill="#38315f" href="#fir" transform="translate(997,210.76) scale(0.833)" />
+        <use fill="#38315f" href="#fir" transform="translate(1008,209.32) scale(0.951)" />
+        <use fill="#38315f" href="#fir" transform="translate(1019,207.88) scale(0.539)" />
+        <use fill="#38315f" href="#fir" transform="translate(1030,206.44) scale(0.656)" />
+        <use fill="#38315f" href="#fir" transform="translate(1041,205) scale(0.774)" />
+        <use fill="#38315f" href="#fir" transform="translate(1052,203.56) scale(0.892)" />
+        <use fill="#38315f" href="#fir" transform="translate(1063,202.12) scale(0.48)" />
+        <use fill="#38315f" href="#fir" transform="translate(1074,200.68) scale(0.598)" />
+        <use fill="#38315f" href="#fir" transform="translate(1085,199.24) scale(0.715)" />
+        <use fill="#38315f" href="#fir" transform="translate(1096,197.8) scale(0.833)" />
+        <use fill="#38315f" href="#fir" transform="translate(1107,196.36) scale(0.951)" />
+        <use fill="#38315f" href="#fir" transform="translate(1118,194.92000000000002) scale(0.539)" />
+        <path
+          fill="#ffd6ac"
+          d="M709 219Q811 232 701 246T781 280Q894 303 710 340H579Q905 292 692 269T718 237Q775 232 709 219Z"
+        />
+        <path fill="#242039" d="M0 201Q205 178 442 255T670 340H0ZM776 340Q996 297 935 262T1100 203V340Z" />
+        <g fill="#242039">
+          <use href="#fir" transform="translate(859,312) scale(0.6)" />
+          <use href="#fir" transform="translate(870,310) scale(0.886)" />
+          <use href="#fir" transform="translate(881,308) scale(1.171)" />
+          <use href="#fir" transform="translate(892,306) scale(1.457)" />
+          <use href="#fir" transform="translate(903,304) scale(1.743)" />
+          <use href="#fir" transform="translate(914,302) scale(2.029)" />
+          <use href="#fir" transform="translate(925,300) scale(0.743)" />
+          <use href="#fir" transform="translate(936,298) scale(1.029)" />
+          <use href="#fir" transform="translate(947,296) scale(1.314)" />
+          <use href="#fir" transform="translate(958,294) scale(1.6)" />
+          <use href="#fir" transform="translate(969,292) scale(1.886)" />
+          <use href="#fir" transform="translate(980,290) scale(0.6)" />
+          <use href="#fir" transform="translate(991,288) scale(0.886)" />
+          <use href="#fir" transform="translate(1002,286) scale(1.171)" />
+          <use href="#fir" transform="translate(1013,284) scale(1.457)" />
+          <use href="#fir" transform="translate(1024,282) scale(1.743)" />
+          <use href="#fir" transform="translate(1035,280) scale(2.029)" />
+          <use href="#fir" transform="translate(1046,278) scale(0.743)" />
+          <use href="#fir" transform="translate(1057,276) scale(1.029)" />
+          <use href="#fir" transform="translate(1068,274) scale(1.314)" />
+          <use href="#fir" transform="translate(1079,272) scale(1.6)" />
+          <use href="#fir" transform="translate(1090,270) scale(1.886)" />
+          <use href="#fir" transform="translate(1101,268) scale(0.6)" />
+          <use href="#fir" transform="translate(1112,266) scale(0.886)" />
+          <use href="#fir" transform="translate(1123,264) scale(1.171)" />
+          <use href="#fir" transform="translate(1062 245) scale(3.8)" />
+          <use href="#fir" transform="translate(991 268) scale(2.7)" />
+          <use href="#fir" transform="translate(526 301) scale(2.6)" />
+          <use href="#fir" transform="translate(559 322) scale(2.1)" />
+          <use href="#fir" transform="translate(478 301) scale(3.1)" />
+        </g>
+        <g stroke="#242039" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M575 42q10-2 15 7 5-10 15-9M613 59q6-1 10 5 3-7 10-7M545 65q5 0 8 5 5-6 11-5" />
+        </g>
+      </svg>
+      <h1>Weekend<br />hikes</h1>
+    </section>
+    <!-- Update the total, the September label and its bar together. -->
+    <footer>
+      <div class="total"><b id="count">42</b><strong>signups</strong></div>
+      <aside>
+        <div>July</div>
+        <i style="--n: 10"></i><span>10</span>
+        <div>August</div>
+        <i style="--n: 14"></i><span>14</span>
+        <div>September</div>
+        <i style="--n: 18"></i><span>18</span>
+      </aside>
+    </footer>
+  </body>
+</html>

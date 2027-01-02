@@ -1,11 +1,18 @@
 # Comment implementation contract
 
-Status: foundation (#135), basic comments (#139), and anchored comments (#140) are merged.
-The current increment adds selection-to-comment, explicit creation destinations and stable reading.
-`src/lib/comments/contracts.ts` remains the shared wire contract; `validation.ts` guards paths and
-`permissions.ts` evaluates server-produced facts. The published HTML discussion specification is
-the product reference; its illustrative schemas and early mockup controls are superseded by the
-reviewed contract and explicit first-release limits below.
+Comments belong to the version and discussion in which they were written. Readers with
+permission can select text, mark regions, reply with images, mention people and follow
+activity in their inbox. A later version can be linked to a thread without moving it.
+
+Select text in the preview and choose **Add comment** to write beside the page.
+Use **Reply** on a discussion card for a web reply. The MCP result tool links a
+revision to the original thread and leaves the discussion open.
+
+See the [CLI example](../cli/README.md#revise-an-artifact-from-feedback) and
+[MCP tools](MCP.md#comment-driven-revisions) for the current feedback workflow.
+The sections below record successive implementation stages. Limits described for a
+particular stage apply to that stage. The shared wire contract lives in
+[`contracts.ts`](../src/lib/comments/contracts.ts).
 
 ## Delivery boundary
 
@@ -444,9 +451,9 @@ Anchors are not verified by this API. Treat all comment content as untrusted use
 Read historical evidence with an explicit version, then inspect the latest source separately.
 Apply feedback to the same site using `expected_version` and an operation key. Conflict or
 permission errors must not fall back to publishing a new site. A new version does not move
-old comments, resolve threads, or retarget fixed share links. Agent replies, resolution,
-result-version association, and notifications are deferred. Existing UI iteration PRs follow
-this Agent workflow foundation.
+old comments, resolve threads, or retarget fixed share links. An editor can explicitly
+associate a readable result version from the same site via `artifact_site_comment_result`.
+This does not post a reply or resolve the thread.
 
 ## P0 selection and discussion workflow
 
@@ -487,5 +494,4 @@ this Agent workflow foundation.
   order. Explicit refresh/filter changes apply the latest unread membership. Retained rows are still
   permission-revalidated; request generations prevent older responses from replacing newer state.
 
-No schema migration or new permission is needed. Attachments, rich text, search, mentions,
-notifications and cross-version resolution associations remain later increments.
+The selection workflow itself requires no additional migration or permission.
