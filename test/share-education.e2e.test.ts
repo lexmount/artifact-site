@@ -9,6 +9,8 @@ import { mintSession } from "@/lib/session";
 async function chooseAudience(page: Page, value: string) {
   const selector = `.sharing-audiences input[type=radio][value="${value}"]:not(:disabled)`;
   await page.waitForSelector(selector);
+  const closed = await page.$('.access-choices:not([open]) > summary');
+  if (closed) await closed.click();
   await page.locator(selector).click();
 }
 const base = process.env.SHARE_EDUCATION_E2E_URL;
@@ -630,6 +632,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
       await sharing(page);
       expect(await page.$('.sharing-avatars')).toBeNull();
       expect(await page.$eval('.sharing-dialog h2', el => el.textContent)).toBe('分享作品');
+      await page.click('.access-choices:not([open]) > summary');
       expect(await page.$eval('.sharing-audience-card', el => {
         const row = el.getBoundingClientRect(), label = el.querySelector('label')!.getBoundingClientRect();
         return Math.abs(row.width - label.width) <= 2 && label.height >= 44;
@@ -878,10 +881,10 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
     await mkdir('.impeccable/review',{recursive:true});
     const measure=()=>page.$eval('.sharing-dialog',el=>{
       const rect=(selector:string)=>el.querySelector(selector)!.getBoundingClientRect();
-      const lefts=['.sharing-audiences legend','.sharing-audience-card','.sharing-toggle-row','.sharing-links-entry'].map(selector=>rect(selector).left);
-      const rights=['.sharing-audience-card','.sharing-copy-button'].map(selector=>rect(selector).right);
+      const lefts=['.sharing-audiences legend','.access-choices summary','.sharing-toggle-row','.sharing-links-entry'].map(selector=>rect(selector).left);
+      const rights=['.access-choices summary','.sharing-copy-button'].map(selector=>rect(selector).right);
       return {leftSpread:Math.max(...lefts)-Math.min(...lefts),rightSpread:Math.max(...rights)-Math.min(...rights),
-        selectTop:rect('.sharing-audience-card').top,copyTop:rect('.sharing-copy-button').top,height:el.getBoundingClientRect().height};
+        selectTop:rect('.access-choices summary').top,copyTop:rect('.sharing-copy-button').top,height:el.getBoundingClientRect().height};
     });
     try {
       for(const [width,height] of [[1280,900],[768,900],[390,844],[320,568]] as const) {
@@ -898,7 +901,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("simplified sharing
         await saveCustom(page);
         expect(await measure()).toEqual(before);
         const feedback=await page.$eval('.sharing-status',el=>{
-          const bar=el.getBoundingClientRect(),field=document.querySelector('.sharing-audience-card')!.getBoundingClientRect();
+          const bar=el.getBoundingClientRect(),field=document.querySelector('.access-choices summary')!.getBoundingClientRect();
           const area=document.querySelector('.sharing-configuration')!;
           return {left:Math.abs(bar.left-field.left),right:Math.abs(bar.right-field.right),height:bar.height,
             shaded:getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)',fullAreaShaded:getComputedStyle(area,'::before').content!=='none'};

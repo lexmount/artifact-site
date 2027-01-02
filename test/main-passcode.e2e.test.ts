@@ -24,7 +24,12 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("main-link passcode
     await page.waitForFunction(() => document.querySelector('.sharing-status')?.textContent === 'Sharing settings updated');
     await page.waitForSelector('.sharing-copy-button:not(:disabled)');
   }
+  async function expandAccess() {
+    const closed = await page.$(".access-choices:not([open]) > summary");
+    if (closed) await closed.click();
+  }
   async function choose(value: string) {
+    await expandAccess();
     await page.locator(`.sharing-audiences input[value="${value}"]:not(:disabled)`).click();
     await saved();
   }
@@ -131,6 +136,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("main-link passcode
   it("includes Discover in the anyone confirmation and saves or cancels both settings together", async () => {
     expect((await api('PUT', { action: 'custom', policy: { audience: 'private', comments: true } })).status).toBe(200);
     await openSharing();
+    await expandAccess();
     await page.locator('.sharing-audiences input[value="anyone"]').click();
     await page.waitForSelector('.sharing-confirmation:modal');
     const toggle = '.sharing-confirmation input[role="switch"]';
@@ -144,6 +150,7 @@ describe.skipIf(!base || !process.env.ARTIFACT_DATABASE_URL)("main-link passcode
     expect((await (await api()).json()).policy.audience).toBe('private');
     expect(await page.$('input[id$="-discover"]')).toBeNull();
 
+    await expandAccess();
     await page.locator('.sharing-audiences input[value="anyone"]').click();
     await page.waitForSelector('.sharing-confirmation:modal');
     expect(await page.$eval(toggle, el => (el as HTMLInputElement).checked)).toBe(false);

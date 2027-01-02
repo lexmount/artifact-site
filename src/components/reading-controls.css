@@ -1,0 +1,82 @@
+/* Keep the work visible behind a shallow toolbar. The measured bar height
+   still drives the frame inset, including when the controls wrap. */
+@media (min-width: 901px) {
+  .fs-chrome .app-header.fs-bar { min-height: 46px; padding: 5px 18px; gap: 14px; }
+  .fs-chrome .fs-bar .controls { gap: 6px; }
+  .fs-chrome .fs-bar .header-title { font-size: 14px; font-weight: 500; }
+  .fs-chrome .fs-bar .controls > .btn { min-height: 32px; border-radius: 8px; }
+  .fs-chrome .fs-bar .controls .btn.icon-only { width: 32px; height: 32px; flex-basis: 32px; }
+  .fs-chrome .fs-bar .official-version-trigger { border-radius: 8px; }
+}
+.fs-chrome .fs-bar .fs-bar-glass { background: #faf9f6; }
+.fs-chrome .fs-bar .device-switch, .fs-chrome .fs-bar .header-pin[aria-pressed="true"] { background: #ebe8e1; border-color: transparent; }
+.fs-chrome .fs-bar .device-switch button[aria-pressed="true"] { background: white; }
+.viewer-comment-slot { display: flex; flex: none; }
+.viewer-comment-slot:empty { display: none; }
+.fs-bar .viewer-comment-slot .viewer-comment-button {
+  position: relative;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 8px;
+}
+.viewer-comment-slot .comment-unread-dot { position: absolute; top: 3px; right: 3px; }
+@media (max-width: 600px) {
+  .fs-bar .viewer-comment-slot .viewer-comment-button { width: 32px; }
+}
+.sharing-dialog.is-main { background: #faf9f6; border-radius: 18px; color: #141413; }
+.sharing-dialog.is-main .sharing-dialog-head, .sharing-dialog.is-main .sharing-copy { background: #faf9f6; }
+.sharing-dialog.is-main .sharing-dialog-head { border-bottom: none; padding-bottom: 10px; }
+.sharing-dialog.is-main .sharing-dialog-head h2 { font-size: 19px; font-weight: 550; }
+.sharing-work { display: grid; gap: 2px; margin-bottom: 14px; }
+.sharing-work > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sharing-work strong { font-size: 14px; font-weight: 550; }
+.sharing-work span { color: var(--muted); font-size: 12px; }
+.access-choices { min-width: 0; }
+.access-choices > summary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  background: #f4f1e9;
+  border: 1px solid #d9cbb3;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 60px;
+  cursor: pointer;
+  list-style: none;
+}
+.access-choices > summary::-webkit-details-marker { display: none; }
+.access-choices > summary:hover { border-color: var(--muted); }
+.access-choices > summary > svg:first-child { width: 34px; height: 34px; color: white; padding: 8px; border-radius: 9px; background: #7f5c24; }
+.access-choices[open] > summary > svg:last-child { transform: rotate(180deg); }
+.access-choices .sharing-audience-list { margin-top: 8px; }
+.access-choices .sharing-audience-card { border-radius: 10px; background: #fff; }
+.access-choices .sharing-audience-card.is-selected { background: #f4f1e9; border-color: #a98a56; }
+.access-choices .sharing-audience-card.is-selected :is(.sharing-audience-hint, svg) { color: #704c16; }
+.access-choices .sharing-audience-label input:checked { border-color: var(--ink); }
+.sharing-dialog.is-main .sharing-options { border-top: 0; gap: 12px; }
+.sharing-dialog.is-main .sharing-options input[role=switch]:checked { background: #242322; }
+.sharing-dialog.is-main .sharing-copy-button { border-radius: 7px; min-height: 38px; }
+@media (max-width: 600px) {
+  .sharing-dialog.is-main { border-radius: 16px 16px 0 0; }
+  .access-choices > summary { gap: 9px; padding: 12px; }
+  .sharing-dialog.is-main .sharing-copy-button { min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .fs-chrome .fs-bar:has(.viewer-comment-slot) {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 2px;
+    min-height: 0;
+    padding-block: 4px;
+  }
+  .fs-chrome .fs-bar:has(.viewer-comment-slot) .controls { grid-column: 1 / -1; justify-content: flex-end; }
+  .fs-chrome .fs-bar:has(.viewer-comment-slot) .header-title-edit { display: flex !important; }
+  .fs-chrome .fs-bar:has(.viewer-comment-slot) .header-title { font-size: 13px; }
+  .fs-chrome .fs-bar:has(.viewer-comment-slot) .controls > .btn.primary { font-size: 13px; gap: 4px; }
+}

@@ -397,3 +397,96 @@
 
 .comment-scope-note { margin: 0 0 16px; font: 600 13px/1.6 var(--font-ui); color: var(--ink); }
 .comment-scope-note small { font-weight: 400; color: var(--muted); }
+
+/* Keep the discussion adjacent to the preview, with one short path to a new note. */
+.comment-workspace .viewer-add-comment:not(.btn) {
+  position: fixed;
+  z-index: var(--comment-rail-layer);
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(22px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #242322;
+  background: rgb(255 255 255 / .92);
+  box-shadow: 0 3px 14px rgb(20 20 19 / .1);
+}
+.comment-panel .comment-panel-heading h2 { font-size: 16px; font-weight: 550; }
+.comment-panel .comment-panel-header { display: flex; flex-direction: column; }
+.comment-panel-header .comment-toolbar[hidden] { display: none; }
+.comment-panel-header .comment-toolbar { margin-top: 12px; flex-wrap: wrap; }
+.comment-panel-header .comment-toolbar > select, .comment-panel-header .comment-source-filter { flex-basis: 155px; }
+.comment-panel-header .comment-toolbar select { min-height: 40px; }
+.comment-header-actions button[aria-expanded="true"] { color: var(--ink); background: #ebe8e1; }
+.comment-panel .comment-scope-note {
+  order: 1;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.comment-panel .comment-tabs { flex-wrap: wrap; margin: 8px 0 0; gap: 4px 16px; }
+.comment-panel .comment-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink)!important; }
+.comment-panel .comment-header-actions { gap: 2px; }
+.comment-panel .comment-header-actions svg { width: 16px; height: 16px; }
+.comment-panel .comment-card, .comment-panel .comment-conversation { border-radius: 12px; box-shadow: 0 3px 12px rgb(20 20 19 / .045); }
+.comment-panel .comment-card:focus-within, .comment-panel .comment-card:hover, .comment-panel .comment-conversation { border-color: #b6aef2; }
+.comment-card .comment-summary:not(.btn) { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.comment-card .comment-summary-quote { order: -1; margin: 0; color: #62529b; background: transparent; border-color: #a399eb; padding: 0 8px; }
+.comment-card .comment-quick-reply:not(.btn) { border-radius: 8px; min-height: 38px; }
+.comment-panel .comment-composer-inline { border-radius: 12px; }
+.comment-panel .comment-composer-inline:focus-within { border-color: #9484e5; }
+.comment-panel .comment-panel-footer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+.comment-panel .comment-panel-footer .comment-add { border-radius: 8px; justify-content: flex-start; background: #f2f0ea; font-weight: 400; }
+@media (max-width: 600px) {
+  .comment-panel-header .comment-panel-heading { flex-wrap: wrap; gap: 4px; }
+  .comment-panel-header .comment-header-actions { margin-left: auto; }
+  .comment-panel-header .comment-header-actions button { width: 34px; height: 38px; }
+  .comment-card .comment-quick-reply:not(.btn), .comment-panel .comment-panel-footer .comment-add { min-height: 44px; }
+  .comment-workspace .viewer-add-comment:not(.btn) { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+.comment-panel-header > * { flex-shrink: 0; }
+.comment-panel-header select {
+  appearance: none;
+  padding-inline: 12px 32px;
+  min-height: 40px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%23615f5c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right 11px center;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .comment-panel-header select { appearance: auto; background-image: none; padding-right: 8px; }
+}
+.comment-workspace button.discussion-size { display: none; }
+@media (max-width: 899px) {
+  .comment-panel-header select { min-height: 44px; }
+  .comment-panel:has(.discussion-size[aria-expanded="false"]):not(:has(.comment-composer, .comment-filter-drawer, .comment-search-field:not([hidden]))) {
+    height: min(max(390px, 53dvh), calc(var(--comment-viewport-height, 100dvh) - 16px));
+  }
+  .comment-workspace button.discussion-size {
+    position: relative;
+    display: flex;
+    flex: none;
+    min-height: 32px;
+    justify-content: flex-end;
+    padding: 0 16px;
+    font-size: 12px;
+    color: var(--muted);
+    border-radius: 12px 12px 0 0;
+  }
+  .discussion-size::before {
+    content: "";
+    position: absolute;
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+    left: calc(50% - 19px);
+  }
+  .comment-panel .comment-panel-header { padding-top: 2px; }
+  .comment-panel .comment-header-actions { gap: 1px; }
+  .comment-panel .comment-tabs { margin-top: 2px; }
+}

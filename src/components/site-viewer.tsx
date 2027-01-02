@@ -139,6 +139,7 @@ export default function SiteViewer(props: {
     };
   }, [pinTip]);
   const [device, setDevice] = useState<Device>("desktop");
+  const [commentSlot, setCommentSlot] = useState<HTMLSpanElement | null>(null);
   const [title, setTitle] = useState(props.title);
   const [officialVersion, setOfficialVersion] = useState(props.officialVersionId ?? null);
   const [previewVersion, setPreviewVersion] = useState<{ root: string; version: string | null }>({ root: props.versionId, version: null });
@@ -435,7 +436,7 @@ export default function SiteViewer(props: {
       </div>
 
       <PreviewNavigation frameRef={frameRef} />
-      <CommentWorkspace packagePaths={props.packageMode} onPreviewVersionChange={setCommentVersion} previewGeneration={frameKey} frameRef={frameRef} key={`${props.versionId}:main`} slug={slug} scope={{ siteId: props.siteId, versionId: props.versionId, entry: { kind: "main" } }} filePath={props.filePath} canDownload={canDownload} editToken={editToken} />
+      <CommentWorkspace toolbarSlot={commentSlot} packagePaths={props.packageMode} onPreviewVersionChange={setCommentVersion} previewGeneration={frameKey} frameRef={frameRef} key={`${props.versionId}:main`} slug={slug} scope={{ siteId: props.siteId, versionId: props.versionId, entry: { kind: "main" } }} filePath={props.filePath} canDownload={canDownload} editToken={editToken} />
 
       {/* Top floating layer: when collapsed, only a thin hotzone + a persistent handle remain; when expanded, it is the full action bar as before. */}
       <div
@@ -546,12 +547,13 @@ export default function SiteViewer(props: {
               onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) showPinTip(event.currentTarget); }}
               onBlur={() => setPinTip(null)}
               onClick={togglePinned}><Pin size={14} aria-hidden="true" /></button>
-            {permissions.canManageSharing && <SharePanel key={slug} slug={slug} visibility={props.visibility} onOpenChange={onSharingOpen} />}
+            {permissions.canManageSharing && <SharePanel key={slug} workTitle={title} slug={slug} visibility={props.visibility} onOpenChange={onSharingOpen} />}
             {!permissions.canManageSharing && permissions.needsLogin && (
               <LockedAction label={t("Sharing settings")} icon={<Share2 size={14} />} hint={t("Sign in required")} onOpen={() => openGate("share")} />
             )}
             {/* Secondary actions fold into one "···" menu so the bar keeps its width for the title: the device
                 preview, the bare artifact, history, forking, the reveal-mode switch. */}
+            <span className="viewer-comment-slot" ref={setCommentSlot} />
             <MoreMenu label={t("More")} iconOnly onOpenChange={onMenuOpen}>
             {mayEdit && <Link role="menuitem" className="menu-item" href={`/s/${slug}/edit${(commentVersion || props.pinnedVersionId) ? `?version=${encodeURIComponent(commentVersion || props.pinnedVersionId!)}` : ""}`}><Pencil size={14} aria-hidden="true" /> {t(officialVersion === viewedVersion ? "Create a new version" : "Edit")}</Link>}
             {!mayEdit && permissions.needsLogin && kind !== "document" && (

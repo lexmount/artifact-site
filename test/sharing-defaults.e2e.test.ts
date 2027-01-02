@@ -8,6 +8,8 @@ import { mintSession } from "@/lib/session";
 async function chooseAudience(page: Page, value: string) {
   const selector = `.sharing-audiences input[type=radio][value="${value}"]:not(:disabled)`;
   await page.waitForSelector(selector);
+  const closed = await page.$('.access-choices:not([open]) > summary');
+  if (closed) await closed.click();
   await page.locator(selector).click();
 }
 const base = process.env.SHARING_E2E_URL;

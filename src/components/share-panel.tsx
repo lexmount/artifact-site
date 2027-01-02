@@ -1,4 +1,5 @@
 "use client";
+import "./reading-controls.css";
 import DocumentSharingSettings from "@/components/sharing/document-settings";
 import SharingMore from "@/components/sharing/sharing-more";
 import SharingHelp from "@/components/sharing/sharing-help";
@@ -21,6 +22,7 @@ import type { SharingState } from "@/lib/sharing-policy";
 import type { Visibility } from "@/lib/types";
 
 type SharePanelProps = {
+  workTitle?: string;
   slug: string;
   visibility: Visibility;
   onOpenChange?: (open: boolean) => void;
@@ -34,7 +36,7 @@ export default function SharePanel(props: SharePanelProps) {
   const identity = auth.user?.id ?? "anonymous";
   return <SharePanelContent key={`${props.slug}:${identity}`} {...props} identity={identity} authLoading={auth.loading}/>;
 }
-function SharePanelContent({ slug, visibility: initialVisibility, onOpenChange, entry = "main", anchor: externalAnchor, onClose, identity, authLoading }: SharePanelProps & { identity: string; authLoading: boolean }) {
+function SharePanelContent({ workTitle, slug, visibility: initialVisibility, onOpenChange, entry = "main", anchor: externalAnchor, onClose, identity, authLoading }: SharePanelProps & { identity: string; authLoading: boolean }) {
   const t = useT(), router = useRouter();
   const [open, setOpen] = useState(Boolean(externalAnchor));
   const [tab, setTab] = useState<"main" | "links" | "views" | "members">("main");
@@ -174,6 +176,10 @@ function SharePanelContent({ slug, visibility: initialVisibility, onOpenChange, 
         </div>
       </header>
       <div className="sharing-dialog-body">
+        {tab === "main" && workTitle && <div className="sharing-work">
+          <strong title={workTitle}>{workTitle}</strong>
+          <span dir="ltr" title={url}>{url}</span>
+        </div>}
         {tab !== "views" && snapshot.sharingError && <div className="sharing-fetch-error" role="alert"><span>{t("Could not refresh access. Retry before changing settings.")}</span><button className="btn sm" disabled={snapshot.sharingPending} onClick={() => void resource.load(true)}>{t("Try again")}</button></div>}
         {tab === "main" && <>
           <div className="sharing-configuration">

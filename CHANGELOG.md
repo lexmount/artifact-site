@@ -37,6 +37,8 @@ versions follow semver. Tagging `vX.Y.Z` publishes `ghcr.io/lexmount/artifact-si
   persistent “View files” escape and preserve the selected file or directory through
   refresh, history and passcode entry. A single enclosing folder is also recognized;
   packages with multiple roots or deeper sites still open their directory.
+- Show the current access policy first in the sharing dialog. Open comments
+  from the reading toolbar or start one directly from the preview.
 - Switch preview sizes with the keyboard, find a revision by number and
   check the main link's current audience next to the copy action.
 - Regenerate package directory pages from the version manifest using the current site title

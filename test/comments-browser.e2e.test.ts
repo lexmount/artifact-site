@@ -198,15 +198,32 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       const image=await uploadCommentAttachment(request(),site.slug,scope,new File([new Uint8Array(bytes)],`design-${i}.png`));
       await replyComment(request(),site.slug,root.detail.thread.id,{body:`Feedback ${i}\n`+"Detailed screenshot feedback. ".repeat(20),attachmentIds:[image.id],clientRequestId:crypto.randomUUID()});
     }
-    let requests=0;
-    const count=(r:import("puppeteer-core").HTTPRequest)=>{if(r.url().includes(`/comments/attachments/`) && r.method()==="GET")requests++;};
+    // The viewer also polls for changes. Measure idleness only for the requests under test.
+    type RequestEvent = import("puppeteer-core").HTTPRequest;
+    const pending = new Set<RequestEvent>();
+    let requests = 0, lastActivity = Date.now();
+    const count = (request: RequestEvent) => {
+      if (request.method() !== "GET" || !request.url().includes("/comments/attachments/")) return;
+      requests++;
+      pending.add(request);
+    };
+    const settled = (request: RequestEvent) => {
+      if (pending.delete(request)) lastActivity = Date.now();
+    };
+    const waitForImages = () => vi.waitFor(() => {
+      expect(pending.size).toBe(0);
+      expect(Date.now() - lastActivity).toBeGreaterThanOrEqual(200);
+    }, { timeout: 10000 });
     page.on("request",count);
+    page.on("requestfinished",settled);
+    page.on("requestfailed",settled);
     try {
       await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
       await page.goto(`${url}/s/${site.slug}#comment=${root.detail.thread.id}`);
       await page.waitForSelector('.comment-conversation .comment-image-slot');
       await settle();
-      await page.waitForNetworkIdle({idleTime:200});
+      lastActivity = Date.now();
+      await waitForImages();
       expect(requests).toBeLessThanOrEqual(2);
       await page.$eval('.comment-image-slot',el=>el.scrollIntoView({block:"center"}));
       await page.waitForSelector('.comment-image-preview');
@@ -215,11 +232,17 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       expect(await page.evaluate(()=>document.activeElement?.classList.contains("comment-image-preview"))).toBe(true);
       await page.$$eval('.comment-image-slot',els=>els.at(-1)!.scrollIntoView({block:"center"}));
       await page.waitForFunction(()=>!!document.querySelector('.comment-image-slot:last-child img[alt="design-11.png"]'));
-      await page.waitForNetworkIdle({idleTime:200});
+      lastActivity = Date.now();
+      await waitForImages();
       expect(requests).toBeLessThanOrEqual(4);
       await writeFile(resolve("output/acceptance/image-loading.json"),JSON.stringify({totalImages:12,requestsAfterFirstAndLastImage:requests},null,2));
       await page.screenshot({path:resolve("output/acceptance/lazy-images-mobile.png")});
-    } finally {page.off("request",count);await page.setViewport({width:1440,height:1000,isMobile:false,hasTouch:false});}
+    } finally {
+      page.off("request",count);
+      page.off("requestfinished",settled);
+      page.off("requestfailed",settled);
+      await page.setViewport({width:1440,height:1000,isMobile:false,hasTouch:false});
+    }
   });
 
   it("pages a large multi-version review without duplicates or moving the reader on refresh", async () => {
@@ -251,7 +274,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await refreshed;await settle();
     expect(await page.$eval('.comment-panel-content',el=>el.scrollTop)).toBe(before);
     expect(await page.$$('.comment-summary')).toHaveLength(60);
-    await page.type('input[type="search"]',"Volume review 0-59");
+    await searchDiscussions("Volume review 0-59");
     await page.waitForFunction(()=>document.querySelectorAll('.comment-summary').length===1);
     expect(await page.$eval('.comment-summary',el=>el.textContent)).toContain("Volume review 0-59");
   },60000);
@@ -307,6 +330,13 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     }
     await page.setViewport({ width: 1440, height: 1000 });
   });
+  async function searchDiscussions(query: string) {
+    if (await page.$('.discussion-search-toggle[aria-expanded="false"]')) {
+      await page.click('.discussion-search-toggle');
+    }
+    await page.waitForSelector('.comment-search', { visible: true });
+    await page.type('.comment-search', query);
+  }
   async function click(text: string) {
     await page.waitForFunction(text => Array.from(document.querySelectorAll("button")).some(b => b.textContent?.trim() === text && !b.disabled), {}, text);
     await page.evaluate(text => (Array.from(document.querySelectorAll("button")).find(b => b.textContent?.trim() === text && !b.disabled) as HTMLButtonElement).click(), text);
@@ -1767,7 +1797,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
       return {threadId:detail.thread.id,messageId:reply.id};
     },site);
     await page.click('button[aria-label="Comments"]');await page.waitForSelector('.comment-summary');
-    await page.type('.comment-search','Unique search needle');
+    await searchDiscussions('Unique search needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique search needle'));
     const mutate=async(body:unknown,method="PATCH")=>page.evaluate(async({site,fixture,body,method})=>{
       const response=await fetch(`/api/sites/${site.slug}/comments/${fixture.threadId}/messages/${fixture.messageId}`,{method,headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -1783,7 +1813,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     const cleared=page.waitForResponse(response=>response.url().includes('/comments/aggregate?') && !new URL(response.url()).searchParams.has("q"));
     await page.$eval('.comment-search',el=>{const input=el as HTMLInputElement;const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!;set.call(input,"");input.dispatchEvent(new Event("input",{bubbles:true}));});
     await cleared;
-    await page.type('.comment-search','Unique search needle');
+    await searchDiscussions('Unique search needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique search needle'));
     await page.click('.comment-summary');
     await mutate({expectedRevision:3},"DELETE");await refresh();
@@ -1802,7 +1832,7 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     await page.waitForSelector('.comment-conversation');
     await page.click('.comment-panel-heading button');
     await page.waitForFunction(expected=>(document.activeElement as HTMLElement)?.dataset.threadId===expected,{},id);
-    await page.type('.comment-search','unfindable-search-value');
+    await searchDiscussions('unfindable-search-value');
     await page.waitForSelector('.comment-filter-summary');
     await page.waitForFunction(()=>document.querySelector('.comment-empty')?.textContent?.includes('Try another keyword'));
     await click('Clear filters');
@@ -1826,13 +1856,13 @@ describe.skipIf(!url)("real comment UI with the production API", () => {
     },{site});
     await page.click('button[aria-label="Comments"]');
     await page.waitForSelector('.comment-summary');
-    await page.type('.comment-search','Unique reply needle');
+    await searchDiscussions('Unique reply needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match')?.textContent?.includes('Unique reply needle'));
     expect(await page.$eval('.comment-search-match mark',el=>el.textContent)).toBe('Unique reply needle');
     expect(await page.$eval('.comment-filter-summary',el=>el.textContent)).toContain('Unique reply needle');
     await page.click('button[aria-label="Clear search"]');
     expect(await page.$eval('.comment-search',el=>document.activeElement===el && (el as HTMLInputElement).value==='')).toBe(true);
-    await page.type('.comment-search','Unique reply needle');
+    await searchDiscussions('Unique reply needle');
     await page.waitForFunction(()=>document.querySelector('.comment-search-match mark')?.textContent==='Unique reply needle');
 
     await click('I participated');
