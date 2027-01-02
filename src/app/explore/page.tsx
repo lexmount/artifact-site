@@ -2,6 +2,7 @@
 // title search. Deliberately the STRANGER's list (no viewer): a person's own unlisted sites belong
 // on /me, and showing them here would make an unlisted site look public to its owner.
 import type { Metadata } from "next";
+import StudioGallery from "@/components/studio-gallery";
 import AppShell from "@/components/app-shell";
 import ExploreGrid from "@/components/explore-grid";
 import { readDirectory } from "@/lib/directory";
@@ -31,6 +32,7 @@ export default async function ExplorePage({searchParams}: {searchParams:Promise<
   const directory=await readDirectory({},parseDirectoryQuery(params,"public"));
   return (
     <AppShell>
+      <StudioGallery pair="bottom" />
       <div className="work-title">
         <h1>{t("Explore")}</h1>
       </div>

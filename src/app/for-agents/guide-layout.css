@@ -1,0 +1,62 @@
+.guide.publish-guide { max-width: 1220px; padding-top: clamp(42px, 4.5vw, 84px); }
+.publish-guide h1 { margin: 0 auto 10px; font-size: clamp(36px, 3.6vw, 60px); font-weight: 400; letter-spacing: -.04em; }
+.publish-guide h1 { background: linear-gradient(90deg, #8674d3 0 46%, var(--ink) 50%); background-clip: text; color: transparent; }
+@media (forced-colors: active) { .publish-guide h1 { color: CanvasText; } }
+.publish-guide .intro { margin-bottom: 26px; font-size: 18px; font-weight: 350; }
+.publish-guide .connection-tabs { flex-wrap: wrap; margin: 0; padding-bottom: clamp(36px, 4.8vw, 88px); }
+.publish-guide .connection-tabs button { background: #f6f6f6; border-radius: 999px; border: 0; min-height: 44px; padding: 10px 22px; color: var(--ink); }
+.publish-guide .connection-tabs [aria-selected="true"] { background: var(--ink); color: white; }
+.publish-guide .connection-tabs small { color: currentColor; opacity: .82; }
+.publish-guide .connection-guide [role="tabpanel"] {
+  padding-block: clamp(38px, 5vw, 90px);
+  isolation: isolate;
+  position: relative;
+}
+.publish-guide .connection-guide [role="tabpanel"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  background: #faf9f6;
+  z-index: -1;
+}
+.publish-guide .command-large {
+  flex-direction: column;
+  align-items: stretch;
+  background: white;
+  color: var(--ink);
+  padding: 24px;
+  border-radius: 16px;
+  margin: 0;
+}
+.publish-guide .command-large code { font: 400 16px/1.6 var(--font-ui); }
+.publish-guide .command-large button { align-self: flex-end; background: var(--ink); border-radius: 999px; border: 0; }
+.publish-guide .steps li { grid-template-columns: 34px 1fr; gap: 4px 12px; align-items: start; margin: 0 0 32px; }
+.publish-guide .steps p { grid-column: 2; font-size: 15px; }
+.publish-guide .guide-tab-short { display: none; }
+.publish-guide .steps { counter-reset: guide-step; }
+.publish-guide .steps li { counter-increment: guide-step; }
+.publish-guide .steps li::before {
+  content: counter(guide-step, decimal-leading-zero);
+  color: #7360b9;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.publish-guide .steps strong { font-size: 18px; font-weight: 500; }
+@media (min-width: 901px) {
+  .publish-guide #agent:not([hidden]) { display: grid; grid-template-columns: 34% minmax(0, 1fr); column-gap: 6%; align-items: start; }
+  .publish-guide #agent .steps { grid-area: 1 / 1 / 4 / 2; }
+  .publish-guide #agent > :not(.steps) { grid-column: 2; }
+}
+@media (max-width: 700px) {
+  .guide.publish-guide { padding-top: 16px; }
+  .publish-guide h1 { font-size: 28px; margin-bottom: 4px; }
+  .publish-guide .connection-tabs { justify-content: center; gap: 8px; padding-bottom: 16px; }
+  .publish-guide .connection-tabs button { flex: 0 1 88px; font-size: 14px; padding-inline: 12px; }
+  .publish-guide .guide-tab-label { display: none; }
+  .publish-guide .guide-tab-short { display: inline; }
+  .publish-guide .connection-guide [role="tabpanel"] { padding-block: 20px; }
+  .publish-guide .intro { font-size: 16px; margin-bottom: 12px; }
+  .publish-guide .command-large { padding: 16px; }
+}

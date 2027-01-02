@@ -4,6 +4,7 @@
 // "recently viewed" FROM this list. Why the viewer is resolved here at all: the list hides
 // unlisted sites, and handing down the bare public directory would hide your own unlisted site
 // from your own recent shelf. So the query gets the viewer, and the exception stays server-side.
+import StudioGallery, { studioStyle } from "@/components/studio-gallery";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import AppShell from "@/components/app-shell";
@@ -47,14 +48,26 @@ export default async function Home() {
 
   return (
     <AppShell>
-      <section className="hero landing">
+      <section className="hero landing" style={studioStyle}>
+        <StudioGallery />
         <div className="hero-copy">
-          <h1>{t("You, your agent & your team.")}<br /><span className="hl">{t("One link to work together.")}</span></h1>
-          <p className="deck">{t("Publish a page, report or document.")}<br />{t("Review it in context and keep the same link as it changes.")}</p>
+          <h1>
+            <span className="studio-subject">
+              <span>{t("You")}</span>{" "}
+              <span><span className="studio-spark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  {Array.from({ length: 8 }, (_, i) => <path key={i} d="M20 3Q14 12 20 20T20 37" transform={`rotate(${i * 22.5} 20 20)`} />)}
+                </svg>
+              </span>{t("Agents")}</span>{" "}
+              <span>{t("Friends")}<span className="studio-face" aria-hidden="true" /></span>
+            </span>{" "}
+            <span className="studio-verb">{t("create together")}</span>
+          </h1>
+          <p className="deck">{t("Publish pages, reports and documents.")}{" "}<br />{t("Get feedback and refine them with your agent.")}</p>
           <HomePublishActions base={base} />
         </div>
-        <HomeExample />
       </section>
+      <HomeExample />
 
       <HomeRecent allSites={sites} ownedSites={ownedSites} />
       <section className="home-faq">

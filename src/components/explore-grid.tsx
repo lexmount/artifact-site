@@ -1,5 +1,7 @@
 "use client";
 
+import "./library-layout.css";
+
 // The public directory receives one server-filtered page and keeps search/sort/page in the URL.
 import { useDirectoryNavigation } from "@/lib/use-directory-navigation";
 import type { DirectoryPage } from "@/lib/directory-query";

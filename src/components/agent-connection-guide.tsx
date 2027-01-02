@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ClipboardCopy, Link2, UserRound } from "lucide-react";
 import Link from "next/link";
 import TokenCreate from "@/components/token-create";
 import { useAuth } from "@/lib/use-auth";
@@ -57,6 +56,7 @@ export default function AgentConnectionGuide({ base, oidcEnabled, dcrEnabled = t
     if (next < 0) return;
     event.preventDefault(); choose(modes[next]); tabs.current[next]?.focus();
   }
+  const shortLabels = [t("Agent"), t("CLI"), t("MCP")];
   const labels = [t("Hand to an agent"), t("Command-line CLI"), t("MCP connection")];
   const command = (value: string) => <CommandBlock command={value} copyLabel={t("Copy command")} />;
   const install = <details className="connection-install"><summary>{t("View installation steps")}</summary><p>{t("Requires Node 24+ and npm on the machine running your CLI or agent.")}</p>{command(c.install)}<p>{t("If artifact-site is not found, check npm's global bin directory is on PATH, then restart your terminal or agent client. If npm reports EACCES, use a user-writable npm prefix; see the CLI README for commands.")}</p></details>;
@@ -66,16 +66,19 @@ export default function AgentConnectionGuide({ base, oidcEnabled, dcrEnabled = t
   </>;
   return <div className="connection-guide">
     <div className="connection-tabs" role="tablist" aria-label={t("Connection method")}>
-      {modes.map((id, index) => <button type="button" key={id} id={`tab-${id}`} ref={(el) => { tabs.current[index] = el; }} role="tab" aria-selected={mode === id} aria-controls={id} tabIndex={mode === id ? 0 : -1} onKeyDown={(e) => navigate(e, index)} onClick={() => choose(id)}>{labels[index]}{index === 0 && <small>{t("Recommended")}</small>}</button>)}
+      {modes.map((id, index) => <button type="button" key={id} id={`tab-${id}`} ref={(el) => { tabs.current[index] = el; }} role="tab" aria-selected={mode === id} aria-controls={id} tabIndex={mode === id ? 0 : -1} onKeyDown={(e) => navigate(e, index)} onClick={() => choose(id)}>
+        <span className="guide-tab-label">{labels[index]}{index === 0 && <small>{t("Recommended")}</small>}</span>
+        <span className="guide-tab-short">{shortLabels[index]}</span>
+      </button>)}
     </div>
     <section id="agent" role="tabpanel" aria-labelledby="tab-agent" hidden={mode !== "agent"} tabIndex={0}>
       <CommandBlock size="large" command={agentPrompt(base, t)} />
       <p className="hint">{t("Works with Claude Code, Cursor, Codex and other assistants that can read a URL.")}</p>
       <ol className="steps">{[
-        { icon: ClipboardCopy, title: t("Copy the line"), text: t("Send it to the agent you are working in.") },
-        { icon: UserRound, title: t("Approve once"), text: t("If it asks to sign in, approve the terminal session you started yourself.") },
-        { icon: Link2, title: t("View and share"), text: t("Open the published work and choose who can access it.") },
-      ].map(({ icon: Icon, title, text }) => <li key={title}><Icon size={28} strokeWidth={1.7} aria-hidden="true" /><strong>{title}</strong><p>{text}</p></li>)}</ol>
+        { title: t("Copy the line"), text: t("Send it to the agent you are working in.") },
+        { title: t("Approve once"), text: t("If it asks to sign in, approve the terminal session you started yourself.") },
+        { title: t("View and share"), text: t("Open the published work and choose who can access it.") },
+      ].map(({ title, text }) => <li key={title}><strong>{title}</strong><p>{text}</p></li>)}</ol>
       <div className="connection-capabilities"><h2>{t("Keep working after publishing")}</h2><p>{t("Ask the agent to update a site, search previous work or read its text. It follows the server's publishing and access policies.")}</p></div>
     </section>
     <section id="cli" role="tabpanel" aria-labelledby="tab-cli" hidden={mode !== "cli"} tabIndex={0}>

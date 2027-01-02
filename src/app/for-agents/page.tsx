@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import AppShell from "@/components/app-shell";
+import StudioGallery from "@/components/studio-gallery";
+import "./guide-layout.css";
 import AgentConnectionGuide from "@/components/agent-connection-guide";
 import { config } from "@/lib/config";
 import GuideLinks from "@/components/guide-links";
@@ -32,9 +34,10 @@ export default async function PublishGuide() {
   const skillUrl = `${base}/for-agents.md`;
   return (
     <AppShell>
-      <div className="guide">
-        <h1>{t("Let agents publish, find and update work")}</h1>
-        <p className="intro">{t("Choose one way to connect the tools you already use.")}</p>
+      <StudioGallery pair="top" />
+      <div className="guide publish-guide">
+        <h1>{t("Agent guide")}</h1>
+        <p className="intro">{t("Let agents publish, find and update work")}</p>
         <AgentConnectionGuide base={base} oidcEnabled={config.oidcEnabled} dcrEnabled={policy.oauth.dcrEnabled} />
         <GuideLinks
           links={[{ id: "connection-help", label: t("Authentication and troubleshooting ↓") }, { id: "full-guide", label: t("Full publishing guide ↓") }, { id: "file-limits", label: t("Supported files and limits ↓") }]}
