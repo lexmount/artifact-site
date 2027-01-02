@@ -15,33 +15,35 @@
   <a href="README.es.md">Español</a>
 </p>
 
-# Berichte veröffentlichen und direkt auf der Seite besprechen
+# Gemeinsam kreativ mit dem KI-Agenten Ihrer Wahl
 
-Mit **artifact-site** teilen Sie interaktive HTML-Seiten, statische Websites und Dokumente auf Ihrem eigenen Server. Über einen Link können Leser die Seite ausprobieren und einzelne Stellen kommentieren. Sie oder Ihr KI-Agent veröffentlichen Korrekturen unter derselben URL.
+Jeder im Team kann Codex, Claude Code, Google Antigravity oder einen anderen Agenten wählen. Ihre Webseiten, Berichte und Dokumente kommen **an einem Ort auf Ihrem eigenen Server** zusammen.
 
-[Lokal starten](#lokal-starten) · [Beispielbericht](examples/trail-club.html) · [Agenten verbinden](#einen-agenten-verbinden) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
+Eine Kollegin markiert eine falsche Zahl im Diagramm. Sie können einen anderen Agenten mit der Korrektur beauftragen. **Der Link bleibt gleich, Kommentare und frühere Versionen bleiben erhalten.**
+
+Laden Sie Dateien direkt hoch oder erlauben Sie einem Agenten, sie per CLI oder MCP zu veröffentlichen.
+
+**[Online testen](https://yours.page)** · [Lokal starten](#lokal-starten) · [Feedback](#eine-version-prüfen-und-die-nächste-veröffentlichen) · [Agenten verbinden](#einen-agenten-verbinden) · [Dateiformate](#unterstützte-inhalte) · [Für Teams einrichten](#für-ein-team-einrichten) · [Roadmap](#aktueller-stand-und-ausblick)
+
+## Warum artifact-site?
+
+| Ihre Frage | artifact-site | [Claude Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) | [ChatGPT Sites](https://learn.chatgpt.com/docs/sites) | PDF / ZIP | Statisches Hosting |
+| --- | --- | --- | --- | --- | --- |
+| Welche Agenten kann ich nutzen? | **Alle Agenten** per Datei, CLI oder MCP | Claude oder Claude Code | ChatGPT oder Codex | Tools mit Dateiexport | Generatoren für statische Websites |
+| Wer kann übernehmen? | **Jeder von Ihnen autorisierte Agent** kann unter derselben URL aktualisieren | Neue [Claude Code-Sitzung](https://code.claude.com/docs/en/artifacts) | [Eingeladene Bearbeiter](https://learn.chatgpt.com/docs/sites/publishing-and-sharing) | Wer eine Kopie hat | Wer veröffentlichen darf |
+| Wie prüfe ich die Inhalte? | **Text, Bilder oder PDF-Bereiche markieren** | [Artefakt kommentieren](https://support.claude.com/en/articles/9547008-share-artifacts) | Private Vorschau testen | Kopie kommentieren | URL und Hinweise senden |
+| Welche Version öffnet sich? | Je nach Link **aktuelle oder feste Fassung** | Letzte Veröffentlichung mit Claude Code | [Bereitgestellte Version](https://learn.chatgpt.com/docs/sites/managing-a-site) | Erhaltene Kopie | Aktueller Stand |
+| Wer hostet die Inhalte? | **Sie selbst**, lokal oder mit S3-kompatiblem Speicher | Anthropic | OpenAI | Empfänger | Ihr Hostinganbieter |
 
 <p align="center"><img src="assets/review.gif" alt="Mia markiert die 42 und kommentiert sie in der Seitenleiste. Derselbe Link öffnet v2 mit 43 Anmeldungen. Im ursprünglichen Thread auf v1 ist v2 vermerkt." width="880"></p>
 
-<p align="center"><em><strong>Von 42 auf 43 Anmeldungen.</strong> Mia entdeckt eine fehlende Anmeldung im September. Der Autor veröffentlicht v2 per CLI und verknüpft sie per MCP mit <a href="assets/review-thread.png">Mias Kommentar zu v1</a>. Die Diskussion bleibt für Mias Prüfung offen.</em></p>
+<p align="center"><em>42 → 43 Anmeldungen. Derselbe Link öffnet die Korrektur. <a href="assets/review-thread.png">Kommentar zum Entwurf ansehen</a>.</em></p>
 
-## Wie teilen Sie Ihre Arbeit am besten?
-
-Für eine Offline-Kopie eignet sich ein Anhang. Für eine fertige Website reicht statisches Hosting. Mit **artifact-site** können Leser direkt auf eine problematische Stelle hinweisen und die Korrektur überprüfen.
-
-| Aufgabe | **artifact-site** | PDF- oder ZIP-Anhang | Einfaches statisches Hosting |
-| --- | --- | --- | --- |
-| **Öffnen** | HTML im Browser nutzen oder PDF lesen | PDF öffnen oder ZIP entpacken | Website aufrufen |
-| **Kommentieren** | Text, Bild oder Bereich im PDF markieren | Kopie kommentieren | URL und Hinweis separat senden |
-| **Entwurf sichern** | Link auf eine Version mit eigener Diskussion festlegen | Originaldatei behalten | Eigene URL der Bereitstellung sichern, falls verfügbar |
-| **Überarbeiten** | Unter derselben URL aktualisieren und Korrektur mit Kommentar verknüpfen | Neue Kopie senden | Erneut bereitstellen und Leser informieren |
-| **Zurücksetzen** | Frühere Inhalte als neue Version wiederherstellen | Alte Kopie erneut senden | Frühere Bereitstellung laden oder neu bauen |
-| **Zugriff steuern** | Zugriff und öffentliche Listung getrennt regeln, einzelne Links widerrufen | Empfänger behalten ihre Kopien | Regeln des Hosters einrichten |
-| **Agenten einsetzen** | Per CLI oder MCP Kommentare lesen, Quellen exportieren und beim Aktualisieren die Version prüfen | Dateien und Hinweise übergeben | Werkzeuge für Bereitstellung und Feedback verbinden |
+Auch ohne Docker können Sie den [Beispielbericht](examples/trail-club.html) mit fiktiven Daten herunterladen und auf [yours.page](https://yours.page) hochladen.
 
 ## Lokal starten
 
-Sie benötigen Git, Make, Bash, Docker ab Version 24 und Docker Compose ab Version 2.24. Unter Windows führen Sie die Befehle in WSL2 mit Docker-Desktop-Integration aus. Die folgenden Schritte klonen das Repository, erstellen ein Image mit Node und starten eine lokale PostgreSQL-Datenbank.
+Sie brauchen Git, Make, Bash, Docker 24+ und Docker Compose 2.24+. Unter Windows verwenden Sie WSL2 mit Docker-Desktop-Integration. Die Anwendung und PostgreSQL laufen in Containern.
 
 ```bash
 git clone https://github.com/lexmount/artifact-site.git
@@ -50,69 +52,48 @@ cp .env.example .env
 make build up
 ```
 
-Öffnen Sie **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Ziehen Sie den [Bericht des Wandervereins](examples/trail-club.html) aus dem geklonten Repository ins Fenster und bestätigen Sie den Upload. Die HTML-Datei enthält fiktive Beispieldaten.
+1. **Ohne Anmeldung veröffentlichen.** Öffnen Sie [**http://127.0.0.1:4300**](http://127.0.0.1:4300) und laden Sie [`docs/examples/trail-club.html`](examples/trail-club.html) aus dem geklonten Repository hoch. Merken Sie sich den Link zum Bericht.
+2. **Zahl korrigieren.** Ändern Sie in einer Kopie der HTML-Datei für September die 18 in `--n: 18` und `<span>18</span>` jeweils in 19. Erhöhen Sie die Summe nach `id="count"` von 42 auf 43.
+3. **Beide Versionen prüfen.** Öffnen Sie den Bericht im selben Browser und laden Sie die Kopie über **⋯ → Upload new version** hoch. Laden Sie den ursprünglichen Link neu. Jetzt sehen Sie **43**, nach Auswahl von **v1** im Versionsmenü wieder **42**.
 
-**Ohne Anmeldung ausprobieren.** Ändern Sie im HTML den Septemberwert und den Balken von 18 auf 19 und die Summe von 42 auf 43. Laden Sie im selben Browser eine neue Version derselben Seite hoch. Öffnen Sie den ursprünglichen Link und wechseln Sie im Versionsmenü zurück zu v1. Für Kommentare müssen sich auch die Personen anmelden, die die Datei hochgeladen haben.
-
-Mit der Beispielkonfiguration ist der Dienst nur auf diesem Rechner erreichbar. Wer ihn erreicht, darf veröffentlichen. Neue Sites sind standardmäßig privat. Regeln Sie den Zugriff, bevor Sie andere einladen. `make down` stoppt die Dienste und erhält die Daten. [Unterstützte Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
-
-## Unterstützte Inhalte
-
-| Upload | Was sich öffnet |
-| --- | --- |
-| Ein HTML-Dokument | Eine Seite in einer Sandbox. Sie können Text direkt auf der Seite oder den Quellcode bearbeiten und eine neue Version speichern. |
-| Ein Ordner wie `dist/` oder ein Archiv im Format ZIP, RAR, 7z, TAR, TAR.GZ oder TGZ | Eine `index.html` oder `index.htm` im Hauptordner öffnet sich automatisch, auch wenn das gesamte Paket in einem äußeren Ordner liegt. Sonst erscheint die Dateiliste. Von der Startseite gelangen Sie über **View files** zur Liste. |
-| PDF | Sie können blättern und Folien zeigen. Suche und Textauszug erfordern eine Textebene. Scans erhalten keine automatische OCR. |
-| Word oder PowerPoint | Das Original steht zum Download bereit. Aktivieren Sie Gotenberg für eine eingebettete PDF-Vorschau. |
-
-<p align="center"><img src="assets/pdf-review.png" alt="Der Balken für Mai im PDF ist markiert. Die Frage dazu lautet, ob die neue Expresslinie in diesem Monat gestartet ist." width="880"></p>
-
-Erstellen Sie vor dem Upload statische Dateien aus Ihren Webprojekten. Der Server führt weder Projekt-Builds noch Anwendungs-Backends aus. Die Vorschau läuft in einem isolierten iframe ohne Zugriff auf die Anmeldesitzung der Plattform. Externe APIs müssen ausdrücklich zugelassen werden. Weitere Informationen finden Sie im [Leitfaden zur Laufzeitumgebung](../src/content/publish-skill.md).
-
-Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive](../SELFHOST.md#file-packages-and-the-archive-reader) beträgt standardmäßig 100 MiB nach der Komprimierung. Für den Download des Originalarchivs oder den ZIP-Export benötigen Sie die Berechtigung zum Export der Quelldateien.
+Die Beispielkonfiguration ist nur lokal erreichbar. Wer den Dienst erreicht, kann Dateien hochladen. Neue Inhalte sind standardmäßig privat. `make down` stoppt die Dienste und behält die Daten. [Browser](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
 ## Eine Version prüfen und die nächste veröffentlichen
 
-**Teilen ohne öffentlichen Eintrag.** Prüfen Sie unter **Sharing**, wer den Bericht öffnen darf, bevor Sie den Link kopieren. Im Beispiel erhält der Leser Zugriff. Der Bericht erscheint weiterhin nicht unter **Explore**.
+**Für Kommentare zuerst die [Anmeldung einrichten](../SELFHOST.md#sign-in).** Melden Sie sich an, laden Sie den ursprünglichen Bericht hoch und erteilen Sie einer Kollegin Kommentarrechte. Sie meldet sich an, markiert **42** und schreibt über **Add comment** „Im September waren es 19 Anmeldungen. Können wir die Summe auf 43 ändern?“ Lassen Sie v1 für die Überarbeitung durch den Agenten unverändert.
+
+[Kommentare](COMMENTS.md) bleiben mit der Textstelle, dem Bild oder dem PDF-Ausschnitt der jeweiligen Version verknüpft. Ein Kommentarlink allein erlaubt weder das Bearbeiten noch den Export des Quelltexts.
+
+**Per Link teilen, ohne den Bericht aufzulisten.** Wenn alle mit dem Link den Bericht lesen dürfen, wählen Sie **Sharing → Anyone** und lassen **List in Discover** deaktiviert. Auch weitergeleitete Links funktionieren. Halten Sie vertrauliche Berichte privat.
 
 <p align="center"><img src="assets/demo.gif" alt="Die private Seite bleibt gesperrt, bis der Autor den Zugriff per Link erlaubt. Sie erscheint weiterhin nicht im öffentlichen Verzeichnis." width="880"></p>
 
-**Gemeinsam ausprobieren.** Melden Sie sich auf einem Server mit eingerichteter Anmeldung an und laden Sie den ursprünglichen Bericht hoch. Geben Sie einer zweiten angemeldeten Person das Recht, Kommentare zu schreiben. Sie markiert **42**, wählt **Add comment** und schreibt in die Seitenleiste. Lesen Sie den Hinweis, bevor Sie v2 hochladen.
-
-Solange sich die Zahlen im Quartalsbericht ändern, wählen Sie den Link danach aus, welche Fassung die Empfänger sehen sollen.
-
 | Ziel | Vorgehen |
 | --- | --- |
-| Immer den neuesten Stand öffnen | Teilen Sie den Hauptlink `/s/SLUG`. Unter **Sharing** erlaubt **Anyone** den Zugriff per Link (`unlisted`). **List in Discover** zeigt die Site auch im öffentlichen Verzeichnis (`public`). |
+| Immer die aktuelle Version lesen | Geben Sie den Hauptlink `/s/SLUG` an Leseberechtigte weiter. |
 | Genau den verschickten Entwurf prüfen | Erstellen Sie einen separaten Kommentarlink für diese Version. Jeder separate Link hat eine eigene Diskussion. Widerrufen Sie ihn gesondert, auch wenn Sie den Hauptlink auf privat stellen. |
 | Die freigegebene Fassung während weiterer Änderungen finden | Kennzeichnen Sie die Fassung als [offizielle Version](OFFICIAL-VERSIONS.md). Die neueste Version, feste Links und Zugriffsrechte bleiben unverändert. |
 | Eine Änderung zurücknehmen | Stellen Sie den früheren Inhalt über den Versionsverlauf wieder her. Er wird zur neuen aktuellen Version. |
 
-Wer kommentieren darf, kann Text auswählen, auf eine Stelle in einem Bild zeigen oder einen Bereich auf einer PDF-Seite markieren. Antworten, Erwähnungen und Benachrichtigungen im Posteingang helfen, die Diskussion zu verfolgen. [Kommentare](COMMENTS.md) behalten den Bezug zur ursprünglichen Version und Position.
-
-**Fünf Einträge in der Bibliothek, drei unter Explore.** Filtern Sie in **My artifacts** über **Filter and sort** nach der privaten PDF-Datei. Entfernen Sie den Filter und wechseln Sie zur Rasteransicht. Unter **Explore** erscheinen nur die drei öffentlich gelisteten Seiten. Auch der nur per Link geteilte Bericht fehlt dort.
-
-Beide Ansichten bieten eine Titelsuche. In der Bibliothek können Sie Ihre Arbeit in Ordnern organisieren und die Freigabe mehrerer Einträge auf einmal ändern.
-
-<p align="center"><img src="assets/library.gif" alt="Die private PDF-Datei herausfiltern, von der Liste zum Raster wechseln und die drei gelisteten Seiten unter Explore ansehen." width="880"></p>
-
-API, CLI und MCP durchsuchen indizierte Texte im Rahmen Ihrer Leserechte. Ein Kommentarlink allein gewährt weder Zugriff auf den Quellcode noch Bearbeitungsrechte.
-
 ## Einen Agenten verbinden
 
-Verwenden Sie Ihren eigenen Agenten und eine Serveradresse, die er erreichen kann. Über `127.0.0.1` erreicht ein entfernter Agent Ihren Rechner nicht.
+Für das Hochladen von Dateien brauchen Sie keinen Agenten einzurichten. Soll er selbst veröffentlichen oder überarbeiten, nutzen Sie MCP oder die CLI. Der Server muss vom Agenten aus erreichbar sein. Ein entfernter Agent erreicht Ihren Rechner nicht unter `127.0.0.1`.
 
-- **Anleitung oder Skill** — Öffnen Sie `/for-agents` auf Ihrem Server. Der Agent kann `/for-agents.md` direkt lesen oder den [Agenten-Skill](AGENT-SKILLS.md) installieren.
-- **MCP** — Ersetzen Sie in `https://reports.example.org/mcp` den Hostnamen. Remote-Clients können OAuth oder ein persönliches Token verwenden. Kompatible Clients unterstützen die optionale [eingebettete Vorschau](MCP.md#inline-previews). Die CLI bietet auch eine [lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio).
-- **CLI** — Das Beispiel benötigt Node ab Version 24 und die Adresse eines Servers mit OIDC-Anmeldung.
+Wählen Sie auf Ihrer [Startseite](assets/home.png) **Copy prompt for agent**. Die Anleitung steht unter `/for-agents`. Der Agent kann `/for-agents.md` lesen oder den [Agenten-Skill](AGENT-SKILLS.md) nutzen.
 
-Geben Sie einem MCP-Agenten mit Lesezugriff auf Diskussion und Quellcode sowie Bearbeitungsrechten den Hauptlink und diesen Auftrag.
+### Einen Bericht per MCP überarbeiten
 
-> Prüfe den Kommentar zu September und vergleiche die kommentierte Version mit der aktuellen. Falls inzwischen eine neue Version vorliegt, halte an und zeige mir die Unterschiede. Sonst korrigiere Diagramm und Summe, veröffentliche unter derselben URL und verknüpfe die neue Version mit dem Thread. Lass ihn zur Prüfung offen.
+Ersetzen Sie den Hostnamen in `https://reports.example.org/mcp` und verbinden Sie sich per OAuth oder mit einem persönlichen Token. [Eingebettete Vorschau](MCP.md#inline-previews) · [Lokale Weiterleitung über stdio](MCP.md#local-mcp-stdio)
 
-Ihr Agent kann die Rückmeldung lesen und die Korrektur mit `artifact_site_comment_result` verknüpfen. Dabei wird weder eine Antwort veröffentlicht noch der Thread geschlossen. Antworten schreiben Sie im Browser.
+Geben Sie dem Agenten Lesezugriff auf die Diskussion und den Quelltext sowie Bearbeitungsrechte. Senden Sie ihm den Hauptlink und diese Bitte.
 
-**Arbeiten Sie lieber mit der CLI?** Führen Sie die Befehle im Hauptordner des Repositorys aus. Überspringen Sie die Veröffentlichung bei einem vorhandenen Bericht. Teilen Sie einen neuen Bericht und warten Sie vor der Abfrage auf Kommentare.
+> Lies den Kommentar zum September. Falls der Bericht seit der Prüfung geändert wurde, halte an und zeige mir die Unterschiede. Andernfalls korrigiere Diagramm und Summe, veröffentliche unter derselben URL und verknüpfe die neue Version mit dem Kommentar. Lass die Diskussion zur Prüfung offen.
+
+Mit `artifact_site_comment_result` verknüpft der Agent über MCP die v2 mit der Diskussion zu v1, ohne zu antworten oder sie zu schließen.
+
+### Per CLI veröffentlichen
+
+Sie benötigen Node 24+ und einen Server mit OIDC-Anmeldung. Ersetzen Sie die Serveradresse und führen Sie die Befehle im Stammverzeichnis des Repositorys aus. Überspringen Sie `publish`, wenn der Bericht schon vorliegt.
 
 ```bash
 npm install -g @artifact-site/cli
@@ -120,33 +101,68 @@ artifact-site login --base https://reports.example.org
 artifact-site publish docs/examples/trail-club.html
 ```
 
-CLI und MCP veröffentlichen standardmäßig privat. Damit alle mit dem Hauptlink die Site sehen können, verwenden Sie `artifact-site visibility SLUG unlisted` oder setzen Sie die Sichtbarkeit über `artifact_site_set_visibility` auf `unlisted`.
+CLI und MCP veröffentlichen standardmäßig privat. Prüfen Sie vor dem Versenden des Links die Einstellungen unter **Sharing**.
 
-Ersetzen Sie `SLUG` durch die Kennung der Site und `THREAD` durch die ID einer Diskussion aus der Liste. Der erste Befehl zeigt standardmäßig offene Diskussionen zur aktuellen Version an. Wer die Site verwaltet, kann mit `--aggregate --all-versions` beim Listenbefehl auch Rückmeldungen zu festen Links und älteren Versionen abrufen.
+<details>
+<summary>Feedback per CLI umsetzen, ohne neuere Änderungen zu überschreiben</summary>
 
-```bash
-artifact-site comments list SLUG --status open --json
-artifact-site comments context SLUG THREAD --json
-artifact-site export SLUG --out source.zip --json
-```
-
-Prüfen Sie zuerst, welche Fassung die kommentierende Person gesehen hat. Entpacken Sie den neuesten Export in `revised/` und nehmen Sie die Änderungen vor. Setzen Sie für `BASELINE` die `versionId` aus dem Export ein.
+Führen Sie die Befehle nach Eingang eines Kommentars einzeln aus. Ersetzen Sie `SLUG` durch die Kennung aus `/s/SLUG` und `THREAD` durch eine `threadId` aus der Liste der offenen Diskussionen zur aktuellen Version. Wer den Bericht verwaltet, kann vor `--` die Optionen `--aggregate --all-versions` ergänzen, um auch feste Links und ältere Entwürfe einzubeziehen.
 
 ```bash
-artifact-site update SLUG revised/ --expected-version BASELINE
+artifact-site --json comments list --status open -- SLUG
+artifact-site --json comments context -- SLUG THREAD
+artifact-site --json export --out source.zip -- SLUG
+unzip source.zip -d revised
 ```
+
+Vergleichen Sie die `scope.versionId` der Diskussion mit der `versionId` des Exports. Stimmen sie überein, bearbeiten Sie `revised/index.html` und ersetzen Sie `BASELINE` durch diese ID.
+
+```bash
+artifact-site update --expected-version BASELINE -- SLUG revised/index.html
+```
+
+Hat jemand inzwischen eine neue Version veröffentlicht, exportieren Sie erneut und führen Sie die Änderungen zusammen. Prüfen Sie das Ergebnis über den ursprünglichen Link.
+
+</details>
 
 <p align="center"><img src="assets/agent.gif" alt="CLI-Beispiel mit Platzhaltern und gekürzten Ausgaben. Kommentar lesen, Quelle exportieren, Version beim Aktualisieren prüfen und die neue Version per MCP mit dem Kommentar verknüpfen." width="820"></p>
 
-Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese ab und führen Sie die Änderungen zusammen. Prüfen Sie das Ergebnis über den Hauptlink. [CLI-Referenz](../cli/README.md) · [MCP-Werkzeuge](MCP.md)
+[CLI-Referenz](../cli/README.md) · [MCP-Werkzeuge](MCP.md)
+
+## Unterstützte Inhalte
+
+Erzeugen Sie vor dem Hochladen statische Dateien. Der Server baut keine Projekte und führt kein Anwendungsbackend aus. Die Vorschau läuft in einem isolierten iframe ohne Ihre Sitzung. Externe APIs benötigen eine Freigabe. [Laufzeitgrenzen](../src/content/publish-skill.md)
+
+| Upload | Was sich öffnet |
+| --- | --- |
+| Ein HTML-Dokument | Eine Seite in einer Sandbox. Sie können Text direkt auf der Seite oder den Quellcode bearbeiten und eine neue Version speichern. |
+| Ein Ordner wie `dist/` oder ein ZIP-, RAR-, 7z-, TAR-, TAR.GZ- oder TGZ-Archiv | `index.html` oder `index.htm` im Stammverzeichnis öffnet sich als Startseite. Fehlt sie, erscheint das Dateiverzeichnis, das Sie auch über **View files** erreichen. |
+| PDF | Sie können blättern und Folien zeigen. Suche und Textauszug erfordern eine Textebene. Scans erhalten keine automatische OCR. |
+| Word oder PowerPoint | Das Original steht zum Download bereit. Aktivieren Sie Gotenberg für eine eingebettete PDF-Vorschau. |
+
+Ordner und Archive werden vollständig ersetzt. Das [Größenlimit für Archive](../SELFHOST.md#file-packages-and-the-archive-reader) beträgt standardmäßig 100 MiB nach der Komprimierung. Für den Download des Originalarchivs oder den ZIP-Export benötigen Sie die Berechtigung zum Export der Quelldateien.
+
+<p align="center"><img src="assets/pdf-review.png" alt="Der Balken für Mai im PDF ist markiert. Die Frage dazu lautet, ob die neue Expresslinie in diesem Monat gestartet ist." width="880"></p>
+
+**Bibliothek und Explore.** Nur drei der fünf Beispiele sind öffentlich gelistet. Die private PDF-Datei und der nur per Link zugängliche Bericht bleiben in der Bibliothek.
+
+<p align="center"><img src="assets/library.gif" alt="Die private PDF-Datei herausfiltern, von der Liste zum Raster wechseln und die drei gelisteten Seiten unter Explore ansehen." width="880"></p>
+
+Beide Ansichten unterstützen die Titelsuche. In der Bibliothek können Sie Ordner anlegen und Freigaben gesammelt ändern. Per API, CLI oder MCP durchsuchen Sie indizierte Texte, für die Sie Leserechte haben.
 
 ## Für ein Team einrichten
 
-1. Legen Sie `ARTIFACT_PUBLIC_URL` und die Veröffentlichungsrichtlinie in [`.env`](../.env.example) fest und richten Sie HTTPS ein. Wählen Sie `login` mit OIDC für Konten oder `token` für automatisierte Abläufe. Prüfen Sie die Konfiguration mit `make doctor`.
+1. Richten Sie HTTPS ein und setzen Sie `ARTIFACT_PUBLIC_URL` in [`.env`](../.env.example). Wählen Sie vor der Freigabe `ARTIFACT_CREATE_POLICY=login` mit OIDC für Benutzerkonten oder `token` für Automatisierung. Prüfen Sie die Konfiguration mit `make doctor`.
 2. Beginnen Sie mit [einem Host](../SELFHOST.md), PostgreSQL und lokalen Dateien. Für die Office-Vorschau setzen Sie `ARTIFACT_WITH_GOTENBERG=on`. Legen Sie Kontingente fest und testen Sie die Sicherungen vor der Freigabe.
 3. Verwenden Sie für [mehrere Replikate](../DEPLOY.md) eine externe PostgreSQL-Datenbank und gemeinsamen S3-kompatiblen Speicher. Für AWS gibt es eine [Anleitung zu S3 und RDS mit IAM](../SELFHOST.md#run-on-aws-with-iam-identities).
 
 [Zugriffsrechte](RBAC.md) · [Architektur](../ARCHITECTURE.md) · [Sicherheit und Meldung von Problemen](../SECURITY.md)
+
+## Aktueller Stand und Ausblick
+
+Diese Anleitung folgt `main`. Sie können Versionen nach Nummer suchen und direkt auf einer Diskussionskarte antworten. Für Ihre Version gilt das [Änderungsprotokoll](../CHANGELOG.md).
+
+Der direkte Vergleich zweier Versionen und die Volltextsuche im Browser sind Vorschläge auf der [Roadmap](../ROADMAP.md).
 
 <p align="center">
   <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -156,12 +172,6 @@ Falls inzwischen jemand eine neue Version veröffentlicht hat, rufen Sie diese a
   <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
-
-## Aktueller Stand und Ausblick
-
-Diese Anleitung folgt `main`. Wählen Sie auf der [Startseite](assets/home.png) **Upload your work** oder **Copy prompt for agent**. In der Vorschau können Sie nach Versionsnummer suchen und direkt auf einer Diskussionskarte antworten. Prüfen Sie Ihre installierte Version im [Änderungsprotokoll](../CHANGELOG.md).
-
-Die [Roadmap](../ROADMAP.md) nennt Vorschläge wie den direkten Vergleich zweier Versionen und die Volltextsuche im Browser. Die Beispiele hier verwenden nur verfügbare Funktionen.
 
 ## Mitwirken
 

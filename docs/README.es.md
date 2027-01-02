@@ -15,33 +15,35 @@
   <strong>Español</strong>
 </p>
 
-# Publica un informe y revísalo en la propia página
+# Crea en equipo con el agente de IA que prefieras
 
-Con **artifact-site** puedes compartir páginas HTML interactivas, sitios estáticos y documentos desde tu propio servidor. Un enlace permite probar la página y comentar un detalle concreto. Publica la corrección en la misma URL por tu cuenta o con tu agente de IA.
+Cada persona puede elegir Codex, Claude Code, Google Antigravity o cualquier otro agente. Reúne las páginas web, los informes y los documentos de tu equipo en **un mismo espacio de trabajo en tu servidor**.
 
-[Ejecutar en local](#ejecutar-en-local) · [Informe de ejemplo](examples/trail-club.html) · [Conectar un agente](#conectar-un-agente) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
+Si una compañera señala una cifra incorrecta en un gráfico, puedes pedirle a otro agente que la corrija. **El enlace sigue siendo el mismo y se conservan los comentarios y el historial de versiones.**
+
+Sube los archivos directamente o autoriza a un agente a publicarlos mediante la CLI o MCP.
+
+**[Probar en línea](https://yours.page)** · [Ejecutar en local](#ejecutar-en-local) · [Revisión](#revisar-una-versión-y-publicar-la-siguiente) · [Conectar un agente](#conectar-un-agente) · [Formatos](#qué-puedes-publicar) · [Desplegar para un equipo](#desplegar-para-un-equipo) · [Hoja de ruta](#novedades-y-próximos-pasos)
+
+## ¿Por qué elegir artifact-site?
+
+| Tus preguntas | artifact-site | [Claude Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) | [ChatGPT Sites](https://learn.chatgpt.com/docs/sites) | PDF / ZIP | Alojamiento estático |
+| --- | --- | --- | --- | --- | --- |
+| ¿Qué agente puedo usar? | **Cualquier agente** mediante archivos, CLI o MCP | Claude o Claude Code | ChatGPT o Codex | Herramientas con exportación | Generadores de sitios estáticos |
+| ¿Quién puede continuar? | **Cualquier agente que autorices** puede corregir en la misma URL | Otra [sesión de Claude Code](https://code.claude.com/docs/en/artifacts) | [Editor invitado](https://learn.chatgpt.com/docs/sites/publishing-and-sharing) | Quien tenga una copia | Quien pueda desplegar |
+| ¿Cómo lo reviso? | **Marco texto, imágenes o zonas del PDF** | [Comento la creación](https://support.claude.com/en/articles/9547008-share-artifacts) | Pruebo una vista previa privada | Anoto una copia | Envío la URL y mis notas |
+| ¿Qué versión se abre? | **La última o una fija** según el enlace | Última publicación de Claude Code | [Versión desplegada](https://learn.chatgpt.com/docs/sites/managing-a-site) | Copia recibida | Versión en línea |
+| ¿Quién lo aloja? | **Tú**, en local o en almacenamiento compatible con S3 | Anthropic | OpenAI | Cada destinatario | Tu proveedor |
 
 <p align="center"><img src="assets/review.gif" alt="Mia selecciona 42 y escribe en el panel lateral. El mismo enlace abre la v2 con 43 inscripciones. El hilo original de la v1 indica qué versión corrigió el total." width="880"></p>
 
-<p align="center"><em><strong>De 42 a 43 inscripciones.</strong> Mia detecta que falta una inscripción de septiembre. El autor publica la v2 con la CLI y la vincula mediante MCP al <a href="assets/review-thread.png">comentario de Mia en la v1</a>. El hilo queda abierto para que ella compruebe el cambio.</em></p>
+<p align="center"><em>De 42 a 43 inscripciones. El mismo enlace abre la corrección. <a href="assets/review-thread.png">Ver el comentario de la v1</a>.</em></p>
 
-## ¿Cómo te conviene compartir tu trabajo?
-
-Envía un archivo si necesitas una copia sin conexión. Para mostrar un sitio terminado basta con un alojamiento estático. Elige **artifact-site** para señalar un problema en un lugar concreto y comprobar la corrección.
-
-| Tarea | **artifact-site** | PDF o ZIP adjunto | Alojamiento estático básico |
-| --- | --- | --- | --- |
-| **Abrir** | Usar la página interactiva o leer el PDF en el navegador | Abrir el PDF o descomprimir el ZIP | Visitar el sitio publicado |
-| **Comentar** | Seleccionar texto, señalar una imagen o marcar una zona del PDF | Anotar una copia | Enviar la URL y describir el problema |
-| **Fijar un borrador** | Crear un enlace a una versión con su propio hilo | Guardar el archivo original | Conservar la URL del despliegue si existe |
-| **Corregir** | Actualizar la misma URL y vincular la revisión al comentario | Enviar otra copia | Volver a desplegar y avisar por separado |
-| **Deshacer** | Recuperar el contenido anterior como una nueva versión | Reenviar una copia guardada | Restaurar el despliegue o volver a compilar |
-| **Controlar el acceso** | Configurar por separado el acceso y la aparición en el catálogo, y revocar enlaces individuales | Los destinatarios conservan sus copias | Configurar las reglas del proveedor |
-| **Usar un agente** | Leer comentarios, exportar el código y comprobar la versión al actualizar mediante CLI o MCP | Proporcionar archivos y comentarios | Conectar las herramientas de despliegue y revisión |
+Para probarlo sin Docker, descarga el [informe de ejemplo](examples/trail-club.html) con datos ficticios y súbelo a [yours.page](https://yours.page).
 
 ## Ejecutar en local
 
-Necesitas Git, Make, Bash, Docker 24 o posterior y Docker Compose 2.24 o posterior. En Windows, ejecuta los comandos en WSL2 con la integración de Docker Desktop. Estos pasos clonan el repositorio, crean una imagen que incluye Node e inician una base de datos PostgreSQL local.
+Necesitas Git, Make, Bash, Docker 24+ y Docker Compose 2.24+. En Windows, usa WSL2 con la integración de Docker Desktop. Docker ejecuta la aplicación y PostgreSQL.
 
 ```bash
 git clone https://github.com/lexmount/artifact-site.git
@@ -50,69 +52,48 @@ cp .env.example .env
 make build up
 ```
 
-Abre **[http://127.0.0.1:4300](http://127.0.0.1:4300)**. Arrastra el [informe del club de senderismo](examples/trail-club.html) desde el repositorio clonado y confirma la subida. Es un único archivo HTML con datos ficticios.
+1. **Publica sin iniciar sesión.** Abre [**http://127.0.0.1:4300**](http://127.0.0.1:4300), sube [`docs/examples/trail-club.html`](examples/trail-club.html) desde el repositorio clonado y guarda el enlace al informe.
+2. **Corrige la cifra.** En una copia del HTML, cambia el 18 por 19 tanto en la barra de septiembre (`--n: 18`) como en su etiqueta (`<span>18</span>`). Cambia el total junto a `id="count"` de 42 a 43.
+3. **Comprueba ambas versiones.** En el mismo navegador, abre el informe y sube la copia desde **⋯ → Upload new version**. Recarga el enlace original para ver **43**. Elige **v1** en el menú de versiones para volver a ver **42**.
 
-**Prueba una actualización sin iniciar sesión.** En el HTML cambia de 18 a 19 la cifra de septiembre y el valor de la barra, y de 42 a 43 el total. En el mismo navegador, sube una versión nueva del mismo sitio. Abre el enlace original y vuelve a la v1 para ver el 42. Para comentar hay que iniciar sesión, incluso si subiste el archivo.
-
-Con la configuración de ejemplo solo se puede acceder desde este equipo. Cualquiera que tenga acceso al servicio puede publicar y los sitios nuevos son privados de forma predeterminada. Configura los permisos antes de invitar a otras personas. `make down` detiene los servicios y conserva los datos. [Navegadores compatibles](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
-
-## Qué puedes publicar
-
-| Contenido | Qué se abre |
-| --- | --- |
-| Un archivo HTML | Una página en un entorno aislado. Edita el texto directamente en la página o modifica el código fuente y guarda una nueva versión. |
-| Una carpeta como `dist/` o un archivo ZIP, RAR, 7z, TAR, TAR.GZ o TGZ | Se abre automáticamente `index.html` o `index.htm` en la raíz, incluso cuando una única carpeta contiene todo el paquete. Si no hay página de inicio, se muestra la lista de archivos. Desde la página de inicio puedes volver a la lista mediante **View files**. |
-| PDF | Un lector con navegación por páginas y modo de presentación. La búsqueda y la extracción requieren una capa de texto. No se aplica OCR automáticamente a los documentos escaneados. |
-| Word o PowerPoint | Puedes descargar el original. Activa Gotenberg para obtener una vista previa integrada en PDF. |
-
-<p align="center"><img src="assets/pdf-review.png" alt="Una persona marca la barra de mayo en el PDF y pregunta si el nuevo servicio exprés empezó ese mes." width="880"></p>
-
-Genera los archivos estáticos de tus proyectos web antes de subirlos. El servidor no compila proyectos ni ejecuta el backend de las aplicaciones. Las vistas previas se abren en un iframe aislado de la sesión de la plataforma. Las API externas deben figurar en una lista de destinos permitidos. Consulta los [límites de ejecución](../src/content/publish-skill.md).
-
-Las carpetas y los archivos comprimidos se reemplazan en su totalidad. El [límite predeterminado](../SELFHOST.md#file-packages-and-the-archive-reader) es de 100 MiB después de la compresión. Para descargar el archivo original del paquete o exportar las fuentes en ZIP necesitas permiso de exportación.
+La configuración de ejemplo solo escucha en tu equipo. Quien pueda acceder al servicio puede subir archivos. El contenido nuevo es privado por defecto. `make down` detiene los servicios y conserva los datos. [Navegadores](../CONTRIBUTING.md#browser-support) · Chrome 133+ / Safari 17.4+
 
 ## Revisar una versión y publicar la siguiente
 
-**Compartir sin aparecer en el catálogo.** En **Sharing**, comprueba quién puede abrir el informe antes de copiar el enlace. En el ejemplo, el lector obtiene acceso y el informe sigue fuera de **Explore**.
+**Para comentar, [configura el inicio de sesión](../SELFHOST.md#sign-in).** Inicia sesión, sube el informe original y concede permiso para comentar a otra persona. Pídele que inicie sesión, seleccione **42**, pulse **Add comment** y escriba «En septiembre hubo 19 inscripciones. ¿Actualizamos el total a 43?». Deja la v1 para que la revise el agente.
+
+Los [comentarios](COMMENTS.md) conservan su posición en el texto, la imagen o la región del PDF de la versión original. Un enlace de comentarios por sí solo no permite editar ni exportar el código fuente.
+
+**Comparte sin aparecer en el listado público.** Si cualquiera con el enlace puede leer el informe, elige **Sharing → Anyone** y deja **List in Discover** desactivado. Un enlace reenviado también funciona. Mantén privados los informes confidenciales.
 
 <p align="center"><img src="assets/demo.gif" alt="El lector no puede abrir el informe privado. El autor permite el acceso por enlace y deja desactivada la aparición en el directorio público." width="880"></p>
 
-**Prueba la revisión con otra persona.** Inicia sesión en un servidor con autenticación y sube el informe original. Permite que otra persona con sesión iniciada comente. Pídele que seleccione **42**, pulse **Add comment** y escriba en el panel lateral. Lee el comentario antes de publicar la v2.
-
-Si las cifras de un informe trimestral aún cambian, elige el enlace en función de la versión que deba ver cada persona.
-
 | Objetivo | Qué hacer |
 | --- | --- |
-| Abrir siempre la versión más reciente | Comparte el enlace principal `/s/SLUG`. En **Sharing**, elige **Anyone** para permitir el acceso mediante enlace (`unlisted`). Activa **List in Discover** para añadir el sitio al catálogo público (`public`). |
+| Abrir siempre la última versión | Envía el enlace principal `/s/SLUG` a quien tenga acceso. |
 | Revisar exactamente el borrador enviado | Crea un enlace independiente de comentarios fijado a esa versión. Cada enlace independiente tiene su propia conversación. Revócalo por separado, incluso si vuelves a hacer privado el enlace principal. |
 | Consultar la versión aprobada mientras continúa el trabajo | Marca la [versión oficial](OFFICIAL-VERSIONS.md). Se mantienen la versión más reciente, los enlaces fijos y los permisos. |
 | Deshacer una actualización | Restaura una versión desde el historial. El contenido anterior pasa a ser la nueva versión actual. |
 
-Quienes tengan permiso para comentar pueden seleccionar texto, señalar un punto de una imagen o marcar una zona de una página PDF. Las respuestas, las menciones y las notificaciones en la bandeja de entrada permiten seguir la conversación. Los [comentarios](COMMENTS.md) conservan su versión y su ubicación originales.
-
-**Cinco elementos en la biblioteca y tres en Explore.** En **My artifacts**, usa **Filter and sort** para localizar el PDF privado. Quita el filtro y pasa a la cuadrícula. Solo las tres páginas incluidas en el catálogo aparecen en **Explore**. El informe compartido solo por enlace también queda fuera.
-
-Ambas vistas permiten buscar por título. En la biblioteca puedes organizar las obras en carpetas y cambiar los permisos de varias a la vez.
-
-<p align="center"><img src="assets/library.gif" alt="Filtra el PDF privado, cambia de lista a cuadrícula y abre Explore para ver las tres páginas del catálogo." width="880"></p>
-
-Con la API, la CLI o MCP puedes buscar en el texto indexado al que tienes acceso. Un enlace para comentar por sí solo no da acceso al código fuente ni permiso para editar.
-
 ## Conectar un agente
 
-Usa tu propio agente y dale una dirección de servidor a la que pueda conectarse. Un cliente remoto no puede acceder a tu equipo a través de `127.0.0.1`.
+Puedes subir archivos sin configurar un agente. Para que el agente publique y actualice el informe, elige MCP o la CLI. Usa una dirección accesible desde el agente. Un agente remoto no puede acceder a tu equipo en `127.0.0.1`.
 
-- **Guía o habilidad** — Abre `/for-agents` en tu servidor para ver las instrucciones. El agente puede leer `/for-agents.md` directamente o instalar la [habilidad para agentes](AGENT-SKILLS.md).
-- **MCP** — Sustituye el nombre del servidor en `https://reports.example.org/mcp`. Los clientes remotos pueden usar OAuth o un token personal. Los clientes compatibles muestran [vistas previas integradas](MCP.md#inline-previews) si se activa la opción. La CLI ofrece también un [puente local mediante stdio](MCP.md#local-mcp-stdio).
-- **CLI** — El ejemplo requiere Node 24 o posterior y la dirección de un servidor con inicio de sesión por OIDC.
+Elige **Copy prompt for agent** en la [página de inicio](assets/home.png). Consulta `/for-agents` para la configuración. Tu agente puede leer `/for-agents.md` o utilizar la [habilidad para agentes](AGENT-SKILLS.md).
 
-En el ejemplo de revisión, envía el enlace principal y esta petición a un agente MCP que pueda leer el hilo y el código fuente y editar el sitio.
+### Corregir un informe por MCP
 
-> Lee el comentario sobre septiembre y comprueba a qué versión corresponde. Si se ha publicado otra después, detente y muéstrame las diferencias. Si no, corrige el gráfico y el total, publica en la misma URL y vincula la nueva versión al hilo. Déjalo abierto para su revisión.
+Sustituye el dominio de `https://reports.example.org/mcp` por el tuyo y conecta con OAuth o un token personal. [Vistas previas integradas](MCP.md#inline-previews) · [Conexión local por stdio](MCP.md#local-mcp-stdio)
 
-Tu agente puede leer los comentarios y vincular la corrección con `artifact_site_comment_result`. Esta acción no publica una respuesta ni cierra el hilo. Responde desde la interfaz web.
+Permite al agente leer la conversación y el código fuente, y editar el informe. Envíale el enlace principal y esta petición.
 
-**¿Prefieres la CLI?** Ejecuta estos comandos desde la raíz del repositorio. Si ya publicaste el informe, omite el comando de publicación. Si acabas de crearlo, compártelo y espera a recibir comentarios antes de consultarlos.
+> Lee el comentario de septiembre. Si alguien ha actualizado el informe desde la revisión, detente y muéstrame los cambios. En caso contrario, corrige el gráfico y el total, publica en la misma URL y vincula la nueva versión al comentario. Deja el hilo abierto para que lo revisen.
+
+La herramienta MCP `artifact_site_comment_result` vincula la v2 al hilo de la v1 sin responder ni cerrar la conversación.
+
+### Publicar desde la CLI
+
+Necesitas Node 24+ y un servidor con inicio de sesión OIDC. Sustituye la dirección del servidor y ejecuta los comandos desde la raíz del repositorio. Omite `publish` si ya subiste el informe.
 
 ```bash
 npm install -g @artifact-site/cli
@@ -120,33 +101,68 @@ artifact-site login --base https://reports.example.org
 artifact-site publish docs/examples/trail-club.html
 ```
 
-La CLI y MCP publican en privado por defecto. Para que cualquier persona con el enlace principal pueda ver el sitio, usa `artifact-site visibility SLUG unlisted` o establece la visibilidad en `unlisted` con `artifact_site_set_visibility`.
+La CLI y MCP publican en privado por defecto. Comprueba **Sharing** antes de enviar el enlace.
 
-Para trabajar a partir de los comentarios, sustituye `SLUG` por el identificador del sitio y `THREAD` por el de una conversación de la lista. El primer comando muestra por defecto las conversaciones abiertas en la versión actual. Quien administre el sitio puede añadir `--aggregate --all-versions` al comando de listado para incluir comentarios de enlaces fijos y versiones anteriores.
+<details>
+<summary>Aplicar los comentarios desde la CLI sin sobrescribir una versión más reciente</summary>
 
-```bash
-artifact-site comments list SLUG --status open --json
-artifact-site comments context SLUG THREAD --json
-artifact-site export SLUG --out source.zip --json
-```
-
-Comprueba qué versión vio la persona que dejó el comentario. Descomprime la última exportación en `revised/`, haz los cambios y usa el campo `versionId` de esa exportación en lugar de `BASELINE`.
+Cuando recibas un comentario, ejecuta los comandos uno a uno. Sustituye `SLUG` por el identificador de `/s/SLUG` y `THREAD` por un `threadId` de la lista de hilos abiertos de la versión actual. Si administras el informe, añade `--aggregate --all-versions` antes de `--` para incluir enlaces fijos y versiones anteriores.
 
 ```bash
-artifact-site update SLUG revised/ --expected-version BASELINE
+artifact-site --json comments list --status open -- SLUG
+artifact-site --json comments context -- SLUG THREAD
+artifact-site --json export --out source.zip -- SLUG
+unzip source.zip -d revised
 ```
+
+Compara el valor `scope.versionId` del hilo con el valor `versionId` de la exportación. Si coinciden, edita `revised/index.html` y sustituye `BASELINE` por ese identificador.
+
+```bash
+artifact-site update --expected-version BASELINE -- SLUG revised/index.html
+```
+
+Si alguien publicó otra versión mientras trabajabas, vuelve a exportar y combina los cambios. Comprueba el resultado en el enlace original.
+
+</details>
 
 <p align="center"><img src="assets/agent.gif" alt="Ejemplo de CLI con identificadores ficticios y salida abreviada. Lee el comentario, exporta el código, comprueba la versión al actualizar y vincula la revisión al hilo mediante MCP." width="820"></p>
 
-Si alguien publicó mientras trabajabas, recupera la versión más reciente y combina los cambios. Abre el enlace principal para verificar el resultado. [Referencia de la CLI](../cli/README.md) · [Herramientas MCP](MCP.md)
+[Referencia de la CLI](../cli/README.md) · [Herramientas MCP](MCP.md)
+
+## Qué puedes publicar
+
+Genera los archivos estáticos antes de subir el proyecto web. El servidor no compila el proyecto ni ejecuta su backend. La vista previa usa un iframe aislado sin acceso a tu sesión. Las API externas requieren una lista de permitidos. [Límites de ejecución](../src/content/publish-skill.md)
+
+| Contenido | Qué se abre |
+| --- | --- |
+| Un archivo HTML | Una página en un entorno aislado. Edita el texto directamente en la página o modifica el código fuente y guarda una nueva versión. |
+| Una carpeta como `dist/` o un archivo ZIP, RAR, 7z, TAR, TAR.GZ o TGZ | Si hay un `index.html` o `index.htm` en la raíz, se abre como página de inicio. Si no, aparece el directorio, también disponible en **View files**. |
+| PDF | Un lector con navegación por páginas y modo de presentación. La búsqueda y la extracción requieren una capa de texto. No se aplica OCR automáticamente a los documentos escaneados. |
+| Word o PowerPoint | Puedes descargar el original. Activa Gotenberg para obtener una vista previa integrada en PDF. |
+
+Las carpetas y los archivos comprimidos se reemplazan en su totalidad. El [límite predeterminado](../SELFHOST.md#file-packages-and-the-archive-reader) es de 100 MiB después de la compresión. Para descargar el archivo original del paquete o exportar las fuentes en ZIP necesitas permiso de exportación.
+
+<p align="center"><img src="assets/pdf-review.png" alt="Una persona marca la barra de mayo en el PDF y pregunta si el nuevo servicio exprés empezó ese mes." width="880"></p>
+
+**Tu biblioteca y Explore.** Solo tres de los cinco ejemplos aparecen en el listado público. El PDF privado y el informe accesible por enlace se quedan en la biblioteca.
+
+<p align="center"><img src="assets/library.gif" alt="Filtra el PDF privado, cambia de lista a cuadrícula y abre Explore para ver las tres páginas del catálogo." width="880"></p>
+
+Busca por título en ambas vistas. En tu biblioteca puedes organizar el contenido en carpetas y cambiar permisos en bloque. Usa la API, la CLI o MCP para buscar texto indexado al que tengas acceso.
 
 ## Desplegar para un equipo
 
-1. Define `ARTIFACT_PUBLIC_URL` y la política de publicación en [`.env`](../.env.example) y configura HTTPS. Elige `login` con OIDC para las cuentas o `token` para la automatización. Comprueba la configuración con `make doctor`.
+1. Configura HTTPS y define `ARTIFACT_PUBLIC_URL` en [`.env`](../.env.example). Antes de abrir el acceso, usa `ARTIFACT_CREATE_POLICY=login` con OIDC para cuentas personales o `token` para automatizaciones. Comprueba la configuración con `make doctor`.
 2. Empieza con [un solo servidor](../SELFHOST.md), PostgreSQL y archivos locales. Configura `ARTIFACT_WITH_GOTENBERG=on` para las vistas previas de Office. Establece cuotas y verifica las copias de seguridad antes de abrir el servicio.
 3. Para [varias réplicas](../DEPLOY.md), usa PostgreSQL externo y almacenamiento compartido compatible con S3. En AWS, consulta la [guía de S3 y RDS con IAM](../SELFHOST.md#run-on-aws-with-iam-identities).
 
 [Control de acceso](RBAC.md) · [Arquitectura](../ARCHITECTURE.md) · [Seguridad y comunicación de problemas](../SECURITY.md)
+
+## Novedades y próximos pasos
+
+Esta guía sigue `main`. Ya puedes buscar versiones por número y responder desde la tarjeta de la conversación. Consulta el [registro de cambios](../CHANGELOG.md) de tu versión.
+
+La comparación de versiones en paralelo y la búsqueda en el texto de varios informes desde el navegador son propuestas de la [hoja de ruta](../ROADMAP.md).
 
 <p align="center">
   <a href="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml"><img src="https://github.com/lexmount/artifact-site/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -156,12 +172,6 @@ Si alguien publicó mientras trabajabas, recupera la versión más reciente y co
   <a href="https://www.npmjs.com/package/@artifact-site/cli"><img src="https://img.shields.io/npm/v/@artifact-site/cli" alt="npm"></a>
   <a href="https://github.com/lexmount/artifact-site/releases/latest"><img src="https://img.shields.io/github/v/release/lexmount/artifact-site" alt="GitHub Release"></a>
 </p>
-
-## Novedades y próximos pasos
-
-Esta guía sigue la rama `main`. En la [página de inicio](assets/home.png), elige **Upload your work** o **Copy prompt for agent**. En el visor, busca una versión por número o responde desde la tarjeta de la conversación. Comprueba tu versión en el [registro de cambios](../CHANGELOG.md).
-
-La [hoja de ruta](../ROADMAP.md) incluye propuestas como comparar versiones en paralelo y buscar en el texto de los informes desde el navegador. Los ejemplos solo utilizan funciones ya disponibles.
 
 ## Contribuir
 
