@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
 import { useT } from "@/components/locale-provider";
 import Uploader from "@/components/uploader";
 import BookmarkletLink from "@/components/bookmarklet-link";
@@ -32,8 +31,7 @@ export default function HomePublishActions({ base }: { base: string }) {
 
   return <div className="home-publish-actions">
     <div className="home-action-row">
-      <button type="button" className="btn solid home-copy-prompt" onClick={copy}>
-        {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+      <button type="button" className="btn solid home-copy-prompt" aria-describedby="prompt-help" onClick={copy}>
         <span className="home-copy-label"><span aria-hidden={copied}>{t("Copy prompt for agent")}</span>{copied && <span className="home-copied">{t("Copied")}</span>}</span>
       </button>
       <Uploader inline footerAction={<>
@@ -42,8 +40,8 @@ export default function HomePublishActions({ base }: { base: string }) {
       </>} />
     </div>
     <span className="sr-only home-copy-status" role="status">{copied ? t("Copied") : ""}</span>
-    <p className="home-action-hint">{t("Copy, then paste into the agent you already use.")}</p>
-    <Link className="agent-connect-link home-connect" href="/for-agents#cli">{t("CLI / MCP connection →")}</Link>
+    <p className="home-action-hint sr-only" id="prompt-help">{t("Copy, then paste into the agent you already use.")}</p>
+    <Link className="agent-connect-link home-connect" href="/for-agents#cli">{t("Connect via CLI or MCP →")}</Link>
     {manual && <div className="home-copy-fallback">
       <label htmlFor="agent-prompt-fallback" role="alert">{t("Could not copy automatically. Select the prompt below and copy it manually.")}</label>
       <textarea id="agent-prompt-fallback" ref={fallback} value={prompt} readOnly rows={5} />
